@@ -192,6 +192,16 @@ describe HexaPDF::Document::Layout do
       assert_equal('Helvetica-Oblique', style.font.wrapped_font.font_name)
     end
 
+    it "correctly handles font_bold and font_italic together" do
+      style = @layout.style(:other, font: 'Helvetica', font_bold: true, font_italic: false)
+      @layout.resolve_font(style)
+      assert_equal('Helvetica-Bold', style.font.wrapped_font.font_name)
+
+      style = @layout.style(:other2, font: ['Helvetica', {variant: :bold_italic}], font_bold: false)
+      @layout.resolve_font(style)
+      assert_equal('Helvetica-Oblique', style.font.wrapped_font.font_name)
+    end
+
     it "sets the :base style's font if no font is set" do
       @layout.style(:base, font: 'Helvetica')
       style = @layout.style(:other, base: nil, font_italic: true)

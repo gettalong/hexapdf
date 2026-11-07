@@ -242,19 +242,19 @@ module HexaPDF
       end
 
       FONT_BOLD_VARIANT_MAPPER = { #:nodoc:
-        nil => {true => :bold, false: :none},
-        none: {true => :bold, false: :none},
-        bold: {true => :bold, false: :none},
-        italic: {true => :bold_italic, false: :italic},
-        bold_italic: {true => :bold_italic, false: :italic},
+        nil => {true => :bold, false => :none},
+        none: {true => :bold, false => :none},
+        bold: {true => :bold, false => :none},
+        italic: {true => :bold_italic, false => :italic},
+        bold_italic: {true => :bold_italic, false => :italic},
       }
 
       FONT_ITALIC_VARIANT_MAPPER = { #:nodoc:
-        nil => {true => :italic, false: :none},
-        none: {true => :italic, false: :none},
-        italic: {true => :italic, false: :none},
-        bold: {true => :bold_italic, false: :bold},
-        bold_italic: {true => :bold_italic, false: :bold},
+        nil => {true => :italic, false => :none},
+        none: {true => :italic, false => :none},
+        italic: {true => :italic, false => :none},
+        bold: {true => :bold_italic, false => :bold},
+        bold_italic: {true => :bold_italic, false => :bold},
       }
 
       # Resolves the font object for the given +style+ and applies the result to it.

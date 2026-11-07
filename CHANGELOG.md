@@ -1,3 +1,11 @@
+## Unreleased
+
+### Fixed
+
+* [HexaPDF::Document::Layout#resolve_font] to correctly handle the style
+  properties `font_bold` and `font_italic` when set to `false`
+
+
 ## 1.11.2 - 2026-10-20
 
 ### Added
