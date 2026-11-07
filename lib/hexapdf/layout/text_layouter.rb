@@ -808,8 +808,10 @@ module HexaPDF
               while item.width > width_block.call(item.item) && actual_height <= height
                 width_spec_index += 1
                 if width_spec_index >= width_spec.size / 2
-                  actual_height += item.height / 3
                   width_spec_index = 0
+                  # only a variable width can change when moving down
+                  break actual_height = Float::INFINITY unless width.respond_to?(:call)
+                  actual_height += item.height / 3
                 end
               end
               if actual_height + item.height <= height
