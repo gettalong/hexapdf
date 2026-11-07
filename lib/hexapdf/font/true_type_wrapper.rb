@@ -155,7 +155,7 @@ module HexaPDF
 
         @id_to_glyph = {}
         @codepoint_to_glyph = {}
-        @encoded_glyphs = {}
+        @encoded_glyphs = {}.compare_by_identity
         @last_char_code = 0
       end
 
