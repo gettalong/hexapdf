@@ -1,5 +1,10 @@
 ## Unreleased
 
+### Changed
+
+* **Breaking change**: Remove unused page_width and page_height arguments in
+  [HexaPDF::Content::SmartTextExtractor::layout_text_runs]
+
 ### Fixed
 
 * [HexaPDF::Document::Layout#resolve_font] to correctly handle the style

@@ -140,9 +140,6 @@ module HexaPDF
       # Converts an array of TextRun objects into a single string representation, preserving the
       # visual layout.
       #
-      # The +page_width+ and +page_height+ arguments specify the width and height of the page from
-      # which the text runs were extracted.
-      #
       # The remaining keyword arguments can be used to fine-tune the algorithm for one's needs:
       #
       # +line_tolerance_factor+::
@@ -166,9 +163,8 @@ module HexaPDF
       #     is inserted in this case.
       #
       #     This is used to represent large parts with non-text content like images.
-      def self.layout_text_runs(text_runs, page_width, page_height,
-                                line_tolerance_factor: 0.4, paragraph_distance_threshold: 1.35,
-                                large_distance_threshold: 3.0)
+      def self.layout_text_runs(text_runs, line_tolerance_factor: 0.4,
+                                paragraph_distance_threshold: 1.35, large_distance_threshold: 3.0)
         return '' if text_runs.empty?
 
         # Use the median height of all text runs as an approximation of the main font size used on

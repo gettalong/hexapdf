@@ -35,9 +35,9 @@ describe HexaPDF::Content::SmartTextExtractor do
     HexaPDF::Content::SmartTextExtractor::TextRunCollector::TextRun.new(str, left, bottom, right, top)
   end
 
-  def layout_runs(runs, width = 595, height = 842, **options)
+  def layout_runs(runs, **options)
     runs = runs.map {|args| text_run(*args) }
-    HexaPDF::Content::SmartTextExtractor.layout_text_runs(runs, width, height, **options)
+    HexaPDF::Content::SmartTextExtractor.layout_text_runs(runs, **options)
   end
 
   it "works for a page with no text" do

@@ -401,9 +401,7 @@ module HexaPDF
       def extract_text(**options)
         processor = Content::SmartTextExtractor::TextRunProcessor.new
         process_contents(processor)
-        box = box(:media)
-        Content::SmartTextExtractor.layout_text_runs(processor.text_runs, box.width, box.height,
-                                                     **options)
+        Content::SmartTextExtractor.layout_text_runs(processor.text_runs, **options)
       end
 
       # Returns the index of the page in the page tree.
