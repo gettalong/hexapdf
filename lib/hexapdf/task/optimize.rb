@@ -220,7 +220,7 @@ module HexaPDF
         return unless obj.kind_of?(HexaPDF::Dictionary) && !obj.null?
         obj.each do |name, value|
           if name != :Type && (field = obj.class.field(name)) && !field.required? &&
-             field.default? && value == field.default
+              field.default? && value == field.default
             obj.delete(name)
           end
         end

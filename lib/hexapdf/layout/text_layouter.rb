@@ -857,8 +857,8 @@ module HexaPDF
             end
           end
 
-          if too_wide_box && (too_wide_box.item.kind_of?(TextFragment) &&
-                              too_wide_box.item.items.size > 1)
+          if too_wide_box && too_wide_box.item.kind_of?(TextFragment) &&
+              too_wide_box.item.items.size > 1
             rest[0..rest.index(too_wide_box)] = too_wide_box.item.items.map do |item|
               Box.new(too_wide_box.item.dup_attributes([item].freeze))
             end

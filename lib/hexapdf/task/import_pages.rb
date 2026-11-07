@@ -148,10 +148,10 @@ module HexaPDF
         end
         process_page_or_form = lambda do |page_or_form|
           next unless seen_resources.add?(page_or_form.resources.data) # handle shared resources dict
-          page_or_form.resources[:Properties]&.each do |name, obj|
+          page_or_form.resources[:Properties]&.each do |_name, obj|
             process_ocg_or_ocmd.call(obj) if obj
           end
-          page_or_form.resources[:XObject]&.each do |name, obj|
+          page_or_form.resources[:XObject]&.each do |_name, obj|
             process_ocg_or_ocmd.call(obj[:OC]) if obj.key?(:OC)
             process_page_or_form.call(obj) if obj[:Subtype] == :Form
           end

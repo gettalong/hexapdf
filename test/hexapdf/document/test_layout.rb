@@ -166,7 +166,7 @@ describe HexaPDF::Document::Layout do
     it "sets multiple styles at once" do
       styles = @layout.styles(
         test: {font_size: 20},
-        test2: {font_size: 30},
+        test2: {font_size: 30}
       )
       assert_same(styles, @layout.styles)
       assert_equal([:base, :test, :test2], @layout.styles.keys)

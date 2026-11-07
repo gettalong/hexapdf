@@ -117,10 +117,10 @@ module HexaPDF
           angle = Math.atan2(y1 - y0, x1 - x0)
           cos_angle = Math.cos(angle)
           sin_angle = Math.sin(angle)
-          line_length = Math.sqrt((y1 - y0) ** 2 + (x1 - x0) ** 2)
+          line_length = Math.sqrt((y1 - y0)**2 + (x1 - x0)**2)
           ll_sign = (ll > 0 ? 1 : -1)
           ll_y = ll_sign * (ll.abs + lle + llo)
-          line_y = (ll != 0 ? ll_sign * (llo + ll.abs) : 0)
+          line_y = (ll == 0 ? 0 : ll_sign * (llo + ll.abs))
 
           captioned = @annot.captioned
           contents = @annot.contents.to_s
@@ -138,7 +138,7 @@ module HexaPDF
             cap_x = (line_length - cap_width) / 2.0 + cap_offset[0]
             # Note that the '+ 2' is just so that there is a small gap to the line
             cap_y = line_y + cap_offset[1] +
-                    (cap_position == :inline ? cap_result.height / 2.0 : cap_result.height + 2)
+              (cap_position == :inline ? cap_result.height / 2.0 : cap_result.height + 2)
           end
 
           # Calculate annotation rectangle and form bounding box. This considers the line's start
@@ -151,25 +151,23 @@ module HexaPDF
           if captioned
             cap_ulx = x0 + cos_angle * cap_x - sin_angle * cap_y
             cap_uly = y0 + sin_angle * cap_x + cos_angle * cap_y
+            cap_x_coords = [cap_ulx,
+                            cap_ulx + cos_angle * cap_width,
+                            cap_ulx - sin_angle * cap_result.height,
+                            cap_ulx + cos_angle * cap_width - sin_angle * cap_result.height]
+            cap_y_coords = [cap_uly,
+                            cap_uly + sin_angle * cap_width,
+                            cap_uly - cos_angle * cap_result.height,
+                            cap_uly + sin_angle * cap_width - cos_angle * cap_result.height]
           end
           min_x, max_x = [x0, x0 - sin_angle * ll_y, x0 - sin_angle * line_y - cos_angle * dstart,
                           x1, x1 - sin_angle * ll_y, x1 - sin_angle * line_y + cos_angle * dend,
-                          *([cap_ulx,
-                             cap_ulx + cos_angle * cap_width,
-                             cap_ulx - sin_angle * cap_result.height,
-                             cap_ulx + cos_angle * cap_width - sin_angle * cap_result.height
-                            ] if captioned)
-                         ].minmax
+                          *cap_x_coords].minmax
           min_y, max_y = [y0, y0 + cos_angle * ll_y,
-                          y0 + cos_angle * line_y - ([cos_angle, sin_angle].max) * dstart,
+                          y0 + cos_angle * line_y - [cos_angle, sin_angle].max * dstart,
                           y1, y1 + cos_angle * ll_y,
-                          y1 + cos_angle * line_y + ([cos_angle, sin_angle].max) * dend,
-                          *([cap_uly,
-                             cap_uly + sin_angle * cap_width,
-                             cap_uly - cos_angle * cap_result.height,
-                             cap_uly + sin_angle * cap_width - cos_angle * cap_result.height
-                            ] if captioned)
-                         ].minmax
+                          y1 + cos_angle * line_y + [cos_angle, sin_angle].max * dend,
+                          *cap_y_coords].minmax
 
           padding = 4 * style.width
           rect = [min_x - padding, min_y - padding, max_x + padding, max_y + padding]
@@ -187,8 +185,7 @@ module HexaPDF
           canvas.transform(cos_angle, sin_angle, -sin_angle, cos_angle, x0, y0)
 
           stroke_op = (style.color ? :stroke : :end_path)
-          fill_op = (style.color && @annot.interior_color ? :fill_stroke :
-                       (style.color ? :stroke : :fill))
+          fill_op = (style.color ? (@annot.interior_color ? :fill_stroke : :stroke) : :fill)
 
           # Draw leader lines and line
           if ll != 0
@@ -196,8 +193,8 @@ module HexaPDF
             canvas.line(line_length, ll_sign * llo, line_length, ll_y)
           end
           if captioned && cap_position == :inline
-            canvas.line(0, line_y, [[0, cap_x].max, line_length].min, line_y)
-            canvas.line([[cap_x + cap_width, 0].max, line_length].min, line_y, line_length, line_y)
+            canvas.line(0, line_y, cap_x.clamp(0, line_length), line_y)
+            canvas.line((cap_x + cap_width).clamp(0, line_length), line_y, line_length, line_y)
           else
             canvas.line(0, line_y, line_length, line_y)
           end
@@ -338,8 +335,11 @@ module HexaPDF
           canvas.line_dash_pattern(border_style.style) if border_style.style.kind_of?(Array)
 
           stroke_op = (border_style.color ? :stroke : :end_path)
-          fill_op = (border_style.color && interior_color ? :fill_stroke :
-                       (border_style.color ? :stroke : (interior_color ? :fill : :end_path)))
+          fill_op = if border_style.color
+                      (interior_color ? :fill_stroke : :stroke)
+                    else
+                      (interior_color ? :fill : :end_path)
+                    end
 
           # Draw the polygon/polyline
           canvas.send(type, *vertices)
@@ -360,7 +360,6 @@ module HexaPDF
                                        x_coords[-1], y_coords[-1], border_style.width, angle_end)
             canvas.send(do_fill ? fill_op : stroke_op)
           end
-
         end
 
         # Creates the appropriate appearance for an ink annotation.
@@ -454,9 +453,9 @@ module HexaPDF
             canvas.line(x, y + lw3, x, y - lw3)
             false
           when :slash
-            sin_60 = Math.sin(Math::PI / 3)
-            cos_60 = Math.cos(Math::PI / 3)
-            canvas.line(x + cos_60 * lw3, y + sin_60 * lw3, x - cos_60 * lw3, y - sin_60 * lw3)
+            sin60 = Math.sin(Math::PI / 3)
+            cos60 = Math.cos(Math::PI / 3)
+            canvas.line(x + cos60 * lw3, y + sin60 * lw3, x - cos60 * lw3, y - sin60 * lw3)
             false
           end
         end

@@ -294,7 +294,7 @@ module HexaPDF
             else
               puts "Document has #{@doc.revisions.count} revision#{@doc.revisions.count == 1 ? '' : 's'}"
               if @doc.revisions.parser.reconstructed? && @doc.revisions.count == 1 &&
-                 @doc.revisions.current == @doc.revisions.parser.reconstructed_revision
+                  @doc.revisions.current == @doc.revisions.parser.reconstructed_revision
                 puts "Document cross-reference table has been reconstructed"
               end
               revision_information do |rev, index, count, signature, end_offset|
@@ -409,8 +409,7 @@ module HexaPDF
 
         io.seek(0, IO::SEEK_END)
         startxrefs = @doc.revisions.map {|rev| rev.trailer[:Prev].to_i } <<
-                     @doc.revisions.parser.startxref_offset <<
-                     io.pos
+          @doc.revisions.parser.startxref_offset << io.pos
         startxrefs.sort!
         startxrefs.shift
 

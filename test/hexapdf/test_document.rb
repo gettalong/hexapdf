@@ -410,7 +410,7 @@ describe HexaPDF::Document do
       refute(@doc.trailer.info.key?(:ModDate))
 
       @doc.write(StringIO.new(''.b))
-      refute_same(id1, (id2 = @doc.trailer[:ID][1]))
+      refute_same(id1, id2 = @doc.trailer[:ID][1])
       assert(@doc.trailer.info.key?(:ModDate))
 
       @doc.trailer.info[:Author] = 'Me'

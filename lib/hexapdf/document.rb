@@ -811,7 +811,7 @@ module HexaPDF
       optimize_opts[:object_streams] = :generate if optimize
       optimize_opts[:compact] = true if compact && !incremental
       task(:optimize, **optimize_opts) unless optimize_opts.empty?
-      self.version = '1.5' if version < '1.5' if optimize
+      self.version = '1.5' if optimize && version < '1.5'
 
       dispatch_message(:before_write)
 

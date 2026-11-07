@@ -51,7 +51,7 @@ module HexaPDF
         super
         begin
           @pkcs7 = OpenSSL::PKCS7.new(signature_dict.contents)
-        rescue
+        rescue StandardError
           raise HexaPDF::Error, "Signature contents is invalid"
         end
       end
@@ -170,7 +170,7 @@ module HexaPDF
           end
         end
         cert_subjects = certs.map {|cert| cert.subject.to_a.assoc("CN")&.[](1) }
-        result.log(:info, "Certificate chain: #{cert_subjects.join(" -> ")}")
+        result.log(:info, "Certificate chain: #{cert_subjects.join(' -> ')}")
 
         result
       end

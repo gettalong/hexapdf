@@ -184,7 +184,7 @@ module HexaPDF
         encoding = self[:Encoding]
         if encoding.kind_of?(Symbol) && !PREDEFINED_ENCODING.include?(encoding)
           correctable = (self[:BaseFont] == :Symbol && encoding == :SymbolEncoding) ||
-                        (!symbolic? && encoding == :StandardEncoding)
+            (!symbolic? && encoding == :StandardEncoding)
           yield("The /Encoding value '#{encoding}' is invalid", correctable)
           if correctable
             if encoding == :SymbolEncoding

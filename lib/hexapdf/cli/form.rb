@@ -187,7 +187,7 @@ module HexaPDF
             if field.field_type == :Ch
               puts "    └─ Options: #{field.option_items.map(&:inspect).join(', ')}"
             elsif concrete_field_type == :radio_button || concrete_field_type == :check_box
-              puts "    └─ Options: #{([:Off] + field.allowed_values).map(&:to_s).join(', ')}"
+              puts "    └─ Options: #{([:Off] + field.allowed_values).join(', ')}"
             end
             puts "    └─ Widget OID: #{widget.oid},#{widget.gen}"
             if field != widget
@@ -217,13 +217,13 @@ module HexaPDF
           puts "    └─ Current value: #{field.field_value.inspect}"
 
           if field.field_type == :Ch
-            puts "    └─ Possible values: #{field.option_items.map(&:to_s).join(', ')}"
+            puts "    └─ Possible values: #{field.option_items.join(', ')}"
           elsif concrete_field_type == :radio_button
-            puts "    └─ Possible values: Off, #{field.allowed_values.map(&:to_s).join(', ')}"
+            puts "    └─ Possible values: Off, #{field.allowed_values.join(', ')}"
           elsif concrete_field_type == :check_box
             av = field.allowed_values
             puts "    └─ Possible values: n(o), f(alse); #{av.size == 1 ? 'y(es), t(rue); ' : ''}" \
-              "#{av.map(&:to_s).join(', ')}"
+              "#{av.join(', ')}"
           end
 
           begin

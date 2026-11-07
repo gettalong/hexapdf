@@ -145,7 +145,6 @@ module HexaPDF
           end
       end
 
-
       def dsa_signer_key
         @dsa_signer_key ||= OpenSSL::PKey::DSA.new(2048)
       end
@@ -307,7 +306,7 @@ module HexaPDF
           response['Content-Type'] = 'application/ocsp-response'
         end
 
-        @ocsp_crl_server.mount_proc('/ocsp-unsuccessful') do |request, response|
+        @ocsp_crl_server.mount_proc('/ocsp-unsuccessful') do |_request, response|
           basic_resp = OpenSSL::OCSP::BasicResponse.new
           basic_resp.sign(CERTIFICATES.ocsp_signing_certificate, CERTIFICATES.signer_key,
                           [CERTIFICATES.ca_certificate])

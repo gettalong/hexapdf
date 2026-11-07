@@ -138,7 +138,7 @@ describe HexaPDF::PDFArray do
     end
 
     it "returns nil if no elements were deleted" do
-      assert_nil(@array.reject! {|item| false })
+      assert_nil(@array.reject! { false })
     end
 
     it "returns an enumerator if no block is given" do
@@ -148,7 +148,7 @@ describe HexaPDF::PDFArray do
 
   describe "map!" do
     it "maps elements in-place to the return values of the block" do
-      assert_same(@array, @array.map! {|item| 5 })
+      assert_same(@array, @array.map! { 5 })
       assert_equal([5, 5, 5, 5], @array.to_a)
     end
 

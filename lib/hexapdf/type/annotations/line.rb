@@ -234,7 +234,7 @@ module HexaPDF
         # Maps HexaPDF names to PDF names.
         CAPTION_POSITION_MAP = { # :nodoc:
           Inline: :Inline, inline: :Inline,
-          Top: :Top, top: :Top,
+          Top: :Top, top: :Top
         }.freeze
         CAPTION_POSITION_REVERSE_MAP = CAPTION_POSITION_MAP.invert # :nodoc:
 

@@ -6,9 +6,11 @@ require 'hexapdf/type/annotations/border_styling'
 
 describe HexaPDF::Type::Annotations::BorderStyling do
   class TestAnnot < HexaPDF::Type::Annotation
+
     define_field :BS, type: :Border
     define_field :MK, type: :XXAppearanceCharacteristics
     include HexaPDF::Type::Annotations::BorderStyling
+
   end
 
   before do

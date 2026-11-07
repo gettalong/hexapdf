@@ -65,7 +65,7 @@ module HexaPDF
         def interior_color(*color)
           if color.empty?
             color = self[:IC]
-            color && !color.empty? ?  Content::ColorSpace.prenormalized_device_color(color.value) : nil
+            color && !color.empty? ? Content::ColorSpace.prenormalized_device_color(color.value) : nil
           else
             color = if color.length == 1 && color.first == :transparent
                       []

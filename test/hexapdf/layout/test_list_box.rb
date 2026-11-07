@@ -111,7 +111,7 @@ describe HexaPDF::Layout::ListBox do
 
     it "respects the spacing between list items" do
       box = create_box(children: @text_boxes[0, 2], item_spacing: 30)
-      check_box(box, 100, 70, fit_pos:  [[10, 80], [10, 30]])
+      check_box(box, 100, 70, fit_pos: [[10, 80], [10, 30]])
     end
 
     it "creates a new box for each marker even if the marker is the same" do

@@ -64,7 +64,7 @@ module HexaPDF
             # Returns the kerning value between the two glyphs, or +nil+ if there is no kerning
             # value.
             def kern(left, right)
-              @pairs.fetch(left, nil)&.fetch(right, nil)
+              @pairs.dig(left, right)
             end
 
             # Returns +true+ if this subtable is used for horizontal kerning.

@@ -91,7 +91,7 @@ module HexaPDF
         #     add_path(10, 10, 40, 60, 90, 90).
         #     regenerate_appearance
         def add_path(*points)
-          if points.length % 2 != 0
+          if points.length.odd?
             raise ArgumentError, "An even number of arguments must be provided"
           else
             self[:InkList] ||= []

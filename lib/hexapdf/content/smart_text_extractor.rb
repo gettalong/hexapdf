@@ -184,7 +184,7 @@ module HexaPDF
         lines = group_into_lines(sorted, line_tolerance)
 
         # Calculate the normal line spacing, excluding anything too small/big.
-        line_distances = lines.map {|l| l.baseline }.each_cons(2).map {|a, b| a - b }.
+        line_distances = lines.map(&:baseline).each_cons(2).map {|a, b| a - b }.
           select {|d| d >= median_height * 0.5 && d <= median_height * 2 }.sort
         normal_line_spacing = line_distances.empty? ? median_height * 1.2 : median(line_distances)
 
@@ -237,7 +237,7 @@ module HexaPDF
           # other but end up on the same line, the text runs would be mixed up (think: centered
           # table header where some cells contain two lines).
           if (last = current_line[-1]) && last.bottom == text_run.bottom &&
-             last.top == text_run.top && text_run.left - last.right < 1
+              last.top == text_run.top && text_run.left - last.right < 1
             last.string << text_run.string
             last.right = text_run.right
           elsif (current_baseline - text_run.baseline).abs <= tolerance
@@ -284,7 +284,7 @@ module HexaPDF
             result << ' ' * advance
             cursor += advance
           elsif index >= 1 && text_run.left - text_runs[index - 1].right > space_threshold &&
-                result[-1] != ' '
+              result[-1] != ' '
             # Force space even if advance < 0 when the actual spacing between text runs is large
             # enough. This might happen because we are projecting proportional-width fonts to a
             # fixed-column output.

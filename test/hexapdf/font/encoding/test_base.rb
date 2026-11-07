@@ -59,7 +59,7 @@ describe HexaPDF::Font::Encoding::Base do
 
     it "ignores the codes that are the same in the base encoding" do
       std_encoding = HexaPDF::Font::Encoding.for_name(:StandardEncoding)
-      assert_equal([20, :space, 28, :D, :E, ], @base.to_compact_array(base_encoding: std_encoding))
+      assert_equal([20, :space, 28, :D, :E], @base.to_compact_array(base_encoding: std_encoding))
     end
   end
 end

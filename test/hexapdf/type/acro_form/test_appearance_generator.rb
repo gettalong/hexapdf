@@ -349,7 +349,7 @@ describe HexaPDF::Type::AcroForm::AppearanceGenerator do
         assert_equal(:XObject, @widget[:AP][:N][:Other].type)
       end
 
-      it "uses the field's value or :Yes for the on state if the appearance dictionary doesn't contain a name for it" do
+      it "uses the field's value or :Yes as on state name if the appearance dictionary has none" do
         @widget[:AP][:N].delete(:Yes)
         @generator.create_appearances
         assert_equal(:XObject, @widget[:AP][:N][:Yes].type)
@@ -360,7 +360,7 @@ describe HexaPDF::Type::AcroForm::AppearanceGenerator do
         assert_equal(:XObject, @widget[:AP][:N][:Yes].type)
 
         @widget[:AP][:N].delete(:Yes)
-        @field[:V] = "other"   # some PDFs use a string instead of the correct symbol
+        @field[:V] = "other" # some PDFs use a string instead of the correct symbol
         @generator.create_appearances
         assert_equal(:XObject, @widget[:AP][:N][:other].type)
       end
@@ -481,8 +481,7 @@ describe HexaPDF::Type::AcroForm::AppearanceGenerator do
                           [:move_text, [41.2475, 22.7005]],
                           [:show_text, ["Test"]],
                           [:end_text],
-                          [:restore_graphics_state]],
-                         )
+                          [:restore_graphics_state]])
       end
     end
   end

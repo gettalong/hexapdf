@@ -58,7 +58,7 @@ module HexaPDF
       def self.decoder(source, options = nil)
         fib = Fiber.new do
           data = Filter.string_from_source(source)
-          data.empty? ? data: Brotli.inflate(data)
+          data.empty? ? data : Brotli.inflate(data)
         end
 
         if options && options[:Predictor]

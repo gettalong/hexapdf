@@ -164,7 +164,7 @@ module HexaPDF
 
         # Returns a fiber like HexaPDF::StreamData#fiber, but one wrapped in a decrypting fiber.
         def fiber(*args)
-          @algorithm.decryption_fiber(@key, super(*args), &@error_block)
+          @algorithm.decryption_fiber(@key, super, &@error_block)
         end
 
       end

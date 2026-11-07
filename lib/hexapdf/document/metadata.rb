@@ -434,7 +434,7 @@ module HexaPDF
           @metadata[ns_xmp]['CreateDate'] = info_dict[:CreationDate]
         end
         if info_dict.key?(:ModDate) && !info_dict[:ModDate].kind_of?(String)
-          @metadata[ns_xmp]['ModifyDate'] = info_dict[:ModDate] if info_dict.key?(:ModDate)
+          @metadata[ns_xmp]['ModifyDate'] = info_dict[:ModDate]
         end
         @metadata[ns_pdf]['Keywords'] = info_dict[:Keywords] if info_dict.key?(:Keywords)
         @metadata[ns_pdf]['Producer'] = info_dict[:Producer] if info_dict.key?(:Producer)

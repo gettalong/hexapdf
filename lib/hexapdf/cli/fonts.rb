@@ -96,8 +96,8 @@ module HexaPDF
                        else
                          "Built-in"
                        end
-            size = human_readable_file_size(font.embedded? && font_type != 'Type 3' ?
-                                              font.font_file[:Length] : 0)
+            size = (font.embedded? && font_type != 'Type 3' ? font.font_file[:Length] : 0)
+            size = human_readable_file_size(size)
             font_name = font[:BaseFont] || font[:FontDescriptor][:FontName]
             embedded = (font.embedded? ? "yes" : "no")
             subset = font_name.match?(/\A[A-Z]{6}\+/) ? "yes" : "no"

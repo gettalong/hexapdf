@@ -415,7 +415,7 @@ describe HexaPDF::Parser do
     end
 
     it "ignores garbage at the end of the file" do
-      create_parser("startxref\n5\n%%EOF" + "\nhallo" * 150)
+      create_parser("startxref\n5\n%%EOF#{"\nhallo" * 150}")
       assert_equal(5, @parser.startxref_offset)
     end
 
@@ -425,17 +425,17 @@ describe HexaPDF::Parser do
     end
 
     it "finds the startxref anywhere in file" do
-      create_parser("startxref\n5\n%%EOF" + "\nhallo" * 5000)
+      create_parser("startxref\n5\n%%EOF#{"\nhallo" * 5000}")
       assert_equal(5, @parser.startxref_offset)
     end
 
     it "handles the case where %%EOF is the on the 1. line of the 1024 byte search block" do
-      create_parser("startxref\n5\n%%EOF\n" + "h" * 1018)
+      create_parser("startxref\n5\n%%EOF\n#{'h' * 1018}")
       assert_equal(5, @parser.startxref_offset)
     end
 
     it "handles the case where %%EOF is the on the 2. line of the 1024 byte search block" do
-      create_parser("startxref\n5\n%%EOF\n" + "h" * 1017)
+      create_parser("startxref\n5\n%%EOF\n#{'h' * 1017}")
       assert_equal(5, @parser.startxref_offset)
     end
 
@@ -473,7 +473,7 @@ describe HexaPDF::Parser do
 
     it "fails on strict parsing if the startxref is not in the last part of the file" do
       @document.config['parser.on_correctable_error'] = proc { true }
-      create_parser("startxref\n5\n%%EOF" + "\nhallo" * 5000)
+      create_parser("startxref\n5\n%%EOF#{"\nhallo" * 5000}")
       exp = assert_raises(HexaPDF::MalformedPDFError) { @parser.startxref_offset }
       assert_match(/end-of-file marker not found/, exp.message)
     end
@@ -511,7 +511,7 @@ describe HexaPDF::Parser do
     end
 
     it "ignores junk at the beginning of the file and correctly calculates offset" do
-      create_parser("junk" * 200 + "\n%PDF-1.4\n")
+      create_parser("#{'junk' * 200}\n%PDF-1.4\n")
       assert_equal('1.4', @parser.file_header_version)
       assert_equal(801, @parser.instance_variable_get(:@header_offset))
     end
@@ -713,13 +713,13 @@ describe HexaPDF::Parser do
     end
 
     it "handles cases where the line contains an invalid string that exceeds the read buffer" do
-      create_parser("(1" + "(abc" * 32188 + "\n1 0 obj\n6\nendobj\ntrailer\n<</Size 1>>")
+      create_parser("(1#{'(abc' * 32188}\n1 0 obj\n6\nendobj\ntrailer\n<</Size 1>>")
       assert_equal(6, @parser.load_object(@xref).value)
     end
 
     it "handles pathalogical cases which contain many opened literal strings" do
       time = Time.now
-      create_parser("(1" + "(abc\n" * 10000 + "\n1 0 obj\n6\nendobj\ntrailer\n<</Size 1>>")
+      create_parser("(1#{"(abc\n" * 10000}\n1 0 obj\n6\nendobj\ntrailer\n<</Size 1>>")
       assert_equal(6, @parser.load_object(@xref).value)
       assert(Time.now - time < 0.5, "Xref reconstruction takes too long")
     end

@@ -213,9 +213,9 @@ module HexaPDF
         # widget.
         def allowed_values
           (each_widget.with_object([]) do |widget, result|
-             keys = widget.appearance_dict&.normal_appearance&.value&.keys
-             result.concat(keys) if keys
-           end - [:Off]).uniq
+            keys = widget.appearance_dict&.normal_appearance&.value&.keys
+            result.concat(keys) if keys
+          end - [:Off]).uniq
         end
 
         # Creates a widget for the button field.

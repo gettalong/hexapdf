@@ -670,7 +670,7 @@ module HexaPDF
       # Returns +true+ if the given object seems to be an annotation.
       def annotation?(obj)
         (obj.kind_of?(Hash) || obj.kind_of?(Dictionary)) &&
-          obj&.key?(:Subtype) && obj&.key?(:Rect)
+          obj.key?(:Subtype) && obj.key?(:Rect)
       end
 
       # Ensures that the required inheritable fields are set.

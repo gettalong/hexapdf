@@ -6,8 +6,10 @@ require 'hexapdf/type/annotations/interior_color'
 
 describe HexaPDF::Type::Annotations::InteriorColor do
   class TestAnnot < HexaPDF::Type::Annotation
+
     define_field :IC, type: HexaPDF::PDFArray
     include HexaPDF::Type::Annotations::InteriorColor
+
   end
 
   before do

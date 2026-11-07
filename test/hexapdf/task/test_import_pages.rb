@@ -119,7 +119,7 @@ describe HexaPDF::Task::ImportPages do
       @doc.pages[0].canvas.optional_content(@ocg1)
       @doc.optional_content.default_configuration[:RBGroups] = [[@ocg1, @ocg2]]
       @target.task(:import_pages, source: @doc)
-      assert_equal(['OCG'], @target.optional_content.ocgs.map {|ocg| ocg.name })
+      assert_equal(['OCG'], @target.optional_content.ocgs.map(&:name))
       rb_groups = @target.optional_content.default_configuration[:RBGroups]
       assert_equal(1, rb_groups.size)
       assert_equal(['OCG'], rb_groups[0].map(&:name))

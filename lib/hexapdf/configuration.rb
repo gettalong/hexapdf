@@ -525,7 +525,7 @@ module HexaPDF
                           "#{field.concrete_field_type} field named '#{field.full_field_name}'"
                       end,
                       'acro_form.text_field.default_width' => 100,
-                      'acro_form.text_field.on_max_len_exceeded' => proc do |field, value|
+                      'acro_form.text_field.on_max_len_exceeded' => proc do |field, _value|
                         raise HexaPDF::Error, "Value exceeds maximum allowed length of #{field[:MaxLen]}"
                       end,
                       'annotation.appearance_generator' => 'HexaPDF::Type::Annotations::AppearanceGenerator',

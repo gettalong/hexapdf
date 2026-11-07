@@ -77,16 +77,16 @@ module HexaPDF
         acro_form = doc.acro_form(create: true)
 
         # Determine a unique name for root field and create root field
-        import_name = 'merged_' +
-                      (acro_form.root_fields.select {|field| field[:T] =~ /\Amerged_\d+\z/ }.
-                        map {|field| field[:T][/\d+/].to_i }.sort.last || 0).succ.to_s
+        last_index = acro_form.root_fields.select {|field| field[:T] =~ /\Amerged_\d+\z/ }.
+          map {|field| field[:T][/\d+/].to_i }.max || 0
+        import_name = "merged_#{last_index + 1}"
         root_field = doc.add({T: import_name, Kids: []})
         acro_form.root_fields << root_field
 
         # Merge the main AcroForm dictionary
         font_name_mapping = merge_form_dictionary(acro_form, source.acro_form, root_field)
         font_name_re = font_name_mapping.keys.map {|name| Regexp.escape(name) }.join('|')
-        root_field[:DA] && root_field[:DA].sub!(font_name_re, font_name_mapping)
+        root_field[:DA]&.sub!(font_name_re, font_name_mapping)
 
         # Process all field widgets of the given pages
         process_calculate_actions = false
@@ -97,8 +97,8 @@ module HexaPDF
             field = widget.form_field
 
             # Correct the font name in the default appearance string
-            widget[:DA] && widget[:DA].sub!(font_name_re, font_name_mapping)
-            field[:DA] && field[:DA].sub!(font_name_re, font_name_mapping)
+            widget[:DA]&.sub!(font_name_re, font_name_mapping)
+            field[:DA]&.sub!(font_name_re, font_name_mapping)
 
             process_calculate_actions = true if field[:AA]&.[](:C)
             signature_field_seen = true if field.field_type == :Sig

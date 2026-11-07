@@ -109,7 +109,7 @@ describe HexaPDF::Type::AcroForm::VariableTextField do
     end
 
     it "converts the /DA to a string in case an invalid PDF uses a Symbol" do
-      @field[:DA] = :"1 g /F1 20 Tf"
+      @field[:DA] = :'1 g /F1 20 Tf'
       assert_equal([:F1, 20, @color], @field.parse_default_appearance_string)
     end
 
@@ -118,6 +118,5 @@ describe HexaPDF::Type::AcroForm::VariableTextField do
       @doc.config['acro_form.fallback_default_appearance'] = nil
       assert_raises(HexaPDF::Error) { @field.parse_default_appearance_string }
     end
-
   end
 end

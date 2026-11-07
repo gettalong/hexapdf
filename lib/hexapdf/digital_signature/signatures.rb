@@ -196,7 +196,7 @@ module HexaPDF
           crls  = []
           certificates.each do |cert|
             certs << cert.to_der
-            next if cert.issuer == cert.subject  # skip self-signed root CA
+            next if cert.issuer == cert.subject # skip self-signed root CA
 
             issuer = cert_from_subject[cert.issuer]
             if issuer && (ocsp_der = fetch_ocsp_response(cert, issuer))
@@ -265,11 +265,11 @@ module HexaPDF
           response = OpenSSL::OCSP::Response.new(ocsp_der)
           basic_response = response.basic
           if response.status != OpenSSL::OCSP::RESPONSE_STATUS_SUCCESSFUL ||
-             req.check_nonce(basic_response) == 0
+              req.check_nonce(basic_response) == 0
             return nil
           end
           single_response = basic_response.find_response(certificate_id)
-          return nil unless single_response && single_response.check_validity
+          return nil unless single_response&.check_validity
           if single_response.cert_status != OpenSSL::OCSP::V_CERTSTATUS_GOOD
             raise HexaPDF::Error, "OCSP response indicates that the certificate is not valid"
           end
@@ -279,7 +279,7 @@ module HexaPDF
         end
       rescue HexaPDF::Error
         raise
-      rescue
+      rescue StandardError
         nil
       end
 
@@ -293,7 +293,6 @@ module HexaPDF
         if http_response.kind_of?(Net::HTTPOK)
           crl_der = http_response.body
           cert_serial = cert.serial
-          crl = OpenSSL::X509::CRL.new(crl_der)
           if crl_der.include?(OpenSSL::ASN1::Integer.new(cert_serial).to_der)
             crl = OpenSSL::X509::CRL.new(crl_der)
             if crl.revoked.find {|r| r.serial == cert_serial }
@@ -306,7 +305,7 @@ module HexaPDF
         end
       rescue HexaPDF::Error
         raise
-      rescue
+      rescue StandardError
         nil
       end
 

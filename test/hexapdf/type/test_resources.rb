@@ -197,7 +197,7 @@ describe HexaPDF::Type::Resources do
     it "handles an invalid ProcSet containing a single value instead of an array" do
       @res[:ProcSet] = :PDF
       msg = nil
-      @res.validate {|message, *| msg = message unless msg }
+      @res.validate {|message, *| msg ||= message }
       assert_match(/single value instead of an Array/, msg)
       assert_equal([:PDF], @res[:ProcSet].value)
     end

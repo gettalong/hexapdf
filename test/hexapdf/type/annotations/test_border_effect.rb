@@ -6,8 +6,10 @@ require 'hexapdf/type/annotations/border_effect'
 
 describe HexaPDF::Type::Annotations::BorderEffect do
   class TestAnnot < HexaPDF::Type::Annotation
+
     define_field :BE, type: :XXBorderEffect
     include HexaPDF::Type::Annotations::BorderEffect
+
   end
 
   before do

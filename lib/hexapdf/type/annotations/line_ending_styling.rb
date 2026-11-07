@@ -57,7 +57,7 @@ module HexaPDF
           Butt: :Butt, butt: :Butt,
           ROpenArrow: :ROpenArrow, ropen_arrow: :ROpenArrow,
           RClosedArrow: :RClosedArrow, rclosed_arrow: :RClosedArrow,
-          Slash: :Slash, slash: :Slash,
+          Slash: :Slash, slash: :Slash
         }.freeze
         LINE_ENDING_STYLE_REVERSE_MAP = LINE_ENDING_STYLE_MAP.invert # :nodoc:
 

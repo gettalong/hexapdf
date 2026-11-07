@@ -65,17 +65,17 @@ module HexaPDF
         output_name = "anonymized-#{file}"
         puts "Creating anonymized file '#{output_name}'"
         data = File.binread(file)
-        data.gsub!(/(>>\s*stream\s*)(.*?)(\s*endstream)/m) {|m| "#{$1}#{'0' * $2.length}#{$3}" }
-        data.gsub!(/([^<]<)([0-9A-Fa-f#{Tokenizer::WHITESPACE}]*?)>/m) {|m| "#{$1}#{'0' * $2.length}>" }
-        data.gsub!(/\((.*?)\)/m) {|m| "(#{'0' * $1.length})" }
+        data.gsub!(/(>>\s*stream\s*)(.*?)(\s*endstream)/m) {|_m| "#{$1}#{'0' * $2.length}#{$3}" }
+        data.gsub!(/([^<]<)([0-9A-Fa-f#{Tokenizer::WHITESPACE}]*?)>/m) {|_m| "#{$1}#{'0' * $2.length}>" }
+        data.gsub!(/\((.*?)\)/m) {|_m| "(#{'0' * $1.length})" }
         File.binwrite(output_name, data)
 
         debug_info = +''
         puts "Collecting debug information in debug_info.txt"
         begin
           output = capture_output { HexaPDF::CLI::Application.new.parse(['info', '--check', file]) }
-          debug_info << "Output:\n"<< output
-        rescue
+          debug_info << "Output:\n" << output
+        rescue StandardError
           debug_info << "Error collecting info: #{$!.message}\n"
         end
         File.write('debug_info.txt', debug_info)

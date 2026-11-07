@@ -163,8 +163,7 @@ module HexaPDF
         if @interleave
           max_pages_per_file = 0
           all = @files.each_with_index.map do |spec, findex|
-            list = []
-            spec.pages.each {|index, rotation| list << [spec.file, findex, index, rotation] }
+            list = spec.pages.map {|index, rotation| [spec.file, findex, index, rotation] }
             max_pages_per_file = list.size if list.size > max_pages_per_file
             list
           end

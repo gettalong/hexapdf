@@ -37,11 +37,13 @@
 require 'hexapdf/error'
 require 'hexapdf/layout/numeric_refinements'
 
-HARFBUZZ_AVAILABLE = begin
-                       require 'harfbuzz'
-                       true
-                     rescue LoadError
-                     end
+HARFBUZZ_AVAILABLE =
+  begin
+    require 'harfbuzz'
+    true
+  rescue LoadError
+    # harfbuzz-ruby is optional
+  end
 
 module HexaPDF
   module Layout
@@ -132,7 +134,8 @@ module HexaPDF
         items = text_fragment.items.clear
         last_cluster = nil
         last_y_offset = 0
-        buffer.each_glyph_with_clusters do |glyph_id, cluster, next_cluster, x_advance, y_advance, x_offset, y_offset|
+        buffer.each_glyph_with_clusters do |glyph_id, cluster, next_cluster, x_advance, _y_advance,
+                                            x_offset, y_offset|
           advance = (x_advance - x_offset) * font.scaling_factor
 
           # 1. Determine the source characters for each glyph via their cluster numbers. If two or
@@ -142,7 +145,7 @@ module HexaPDF
           str = (cluster == last_cluster ? '' : text.byteslice(cluster...(next_cluster || text.bytesize)))
 
           # 2. Handle invalid glyphs with id=0 by mapping them to an InvalidGlyph instance
-          if glyph_id.zero?
+          if glyph_id == 0
             glyph = font.decode_codepoint(str.ord)
             advance = glyph.width
           else
@@ -154,19 +157,19 @@ module HexaPDF
           if y_offset != last_y_offset
             (result ||= []) << fragment
             items = []
-            if y_offset.zero?
+            if y_offset == 0
               fragment = text_fragment.dup_attributes(items)
             else
               fragment = TextFragment.new(items, style.dup, properties: text_fragment.properties)
               fragment.style.text_rise += y_offset * font.scaling_factor * fragment.style.font_size *
-                                          fragment.style.font.pdf_object.glyph_scaling_factor
+                fragment.style.font.pdf_object.glyph_scaling_factor
             end
           end
 
           # 4. Handle the correct x-positioning using x_offset. Also addjust the horizontal advance
           # based on the glyph's fixed advance width as well as x_advance and x_offset (via
           # +advance+).
-          items << -x_offset * font.scaling_factor unless x_offset.zero?
+          items << -x_offset * font.scaling_factor unless x_offset == 0
           items << glyph
           items << glyph.width - advance if glyph.width - advance != 0
 

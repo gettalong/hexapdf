@@ -95,13 +95,14 @@ module HexaPDF
         def vertices(*points)
           if points.empty?
             self[:Vertices].to_ary
-          elsif points.length % 2 != 0
+          elsif points.length.odd?
             raise ArgumentError, "An even number of arguments must be provided"
           else
             self[:Vertices] = points
             self
           end
         end
+
       end
 
     end

@@ -26,7 +26,7 @@ describe HexaPDF::Content::SmartTextExtractor::TextRunProcessor do
     assert_equal([['T', 10, 497.75, 16.11, 509.31], ['e', 16.11, 497.75, 21.67, 509.31],
                   ["T", -1.125, -5.0035, 9.94626, 8.06246],
                   ["e", 4.16626, -7.7835, 14.761220000000002, 5.00746]],
-                  processor.text_runs.map(&:to_a))
+                 processor.text_runs.map(&:to_a))
   end
 end
 
@@ -69,12 +69,12 @@ describe HexaPDF::Content::SmartTextExtractor do
                                              ['World', 72, 100, 92, 110]]))
     assert_equal('Hello   World', layout_runs([['Hello', 50, 100, 70, 110],
                                                ['World', 80, 100, 100, 110]]))
- end
+  end
 
   it "inserts a space after very narrow text parts if necessary" do
     assert_equal('Hello World!', layout_runs([['Hello', 50, 100, 60, 110],
                                               ['World!', 63, 100, 87, 110]]))
- end
+  end
 
   it "preserves the visual horizontal ordering of two runs" do
     assert_equal('Hello World', layout_runs([['World', 72, 100, 92, 110],
@@ -101,11 +101,10 @@ describe HexaPDF::Content::SmartTextExtractor do
                               ['Foot', 50, 10, 66, 20]]))
   end
 
-
   it "works in case the majority of text runs have zero height" do
-    assert_equal(["Hello", "World News"].join("\n"*17), layout_runs([['World', 50, 80, 70, 80],
-                                                                     ['News', 75, 80, 100, 80],
-                                                                     ['Hello', 50, 100, 70, 100]]))
+    assert_equal(["Hello", "World News"].join("\n" * 17), layout_runs([['World', 50, 80, 70, 80],
+                                                                       ['News', 75, 80, 100, 80],
+                                                                       ['Hello', 50, 100, 70, 100]]))
   end
 
   it "ignores outliers when calculating the normal line spacing" do

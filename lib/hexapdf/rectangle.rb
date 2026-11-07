@@ -123,7 +123,7 @@ module HexaPDF
     # top-right corners.
     def after_data_change
       super
-      unless value.size == 4 && all? {|v| v.kind_of?(Numeric) }
+      unless value.size == 4 && all?(Numeric)
         if !document? ||
             document.config['parser.on_correctable_error'].call(document, RECTANGLE_ERROR_MSG, 0)
           raise ArgumentError, RECTANGLE_ERROR_MSG
@@ -136,7 +136,7 @@ module HexaPDF
 
     def perform_validation #:nodoc:
       super
-      unless value.size == 4 && all? {|v| v.kind_of?(Numeric) }
+      unless value.size == 4 && all?(Numeric)
         yield("A PDF rectangle structure must contain an array of four numbers; replacing " \
           "it with [0, 0, 0, 0]", true)
         value.replace([0, 0, 0, 0])

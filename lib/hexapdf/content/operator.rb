@@ -115,7 +115,7 @@ module HexaPDF
       class NoArgumentOperator < BaseOperator
 
         def initialize(name) #:nodoc:
-          super(name)
+          super
           @serialized = "#{name}\n"
         end
 

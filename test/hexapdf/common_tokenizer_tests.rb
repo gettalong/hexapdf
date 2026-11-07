@@ -177,7 +177,7 @@ module CommonTokenizerTests
   end
 
   it "returns the correct position on operations" do
-    create_tokenizer("hallo du" + " " * 50000 + "hallo du")
+    create_tokenizer("hallo du#{' ' * 50000}hallo du")
     @tokenizer.next_token
     assert_equal(5, @tokenizer.pos)
 

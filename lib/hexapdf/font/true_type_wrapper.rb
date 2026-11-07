@@ -388,8 +388,7 @@ module HexaPDF
           stream_obj = document.add({Type: :CMap,
                                      CMapName: :Custom,
                                      CIDSystemInfo: {Registry: "Adobe", Ordering: "Identity",
-                                                     Supplement: 0},
-                                    }, stream: stream)
+                                                     Supplement: 0}}, stream: stream)
           stream_obj.set_filter(:FlateDecode)
           dict[:Encoding] = stream_obj
         end

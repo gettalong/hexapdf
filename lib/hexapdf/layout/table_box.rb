@@ -502,7 +502,7 @@ module HexaPDF
                 row_span_height = rows.sum {|ri| row_heights[ri] }
                 if row_span_height < cell.preferred_height
                   zero_height_rows_in_span = rows.select {|ri| zero_height_rows[ri] }
-                  rows = zero_height_rows_in_span if zero_height_rows_in_span.size > 0
+                  rows = zero_height_rows_in_span unless zero_height_rows_in_span.empty?
                   adjustment = (cell.preferred_height - row_span_height) / rows.size.to_f
                   rows.each {|ri| row_heights[ri] += adjustment }
                   available_height -= cell.preferred_height - row_span_height

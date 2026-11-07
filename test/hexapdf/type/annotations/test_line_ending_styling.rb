@@ -6,8 +6,10 @@ require 'hexapdf/type/annotations/line_ending_styling'
 
 describe HexaPDF::Type::Annotations::LineEndingStyling do
   class TestAnnotLineEndingStyling < HexaPDF::Type::Annotation
+
     define_field :LE, type: HexaPDF::PDFArray, default: [:None, :None]
     include HexaPDF::Type::Annotations::LineEndingStyling
+
   end
 
   before do
