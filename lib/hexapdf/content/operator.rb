@@ -144,6 +144,19 @@ module HexaPDF
 
       end
 
+      # A specialized operator class for operators that take a single symbol argument. Provides an
+      # optimized #serialize method.
+      class SingleSymbolArgumentOperator < BaseOperator
+
+        # An optimized version of the serialization algorithm.
+        #
+        # See: BaseOperator#serialize
+        def serialize(serializer, arg)
+          "#{serializer.serialize_symbol(arg)} #{name}\n"
+        end
+
+      end
+
       # Implementation of the 'q' operator.
       #
       # See: PDF2.0 s8.4.4
@@ -1046,6 +1059,8 @@ module HexaPDF
         'W*': ClipPath.new('W*'),
 
         BI: InlineImage.new,
+        ID: NoArgumentOperator.new('ID'),
+        EI: NoArgumentOperator.new('EI'),
 
         BT: BeginText.new,
         ET: EndText.new,
@@ -1064,8 +1079,20 @@ module HexaPDF
         "'": MoveTextNextLineAndShowText.new,
         '"': SetSpacingMoveTextNextLineAndShowText.new,
         TJ: ShowTextWithPositioning.new,
+
+        i: SingleNumericArgumentOperator.new('i'),
+        d0: BaseOperator.new('d0'),
+        d1: BaseOperator.new('d1'),
+        sh: SingleSymbolArgumentOperator.new('sh'),
+        Do: SingleSymbolArgumentOperator.new('Do'),
+
+        MP: SingleSymbolArgumentOperator.new('MP'),
+        DP: BaseOperator.new('DP'),
+        BMC: SingleSymbolArgumentOperator.new('BMC'),
+        BDC: BaseOperator.new('BDC'),
+        EMC: NoArgumentOperator.new('EMC'),
       }
-      DEFAULT_OPERATORS.default_proc = proc {|h, k| h[k] = BaseOperator.new(k.to_s) }
+      DEFAULT_OPERATORS.freeze
 
     end
 

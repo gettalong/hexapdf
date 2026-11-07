@@ -41,6 +41,15 @@ describe HexaPDF::Content::Operator::SingleNumericArgumentOperator do
   end
 end
 
+
+describe HexaPDF::Content::Operator::SingleSymbolArgumentOperator do
+  it "provides a special serialize method" do
+    op = HexaPDF::Content::Operator::SingleSymbolArgumentOperator.new('name')
+    serializer = HexaPDF::Serializer.new
+    assert_equal("/Test name\n", op.serialize(serializer, :Test))
+  end
+end
+
 module CommonOperatorTests
   extend Minitest::Spec::DSL
 
