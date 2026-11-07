@@ -57,6 +57,9 @@ module HexaPDF
   # example, io.chunk_size.
   class Configuration
 
+    # Cache for the constants resolved by #constantize
+    CONSTANTS_CACHE = {} # :nodoc:
+
     # Creates a new document specific Configuration object by merging the values into the default
     # configuration object.
     def self.with_defaults(values = {})
@@ -122,7 +125,9 @@ module HexaPDF
     def constantize(name, *keys)
       data = self[name]
       data = data.dig(*keys) if data.respond_to?(:dig)
-      (data = ::Object.const_get(data) rescue nil) if data.kind_of?(String)
+      if data.kind_of?(String)
+        data = (CONSTANTS_CACHE[data] ||= ::Object.const_get(data)) rescue nil
+      end
       if data.nil? && block_given?
         data = yield(name)
       elsif data.nil?
