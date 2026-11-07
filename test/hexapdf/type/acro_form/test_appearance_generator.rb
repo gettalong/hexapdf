@@ -24,183 +24,267 @@ describe HexaPDF::Type::AcroForm::AppearanceGenerator do
     end
   end
 
-  describe "background color and border" do
+  describe "private helper methods" do
     before do
       @field = @doc.add({FT: :Btn}, type: :XXAcroFormField, subtype: :Btn)
       @widget = @field.create_widget(@page, defaults: false, Rect: [0, 0, 10, 20])
-      @xform = @doc.add({Type: :XObject, Subtype: :Form, BBox: @widget[:Rect]})
       @generator = HexaPDF::Type::AcroForm::AppearanceGenerator.new(@widget)
     end
 
-    def execute(circular = false)
-      @generator.send(:apply_background_and_border, @widget.border_style, @xform.canvas,
-                      circular: circular)
-    end
-
-    it "applies no background color or border if none is set" do
-      execute
-      assert_operators(@xform.stream, [])
-    end
-
-    it "applies a background color if one set" do
-      @widget.background_color(0.5)
-      execute
-      execute(true)
-      assert_operators(@xform.stream,
-                       [[:save_graphics_state],
-                        [:set_device_gray_non_stroking_color, [0.5]],
-                        [:append_rectangle, [0, 0, 10, 20]],
-                        [:fill_path_non_zero], [:restore_graphics_state],
-
-                        [:save_graphics_state],
-                        [:set_device_gray_non_stroking_color, [0.5]],
-                        [:move_to, [10.0, 10.0]],
-                        [:curve_to, [10.0, 11.78411, 9.045085, 13.438072, 7.5, 14.330127]],
-                        [:curve_to, [5.954915, 15.222182, 4.045085, 15.222182, 2.5, 14.330127]],
-                        [:curve_to, [0.954915, 13.438072, 0.0, 11.78411, 0.0, 10.0]],
-                        [:curve_to, [-0.0, 8.21589, 0.954915, 6.561928, 2.5, 5.669873]],
-                        [:curve_to, [4.045085, 4.777818, 5.954915, 4.777818, 7.5, 5.669873]],
-                        [:curve_to, [9.045085, 6.561928, 10.0, 8.21589, 10.0, 10.0]],
-                        [:close_subpath], [:fill_path_non_zero], [:restore_graphics_state]])
-    end
-
-    it "sets the border color and width correctly" do
-      @widget.border_style(color: 0.5, width: 4)
-      execute
-      execute(true)
-      assert_operators(@xform.stream,
-                       [[:save_graphics_state],
-                        [:set_device_gray_stroking_color, [0.5]],
-                        [:set_line_width, [4]],
-                        [:append_rectangle, [2, 2, 6, 16]],
-                        [:stroke_path], [:restore_graphics_state],
-
-                        [:save_graphics_state],
-                        [:set_device_gray_stroking_color, [0.5]],
-                        [:set_line_width, [4]],
-                        [:move_to, [8.0, 10.0]],
-                        [:curve_to, [8.0, 11.070466, 7.427051, 12.062843, 6.5, 12.598076]],
-                        [:curve_to, [5.572949, 13.133309, 4.427051, 13.133309, 3.5, 12.598076]],
-                        [:curve_to, [2.572949, 12.062843, 2.0, 11.070466, 2.0, 10.0]],
-                        [:curve_to, [2.0, 8.929534, 2.572949, 7.937157, 3.5, 7.401924]],
-                        [:curve_to, [4.427051, 6.866691, 5.572949, 6.866691, 6.5, 7.401924]],
-                        [:curve_to, [7.427051, 7.937157, 8.0, 8.929534, 8.0, 10.0]],
-                        [:close_subpath], [:stroke_path], [:restore_graphics_state]])
-    end
-
-    it "handles the case of an underlined border" do
-      @widget.border_style(style: :underlined, width: 2)
-      execute
-      execute(true)
-      assert_operators(@xform.stream,
-                       [[:save_graphics_state],
-                        [:set_line_width, [2]],
-                        [:move_to, [1, 1]], [:line_to, [9.0, 1]],
-                        [:stroke_path], [:restore_graphics_state],
-
-                        [:save_graphics_state],
-                        [:set_line_width, [2]],
-                        [:move_to, [1.0, 10.0]],
-                        [:curve_to, [1.0, 8.572712, 1.763932, 7.249543, 3.0, 6.535898]],
-                        [:curve_to, [4.236068, 5.822254, 5.763932, 5.822254, 7.0, 6.535898]],
-                        [:curve_to, [8.236068, 7.249543, 9.0, 8.572712, 9.0, 10.0]],
-                        [:stroke_path], [:restore_graphics_state]])
-    end
-
-    it "handles the special case of a comb field" do
-      @field = @doc.add({FT: :Tx, MaxLen: 4}, type: :XXAcroFormField, subtype: :Tx)
-      @field.initialize_as_comb_text_field
-      @widget = @field.create_widget(@page, Rect: [0, 0, 10, 20])
-      @xform = @doc.add({Type: :XObject, Subtype: :Form, BBox: @widget[:Rect]})
-      @generator = HexaPDF::Type::AcroForm::AppearanceGenerator.new(@widget)
-      @widget.border_style(width: 2)
-      execute
-      assert_operators(@xform.stream,
-                       [[:save_graphics_state],
-                        [:set_line_width, [2]],
-                        [:append_rectangle, [1, 1, 8, 18]],
-                        [:move_to, [2.5, 2]], [:line_to, [2.5, 20.0]],
-                        [:move_to, [5.0, 2]], [:line_to, [5.0, 20.0]],
-                        [:move_to, [7.5, 2]], [:line_to, [7.5, 20.0]],
-                        [:stroke_path], [:restore_graphics_state]])
-    end
-  end
-
-  describe "draw_marker" do
-    before do
-      @field = @doc.add({FT: :Btn}, type: :XXAcroFormField, subtype: :Btn)
-      @widget = @field.create_widget(@page, defaults: false, Rect: [0, 0, 10, 20])
-      @xform = @doc.add({Type: :XObject, Subtype: :Form, BBox: @widget[:Rect]})
-      @generator = HexaPDF::Type::AcroForm::AppearanceGenerator.new(@widget)
-    end
-
-    def execute
-      @generator.send(:draw_marker, @xform.canvas, @widget[:Rect].width, @widget[:Rect].height,
-                      @widget.border_style.width, @widget.marker_style)
-    end
-
-    it "handles the marker :circle specially for radio button widgets" do
-      @field.initialize_as_radio_button
-      @widget.marker_style(style: :circle, color: 0.5)
-      execute
-      assert_operators(@xform.stream,
-                       [[:set_device_gray_non_stroking_color, [0.5]],
-                        [:move_to, [7.0, 10.0]],
-                        [:curve_to, [7.0, 10.713644, 6.618034, 11.375229, 6.0, 11.732051]],
-                        [:curve_to, [5.381966, 12.088873, 4.618034, 12.088873, 4.0, 11.732051]],
-                        [:curve_to, [3.381966, 11.375229, 3.0, 10.713644, 3.0, 10.0]],
-                        [:curve_to, [3.0, 9.286356, 3.381966, 8.624771, 4.0, 8.267949]],
-                        [:curve_to, [4.618034, 7.911127, 5.381966, 7.911127, 6.0, 8.267949]],
-                        [:curve_to, [6.618034, 8.624771, 7.0, 9.286356, 7.0, 10.0]],
-                        [:close_subpath],
-                        [:fill_path_non_zero]])
-    end
-
-    it "handles the marker :cross specially" do
-      @widget.marker_style(style: :cross, color: 0.5)
-      execute
-      assert_operators(@xform.stream,
-                       [[:set_device_gray_stroking_color, [0.5]],
-                        [:move_to, [1, 1]], [:line_to, [9, 19]],
-                        [:move_to, [1, 19]], [:line_to, [9, 1]],
-                        [:stroke_path]])
-    end
-
-    describe "handles the normal markers by drawing them using the ZapfDingbats font" do
-      it "works with font auto-sizing" do
-        @widget.marker_style(style: :check, color: 0.5, size: 0)
-        execute
-        assert_operators(@xform.stream,
-                         [[:set_font_and_size, [:F1, 8]],
-                          [:set_device_gray_non_stroking_color, [0.5]],
-                          [:begin_text],
-                          [:set_text_matrix, [1, 0, 0, 1, 1.616, 7.236]],
-                          [:show_text, ["4"]],
-                          [:end_text]])
+    describe "prepare_widget" do
+      it "sets the appearance state" do
+        @generator.send(:prepare_widget, :Test)
+        assert_equal(:Test, @widget[:AS])
       end
 
-      it "works with a fixed font size" do
-        @widget.marker_style(style: :check, color: 0.5, size: 5)
-        execute
-        assert_operators(@xform.stream,
-                         [[:set_font_and_size, [:F1, 5]],
-                          [:set_device_gray_non_stroking_color, [0.5]],
-                          [:begin_text],
-                          [:set_text_matrix, [1, 0, 0, 1, 2.885, 8.2725]],
-                          [:show_text, ["4"]],
-                          [:end_text]])
+      it "sets the print flag on the widget" do
+        @generator.send(:prepare_widget, :N)
+        assert(@widget.flagged?(:print))
       end
 
-      it "draws the default marker if an empty string is specified as marker" do
-        @widget.marker_style(style: '', color: 0.5, size: 5)
+      it "removes the hidden flag on the widget" do
+        @widget.flag(:hidden)
+        @generator.send(:prepare_widget, :N)
+        refute(@widget.flagged?(:hidden))
+      end
+    end
+
+    describe "perform_rotation" do
+      def execute(angle)
+        @widget[:MK] = {R: angle} if angle
+        @generator.send(:perform_rotation, 10, 20)
+      end
+
+      it "works if no rotation is set" do
+        assert_equal([10, 20, nil], execute(nil))
+      end
+
+      it "works for 0 degrees" do
+        assert_equal([10, 20, nil], execute(-360))
+      end
+
+      it "works for 90 degrees" do
+        assert_equal([20, 10, [0, 1, -1, 0, 0, 0]], execute(450))
+      end
+
+      it "works for 180 degrees" do
+        assert_equal([10, 20, [0, -1, -1, 0, 0, 0]], execute(180))
+      end
+
+      it "works for 270 degrees" do
+        assert_equal([20, 10, [0, -1, 1, 0, 0, 0]], execute(-90))
+      end
+    end
+
+    describe "create_form" do
+      it "creates a new Form XObject" do
+        form = @generator.send(:create_form, 10, 20, [0, 1, -1, 0, 0, 0])
+        assert_kind_of(HexaPDF::Type::Form, form)
+        assert(form.indirect?)
+        assert_equal([0, 0, 10, 20], form[:BBox].value)
+        assert_equal([0, 1, -1, 0, 0, 0], form[:Matrix].value)
+        refute(form.key?(:Resources))
+        assert_equal('', form.contents)
+      end
+
+      it "uses a deep copy of the provided resources" do
+        resources = @doc.wrap({Font: {F1: {Type: :Font}}}, type: :XXResources)
+        form = @generator.send(:create_form, 10, 20, nil, resources: resources)
+        assert_equal(resources[:Font][:F1], form[:Resources][:Font][:F1])
+        refute_same(resources, form[:Resources])
+      end
+
+      it "re-uses and resets an existing Form XObject" do
+        form = @doc.add({Type: :XObject, Subtype: :Form, key: :value}, stream: 'data')
+        result = @generator.send(:create_form, 10, 20, nil, form: form)
+        assert_same(form, result)
+        refute(form.key?(:key))
+        assert_equal('', form.contents)
+      end
+
+      it "wraps an existing object that is not a Form XObject" do
+        form = @doc.add({key: :value}, stream: 'data')
+        result = @generator.send(:create_form, 10, 20, nil, form: form)
+        assert_kind_of(HexaPDF::Type::Form, result)
+        assert_equal(form, result)
+        assert_equal(:XObject, result.type)
+        assert_equal(:Form, result[:Subtype])
+        refute(result.key?(:key))
+      end
+    end
+
+    describe "background color and border" do
+      before do
+        @xform = @doc.add({Type: :XObject, Subtype: :Form, BBox: @widget[:Rect]})
+      end
+
+      def execute(circular = false)
+        @generator.send(:apply_background_and_border, @widget.border_style, @xform.canvas,
+                        circular: circular)
+      end
+
+      it "applies no background color or border if none is set" do
+        execute
+        assert_operators(@xform.stream, [])
+      end
+
+      it "applies a background color if one set" do
+        @widget.background_color(0.5)
+        execute
+        execute(true)
+        assert_operators(@xform.stream,
+                         [[:save_graphics_state],
+                          [:set_device_gray_non_stroking_color, [0.5]],
+                          [:append_rectangle, [0, 0, 10, 20]],
+                          [:fill_path_non_zero], [:restore_graphics_state],
+
+                          [:save_graphics_state],
+                          [:set_device_gray_non_stroking_color, [0.5]],
+                          [:move_to, [10.0, 10.0]],
+                          [:curve_to, [10.0, 11.78411, 9.045085, 13.438072, 7.5, 14.330127]],
+                          [:curve_to, [5.954915, 15.222182, 4.045085, 15.222182, 2.5, 14.330127]],
+                          [:curve_to, [0.954915, 13.438072, 0.0, 11.78411, 0.0, 10.0]],
+                          [:curve_to, [-0.0, 8.21589, 0.954915, 6.561928, 2.5, 5.669873]],
+                          [:curve_to, [4.045085, 4.777818, 5.954915, 4.777818, 7.5, 5.669873]],
+                          [:curve_to, [9.045085, 6.561928, 10.0, 8.21589, 10.0, 10.0]],
+                          [:close_subpath], [:fill_path_non_zero], [:restore_graphics_state]])
+      end
+
+      it "sets the border color and width correctly" do
+        @widget.border_style(color: 0.5, width: 4)
+        execute
+        execute(true)
+        assert_operators(@xform.stream,
+                         [[:save_graphics_state],
+                          [:set_device_gray_stroking_color, [0.5]],
+                          [:set_line_width, [4]],
+                          [:append_rectangle, [2, 2, 6, 16]],
+                          [:stroke_path], [:restore_graphics_state],
+
+                          [:save_graphics_state],
+                          [:set_device_gray_stroking_color, [0.5]],
+                          [:set_line_width, [4]],
+                          [:move_to, [8.0, 10.0]],
+                          [:curve_to, [8.0, 11.070466, 7.427051, 12.062843, 6.5, 12.598076]],
+                          [:curve_to, [5.572949, 13.133309, 4.427051, 13.133309, 3.5, 12.598076]],
+                          [:curve_to, [2.572949, 12.062843, 2.0, 11.070466, 2.0, 10.0]],
+                          [:curve_to, [2.0, 8.929534, 2.572949, 7.937157, 3.5, 7.401924]],
+                          [:curve_to, [4.427051, 6.866691, 5.572949, 6.866691, 6.5, 7.401924]],
+                          [:curve_to, [7.427051, 7.937157, 8.0, 8.929534, 8.0, 10.0]],
+                          [:close_subpath], [:stroke_path], [:restore_graphics_state]])
+      end
+
+      it "handles the case of an underlined border" do
+        @widget.border_style(style: :underlined, width: 2)
+        execute
+        execute(true)
+        assert_operators(@xform.stream,
+                         [[:save_graphics_state],
+                          [:set_line_width, [2]],
+                          [:move_to, [1, 1]], [:line_to, [9.0, 1]],
+                          [:stroke_path], [:restore_graphics_state],
+
+                          [:save_graphics_state],
+                          [:set_line_width, [2]],
+                          [:move_to, [1.0, 10.0]],
+                          [:curve_to, [1.0, 8.572712, 1.763932, 7.249543, 3.0, 6.535898]],
+                          [:curve_to, [4.236068, 5.822254, 5.763932, 5.822254, 7.0, 6.535898]],
+                          [:curve_to, [8.236068, 7.249543, 9.0, 8.572712, 9.0, 10.0]],
+                          [:stroke_path], [:restore_graphics_state]])
+      end
+
+      it "handles the special case of a comb field" do
+        @field = @doc.add({FT: :Tx, MaxLen: 4}, type: :XXAcroFormField, subtype: :Tx)
+        @field.initialize_as_comb_text_field
+        @widget = @field.create_widget(@page, Rect: [0, 0, 10, 20])
+        @xform = @doc.add({Type: :XObject, Subtype: :Form, BBox: @widget[:Rect]})
+        @generator = HexaPDF::Type::AcroForm::AppearanceGenerator.new(@widget)
+        @widget.border_style(width: 2)
         execute
         assert_operators(@xform.stream,
-                         [[:set_font_and_size, [:F1, 5]],
-                          [:set_device_gray_non_stroking_color, [0.5]],
-                          [:begin_text],
-                          [:set_text_matrix, [1, 0, 0, 1, 2.885, 8.2725]],
-                          [:show_text, ["4"]],
-                          [:end_text]])
+                         [[:save_graphics_state],
+                          [:set_line_width, [2]],
+                          [:append_rectangle, [1, 1, 8, 18]],
+                          [:move_to, [2.5, 2]], [:line_to, [2.5, 20.0]],
+                          [:move_to, [5.0, 2]], [:line_to, [5.0, 20.0]],
+                          [:move_to, [7.5, 2]], [:line_to, [7.5, 20.0]],
+                          [:stroke_path], [:restore_graphics_state]])
+      end
+    end
+
+    describe "draw_marker" do
+      before do
+        @xform = @doc.add({Type: :XObject, Subtype: :Form, BBox: @widget[:Rect]})
+      end
+
+      def execute
+        @generator.send(:draw_marker, @xform.canvas, @widget[:Rect].width, @widget[:Rect].height,
+                        @widget.border_style.width, @widget.marker_style)
+      end
+
+      it "handles the marker :circle specially for radio button widgets" do
+        @field.initialize_as_radio_button
+        @widget.marker_style(style: :circle, color: 0.5)
+        execute
+        assert_operators(@xform.stream,
+                         [[:set_device_gray_non_stroking_color, [0.5]],
+                          [:move_to, [7.0, 10.0]],
+                          [:curve_to, [7.0, 10.713644, 6.618034, 11.375229, 6.0, 11.732051]],
+                          [:curve_to, [5.381966, 12.088873, 4.618034, 12.088873, 4.0, 11.732051]],
+                          [:curve_to, [3.381966, 11.375229, 3.0, 10.713644, 3.0, 10.0]],
+                          [:curve_to, [3.0, 9.286356, 3.381966, 8.624771, 4.0, 8.267949]],
+                          [:curve_to, [4.618034, 7.911127, 5.381966, 7.911127, 6.0, 8.267949]],
+                          [:curve_to, [6.618034, 8.624771, 7.0, 9.286356, 7.0, 10.0]],
+                          [:close_subpath],
+                          [:fill_path_non_zero]])
+      end
+
+      it "handles the marker :cross specially" do
+        @widget.marker_style(style: :cross, color: 0.5)
+        execute
+        assert_operators(@xform.stream,
+                         [[:set_device_gray_stroking_color, [0.5]],
+                          [:move_to, [1, 1]], [:line_to, [9, 19]],
+                          [:move_to, [1, 19]], [:line_to, [9, 1]],
+                          [:stroke_path]])
+      end
+
+      describe "handles the normal markers by drawing them using the ZapfDingbats font" do
+        it "works with font auto-sizing" do
+          @widget.marker_style(style: :check, color: 0.5, size: 0)
+          execute
+          assert_operators(@xform.stream,
+                           [[:set_font_and_size, [:F1, 8]],
+                            [:set_device_gray_non_stroking_color, [0.5]],
+                            [:begin_text],
+                            [:set_text_matrix, [1, 0, 0, 1, 1.616, 7.236]],
+                            [:show_text, ["4"]],
+                            [:end_text]])
+        end
+
+        it "works with a fixed font size" do
+          @widget.marker_style(style: :check, color: 0.5, size: 5)
+          execute
+          assert_operators(@xform.stream,
+                           [[:set_font_and_size, [:F1, 5]],
+                            [:set_device_gray_non_stroking_color, [0.5]],
+                            [:begin_text],
+                            [:set_text_matrix, [1, 0, 0, 1, 2.885, 8.2725]],
+                            [:show_text, ["4"]],
+                            [:end_text]])
+        end
+
+        it "draws the default marker if an empty string is specified as marker" do
+          @widget.marker_style(style: '', color: 0.5, size: 5)
+          execute
+          assert_operators(@xform.stream,
+                           [[:set_font_and_size, [:F1, 5]],
+                            [:set_device_gray_non_stroking_color, [0.5]],
+                            [:begin_text],
+                            [:set_text_matrix, [1, 0, 0, 1, 2.885, 8.2725]],
+                            [:show_text, ["4"]],
+                            [:end_text]])
+        end
       end
     end
   end
@@ -230,17 +314,6 @@ describe HexaPDF::Type::AcroForm::AppearanceGenerator do
         assert_equal(:Off, @widget[:AS])
       end
 
-      it "set the print flag on the widgets" do
-        @generator.create_appearances
-        assert(@widget.flagged?(:print))
-      end
-
-      it "removes the hidden flag on the widgets" do
-        @widget.flag(:hidden)
-        @generator.create_appearances
-        refute(@widget.flagged?(:hidden))
-      end
-
       it "adjusts the /Rect if width is zero" do
         @generator.create_appearances
         assert_equal(12, @widget[:Rect].width)
@@ -251,30 +324,15 @@ describe HexaPDF::Type::AcroForm::AppearanceGenerator do
         assert_equal(12, @widget[:Rect].height)
       end
 
-      describe "takes the rotation into account" do
-        def check_rotation(angle, width, height, matrix)
-          @widget[:MK] = {R: angle}
-          @field[:V] = :Yes
-          @generator.create_appearances
-          form = @widget[:AP][:N][@widget[:AS]]
-          assert_equal([0, 0, width, height], form[:BBox].value)
-          assert_equal(matrix, form[:Matrix].value)
-        end
-
-        it "works for 0 degrees" do
-          check_rotation(-360, @widget[:Rect].width, @widget[:Rect].height, [1, 0, 0, 1, 0, 0])
-        end
-
-        it "works for 90 degrees" do
-          check_rotation(450, @widget[:Rect].height, @widget[:Rect].width, [0, 1, -1, 0, 0, 0])
-        end
-
-        it "works for 180 degrees" do
-          check_rotation(180, @widget[:Rect].width, @widget[:Rect].height, [0, -1, -1, 0, 0, 0])
-        end
-
-        it "works for 270 degrees" do
-          check_rotation(-90, @widget[:Rect].height, @widget[:Rect].width, [0, -1, 1, 0, 0, 0])
+      it "takes the rotation into account" do
+        @widget[:Rect] = [0, 0, 10, 20]
+        @widget[:MK] = {R: 90}
+        @field[:V] = :Yes
+        @generator.create_appearances
+        [:Off, :Yes].each do |name|
+          form = @widget[:AP][:N][name]
+          assert_equal([0, 0, 20, 10], form[:BBox].value)
+          assert_equal([0, 1, -1, 0, 0, 0], form[:Matrix].value)
         end
       end
 
@@ -378,17 +436,6 @@ describe HexaPDF::Type::AcroForm::AppearanceGenerator do
         @generator = HexaPDF::Type::AcroForm::AppearanceGenerator.new(@widget)
       end
 
-      it "set the print flag on the widgets" do
-        @generator.create_appearances
-        assert(@widget.flagged?(:print))
-      end
-
-      it "removes the hidden flag on the widgets" do
-        @widget.flag(:hidden)
-        @generator.create_appearances
-        refute(@widget.flagged?(:hidden))
-      end
-
       it "adds an appropriate form XObject" do
         @generator.create_appearances
         form = @widget[:AP][:N]
@@ -410,30 +457,12 @@ describe HexaPDF::Type::AcroForm::AppearanceGenerator do
         refute(form.key?(:key))
       end
 
-      describe "takes the rotation into account" do
-        def check_rotation(angle, width, height, matrix)
-          @widget[:MK][:R] = angle
-          @generator.create_appearances
-          form = @widget[:AP][:N]
-          assert_equal([0, 0, width, height], form[:BBox].value)
-          assert_equal(matrix, form[:Matrix].value)
-        end
-
-        it "works for 0 degrees" do
-          check_rotation(-360, @widget[:Rect].width, @widget[:Rect].height, [1, 0, 0, 1, 0, 0])
-        end
-
-        it "works for 90 degrees" do
-          check_rotation(450, @widget[:Rect].height, @widget[:Rect].width, [0, 1, -1, 0, 0, 0])
-        end
-
-        it "works for 180 degrees" do
-          check_rotation(180, @widget[:Rect].width, @widget[:Rect].height, [0, -1, -1, 0, 0, 0])
-        end
-
-        it "works for 270 degrees" do
-          check_rotation(-90, @widget[:Rect].height, @widget[:Rect].width, [0, -1, 1, 0, 0, 0])
-        end
+      it "takes the rotation into account" do
+        @widget[:MK][:R] = 90
+        @generator.create_appearances
+        form = @widget[:AP][:N]
+        assert_equal([0, 0, 50, 100], form[:BBox].value)
+        assert_equal([0, 1, -1, 0, 0, 0], form[:Matrix].value)
       end
 
       it "adds the button title in the center" do
@@ -469,17 +498,6 @@ describe HexaPDF::Type::AcroForm::AppearanceGenerator do
     it "updates the widgets to use the :N appearance stream" do
       @generator.create_appearances
       assert_equal(:N, @widget[:AS])
-    end
-
-    it "set the print flag on the widgets" do
-      @generator.create_appearances
-      assert(@widget.flagged?(:print))
-    end
-
-    it "removes the hidden flag on the widgets" do
-      @widget.flag(:hidden)
-      @generator.create_appearances
-      refute(@widget.flagged?(:hidden))
     end
 
     describe "it adjusts the :Rect when necessary" do
@@ -535,35 +553,14 @@ describe HexaPDF::Type::AcroForm::AppearanceGenerator do
       assert_match(/test2/, form.contents)
     end
 
-    describe "takes the rotation into account" do
-      before do
-        @widget[:Rect] = [0, 0, 100, 20]
-      end
-
-      def check_rotation(angle, width, height, matrix)
-        @widget[:MK] = {R: angle}
-        @field[:V] = 'test'
-        @generator.create_appearances
-        form = @widget[:AP][:N]
-        assert_equal([0, 0, width, height], form[:BBox].value)
-        assert_equal(matrix, form[:Matrix].value)
-      end
-
-      it "works for 0 degrees" do
-        check_rotation(-360, @widget[:Rect].width, @widget[:Rect].height, [1, 0, 0, 1, 0, 0])
-      end
-
-      it "works for 90 degrees" do
-        check_rotation(450, @widget[:Rect].height, @widget[:Rect].width, [0, 1, -1, 0, 0, 0])
-      end
-
-      it "works for 180 degrees" do
-        check_rotation(180, @widget[:Rect].width, @widget[:Rect].height, [0, -1, -1, 0, 0, 0])
-      end
-
-      it "works for 270 degrees" do
-        check_rotation(-90, @widget[:Rect].height, @widget[:Rect].width, [0, -1, 1, 0, 0, 0])
-      end
+    it "takes the rotation into account" do
+      @widget[:Rect] = [0, 0, 100, 20]
+      @widget[:MK] = {R: 90}
+      @field[:V] = 'test'
+      @generator.create_appearances
+      form = @widget[:AP][:N]
+      assert_equal([0, 0, 20, 100], form[:BBox].value)
+      assert_equal([0, 1, -1, 0, 0, 0], form[:Matrix].value)
     end
 
     describe "font size calculation" do

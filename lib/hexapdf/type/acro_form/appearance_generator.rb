@@ -142,9 +142,7 @@ module HexaPDF
             normal_appearance[on_name] = nil
           end
 
-          @widget[:AS] = (@field[:V] == on_name ? on_name : :Off)
-          @widget.flag(:print)
-          @widget.unflag(:hidden)
+          prepare_widget(@field[:V] == on_name ? on_name : :Off)
 
           border_style = @widget.border_style
           marker_style = @widget.marker_style
@@ -157,14 +155,10 @@ module HexaPDF
 
           width, height, matrix = perform_rotation(rect.width, rect.height)
 
-          off_form = @widget.appearance_dict.normal_appearance[:Off] =
-            @document.add({Type: :XObject, Subtype: :Form, BBox: [0, 0, width, height],
-                           Matrix: matrix})
+          off_form = normal_appearance[:Off] = create_form(width, height, matrix)
           apply_background_and_border(border_style, off_form.canvas, circular: circular)
 
-          on_form = @widget.appearance_dict.normal_appearance[on_name] =
-            @document.add({Type: :XObject, Subtype: :Form, BBox: [0, 0, width, height],
-                           Matrix: matrix})
+          on_form = normal_appearance[on_name] = create_form(width, height, matrix)
           canvas = on_form.canvas
           apply_background_and_border(border_style, canvas, circular: circular)
           canvas.save_graphics_state do
@@ -195,23 +189,13 @@ module HexaPDF
           marker_style = @widget.marker_style
           font = retrieve_font_information(marker_style.font_name, default_resources)
 
-          @widget[:AS] = :N
-          @widget.flag(:print)
-          @widget.unflag(:hidden)
+          prepare_widget(:N)
           rect = @widget[:Rect]
 
           width, height, matrix = perform_rotation(rect.width, rect.height)
 
-          form = (@widget[:AP] ||= {})[:N] ||= @document.add({Type: :XObject, Subtype: :Form})
-          # Wrap existing object in Form class in case the PDF writer didn't include the /Subtype
-          # key or the type of the object is wrong; we can do this since we know this has to be a
-          # Form object
-          unless form.type == :XObject && form[:Subtype] == :Form
-            form = @document.wrap(form, type: :XObject, subtype: :Form)
-          end
-          form.value.replace({Type: :XObject, Subtype: :Form, BBox: [0, 0, width, height],
-                              Matrix: matrix, Resources: HexaPDF::Object.deep_copy(default_resources)})
-          form.contents = ''
+          form = (@widget[:AP] ||= {})[:N] =
+            create_form(width, height, matrix, form: @widget[:AP][:N], resources: default_resources)
 
           canvas = form.canvas
           apply_background_and_border(border_style, canvas)
@@ -261,9 +245,7 @@ module HexaPDF
           border_style = @widget.border_style
           padding = [1, border_style.width].max
 
-          @widget[:AS] = :N
-          @widget.flag(:print)
-          @widget.unflag(:hidden)
+          prepare_widget(:N)
           rect = @widget[:Rect]
           rect.width = @document.config['acro_form.text_field.default_width'] if rect.width == 0
           if rect.height == 0
@@ -274,16 +256,8 @@ module HexaPDF
 
           width, height, matrix = perform_rotation(rect.width, rect.height)
 
-          form = (@widget[:AP] ||= {})[:N] ||= @document.add({Type: :XObject, Subtype: :Form})
-          # Wrap existing object in Form class in case the PDF writer didn't include the /Subtype
-          # key or the type of the object is wrong; we can do this since we know this has to be a
-          # Form object
-          unless form.type == :XObject && form[:Subtype] == :Form
-            form = @document.wrap(form, type: :XObject, subtype: :Form)
-          end
-          form.value.replace({Type: :XObject, Subtype: :Form, BBox: [0, 0, width, height],
-                              Matrix: matrix, Resources: HexaPDF::Object.deep_copy(default_resources)})
-          form.contents = ''
+          form = (@widget[:AP] ||= {})[:N] =
+            create_form(width, height, matrix, form: @widget[:AP][:N], resources: default_resources)
 
           canvas = form.canvas
           apply_background_and_border(border_style, canvas)
@@ -310,6 +284,34 @@ module HexaPDF
         alias create_list_box_appearances create_text_appearances
 
         private
+
+        # Sets the appearance state /AS of the widget to +appearance_state+, ensures that the widget
+        # is printed and removes the hidden flag.
+        def prepare_widget(appearance_state)
+          @widget[:AS] = appearance_state
+          @widget.flag(:print)
+          @widget.unflag(:hidden)
+        end
+
+        # Returns a Form XObject with the given +width+, +height+, transformation +matrix+ and empty
+        # contents.
+        #
+        # If +form+ is given, it is re-used, otherwise a new Form XObject is created. If +resources+
+        # is given, a deep copy of it is used for the /Resources entry.
+        def create_form(width, height, matrix, form: nil, resources: nil)
+          form ||= @document.add({Type: :XObject, Subtype: :Form})
+          # Wrap existing object in Form class in case the PDF writer didn't include the /Subtype
+          # key or the type of the object is wrong; we can do this since we know this has to be a
+          # Form object
+          unless form.type == :XObject && form[:Subtype] == :Form
+            form = @document.wrap(form, type: :XObject, subtype: :Form)
+          end
+          form.value.replace({Type: :XObject, Subtype: :Form, BBox: [0, 0, width, height],
+                              Matrix: matrix})
+          form[:Resources] = HexaPDF::Object.deep_copy(resources) if resources
+          form.contents = ''
+          form
+        end
 
         # Performs the rotation specified in /R of the appearance characteristics dictionary and
         # returns the correct width, height and Form XObject matrix.
