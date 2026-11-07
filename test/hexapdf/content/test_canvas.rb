@@ -12,6 +12,7 @@ describe HexaPDF::Content::Canvas do
     @doc.config['graphic_object.arc.max_curves'] = 4
     @page = @doc.pages.add
     @canvas = @page.canvas
+    @canvas.operators = @canvas.operators.dup
   end
 
   # Asserts that a specific operator is invoked when the block is executed.

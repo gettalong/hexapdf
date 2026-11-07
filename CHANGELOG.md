@@ -6,6 +6,8 @@
   [HexaPDF::Content::SmartTextExtractor::layout_text_runs]
 * **Breaking change**: [HexaPDF::Content::Operator::DEFAULT_OPERATORS] is now
   frozen
+* **Breaking change**: [HexaPDF::Content::Canvas#operators] is now an accessor
+  and references `DEFAULT_OPERATORS` directly without copying
 
 ### Fixed
 

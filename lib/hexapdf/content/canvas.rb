@@ -276,7 +276,7 @@ module HexaPDF
       #
       # Defaults to Operator::DEFAULT_OPERATORS, i.e. the standard implementation provided by
       # HexaPDF.
-      attr_reader :operators
+      attr_accessor :operators
 
       # Creates a new Canvas object for the given context object (either a HexaPDF::Type::Page or a
       # HexaPDF::Type::Form).
@@ -291,7 +291,7 @@ module HexaPDF
       #   canvas = doc.pages.add.canvas
       def initialize(context)
         @context = context
-        @operators = Operator::DEFAULT_OPERATORS.dup
+        @operators = Operator::DEFAULT_OPERATORS
         @graphics_state = GraphicsState.new
         @graphics_object = :none
         @font = nil
