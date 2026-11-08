@@ -117,16 +117,18 @@ module HexaPDF
     # returned if there are no more tokens available.
     def next_token
       prepare_string_scanner(20)
-      prepare_string_scanner(20) while @ss.skip(WHITESPACE_MULTI_RE)
-      case (byte = @ss.scan_byte || -1)
+      nil while @ss.skip(WHITESPACE_MULTI_RE) && prepare_string_scanner(20)
+      case (byte = @ss.peek_byte || -1)
       when 43, 45, 46, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57 # + - . 0..9
-        @ss.pos -= 1
         parse_number
       when 47 # /
+        @ss.pos += 1
         parse_name
       when 40 # (
+        @ss.pos += 1
         parse_literal_string
       when 60 # <
+        @ss.pos += 1
         if @ss.peek_byte == 60
           @ss.pos += 1
           TOKEN_DICT_START
@@ -134,17 +136,21 @@ module HexaPDF
           parse_hex_string
         end
       when 62 # >
+        @ss.pos += 1
         unless @ss.scan_byte == 62
           raise HexaPDF::MalformedPDFError.new("Delimiter '>' found at invalid position", pos: pos - 1)
         end
         TOKEN_DICT_END
       when 91 # [
+        @ss.pos += 1
         TOKEN_ARRAY_START
       when 93 # ]
+        @ss.pos += 1
         TOKEN_ARRAY_END
       when 41 # )
-        raise HexaPDF::MalformedPDFError.new("Delimiter ')' found at invalid position", pos: pos - 1)
+        raise HexaPDF::MalformedPDFError.new("Delimiter ')' found at invalid position", pos: pos)
       when 123, 125 # { }
+        @ss.pos += 1
         Token.new(byte.chr.b)
       when 37 # %
         until @ss.skip_until(/(?=[\r\n])/)
@@ -154,7 +160,6 @@ module HexaPDF
       when -1 # we reached the end of the file
         NO_MORE_TOKENS
       else # everything else consisting of regular characters
-        @ss.pos -= 1
         parse_keyword
       end
     end
@@ -178,20 +183,18 @@ module HexaPDF
       token = next_token
 
       if token.kind_of?(Token)
-        case token
-        when TOKEN_DICT_START
+        # The structural tokens are singletons, so identity comparisons are sufficient
+        if token.equal?(TOKEN_DICT_START)
           token = parse_dictionary
-        when TOKEN_ARRAY_START
+        elsif token.equal?(TOKEN_ARRAY_START)
           token = parse_array
-        when TOKEN_ARRAY_END
+        elsif token.equal?(TOKEN_ARRAY_END)
           unless allow_end_array_token
             raise HexaPDF::MalformedPDFError.new("Found invalid end array token ']'", pos: pos)
           end
-        else
-          unless allow_keyword
-            maybe_raise("Invalid object, got token #{token}", force: token !~ /^-?(nan|inf)$/i)
-            token = 0
-          end
+        elsif !allow_keyword
+          maybe_raise("Invalid object, got token #{token}", force: token !~ /^-?(nan|inf)$/i)
+          token = 0
         end
       end
 
@@ -291,7 +294,7 @@ module HexaPDF
         if @ss.eos? || WHITESPACE_OR_DELIMITER_LUT[@ss.peek_byte]
           # Handle object references, see PDF2.0 s7.3.10
           prepare_string_scanner(10)
-          if @ss.scan(REFERENCE_RE)
+          if @ss.skip(REFERENCE_RE)
             tmp = if tmp > 0
                     Reference.new(tmp, @ss[1].to_i)
                   else
@@ -386,7 +389,7 @@ module HexaPDF
     # See: PDF2.0 s7.3.5
     def parse_name
       str = scan_until(WHITESPACE_OR_DELIMITER_RE) || @ss.scan(/.*/)
-      str.gsub!(/#[A-Fa-f0-9]{2}/) {|m| m[1, 2].hex.chr }
+      str.gsub!(/#[A-Fa-f0-9]{2}/) {|m| m[1, 2].hex.chr } if str.include?('#')
       if str.force_encoding(Encoding::UTF_8).valid_encoding?
         str.to_sym
       else

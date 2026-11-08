@@ -84,15 +84,17 @@ module HexaPDF
       # See: HexaPDF::Tokenizer#next_token
       def next_token
         @ss.skip(WHITESPACE_MULTI_RE)
-        case (byte = @ss.scan_byte || -1)
+        case (byte = @ss.peek_byte || -1)
         when 43, 45, 46, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57 # + - . 0..9
-          @ss.pos -= 1
           parse_number
         when 47 # /
+          @ss.pos += 1
           parse_name
         when 40 # (
+          @ss.pos += 1
           parse_literal_string
         when 60 # <
+          @ss.pos += 1
           if @ss.peek_byte == 60
             @ss.pos += 1
             TOKEN_DICT_START
@@ -100,17 +102,21 @@ module HexaPDF
             parse_hex_string
           end
         when 62 # >
+          @ss.pos += 1
           unless @ss.scan_byte == 62
             raise HexaPDF::MalformedPDFError.new("Delimiter '>' found at invalid position", pos: pos - 1)
           end
           TOKEN_DICT_END
         when 91 # [
+          @ss.pos += 1
           TOKEN_ARRAY_START
         when 93 # ]
+          @ss.pos += 1
           TOKEN_ARRAY_END
         when 41 # )
-          raise HexaPDF::MalformedPDFError.new("Delimiter ')' found at invalid position", pos: pos - 1)
-        when 123, 125 # { } )
+          raise HexaPDF::MalformedPDFError.new("Delimiter ')' found at invalid position", pos: pos)
+        when 123, 125 # { }
+          @ss.pos += 1
           Token.new(byte.chr.b)
         when 37 # %
           unless @ss.skip_until(/(?=[\r\n])/)
@@ -120,7 +126,6 @@ module HexaPDF
         when -1
           @raise_on_eos ? raise(StopIteration) : NO_MORE_TOKENS
         else
-          @ss.pos -= 1
           parse_keyword
         end
       end
