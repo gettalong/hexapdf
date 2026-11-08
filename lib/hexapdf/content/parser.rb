@@ -138,9 +138,27 @@ module HexaPDF
           val << '0' if val.getbyte(-1) == 46 # dot '.'
           Float(val)
         elsif (val = @ss.scan_integer)
-          val.to_i
+          val
         else
           parse_keyword
+        end
+      end
+
+      KEYWORD_RE = /[^#{Regexp.escape(WHITESPACE + DELIMITER)}]+/ # :nodoc:
+      KEYWORD_CACHE = {} # :nodoc:
+      %w[q Q w J j M d G g K k m l c v y h S s f F B b n W ' "].each do |ch|
+        KEYWORD_CACHE[ch.ord] = TOKEN_CACHE[ch]
+      end
+
+      # See: HexaPDF::Tokenizer#parse_keyword
+      #
+      # Avoids creating a string object for keywords with a single byte.
+      def parse_keyword
+        if (token = KEYWORD_CACHE[@ss.scan_byte]) && (@ss.eos? || WHITESPACE_OR_DELIMITER_LUT[@ss.peek_byte])
+          token
+        else
+          @ss.pos -= 1
+          TOKEN_CACHE[@ss.scan(KEYWORD_RE)]
         end
       end
 
@@ -187,18 +205,26 @@ module HexaPDF
 
         tokenizer = Tokenizer.new(contents, raise_on_eos: true)
         params = []
-        loop do
-          obj = tokenizer.next_object(allow_keyword: true)
-          if obj.kind_of?(Tokenizer::Token)
+        while true
+          # Using Tokenizer#next_token instead of #next_object since the latter is only needed for
+          # arrays and dictionaries which are rare in content streams
+          obj = tokenizer.next_token
+          if !obj.kind_of?(Tokenizer::Token)
+            params << obj
+          elsif obj.equal?(Tokenizer::TOKEN_ARRAY_START) || obj.equal?(Tokenizer::TOKEN_DICT_START) ||
+              obj.equal?(Tokenizer::TOKEN_ARRAY_END)
+            tokenizer.pos -= obj.length
+            params << tokenizer.next_object
+          else
             if obj == 'BI'
               params = parse_inline_image(tokenizer)
             end
             processor.process(obj.to_sym, params)
             params.clear
-          else
-            params << obj
           end
         end
+      rescue StopIteration
+        nil
       end
 
       private
