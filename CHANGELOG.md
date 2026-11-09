@@ -1,5 +1,10 @@
 ## Unreleased
 
+### Added
+
+* Content operator implementations for the operators 'd0', 'd1', 'DP' and
+  'BDC' in [HexaPDF::Content::Operator]
+
 ### Changed
 
 * **Breaking change**: Remove unused page_width and page_height arguments in

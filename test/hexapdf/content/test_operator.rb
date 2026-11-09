@@ -41,12 +41,20 @@ describe HexaPDF::Content::Operator::SingleNumericArgumentOperator do
   end
 end
 
-
 describe HexaPDF::Content::Operator::SingleSymbolArgumentOperator do
   it "provides a special serialize method" do
     op = HexaPDF::Content::Operator::SingleSymbolArgumentOperator.new('name')
     serializer = HexaPDF::Serializer.new
     assert_equal("/Test name\n", op.serialize(serializer, :Test))
+  end
+end
+
+describe HexaPDF::Content::Operator::MarkedContentWithPropertyListOperator do
+  it "provides a special serialize method" do
+    op = HexaPDF::Content::Operator::MarkedContentWithPropertyListOperator.new('DP')
+    serializer = HexaPDF::Serializer.new
+    assert_equal("/Test /Tag DP\n", op.serialize(serializer, :Test, :Tag))
+    assert_equal("/Test <</MCID 5>> DP\n", op.serialize(serializer, :Test, {MCID: 5}))
   end
 end
 
@@ -630,5 +638,17 @@ describe_operator :ShowTextWithPositioning, :TJ do
   it "serializes correctly" do
     assert_equal("[(Some Text)15(other text)20(final text)]TJ\n",
                  call(:serialize, @serializer, ["Some Text", 15, "other text", 20, "final text"]))
+  end
+end
+
+describe_operator :SetGlyphWidth, :d0 do
+  it "serializes correctly" do
+    assert_serialized(10, 0)
+  end
+end
+
+describe_operator :SetGlyphWidthAndBoundingBox, :d1 do
+  it "serializes correctly" do
+    assert_serialized(10, 0, 1, 2.5, 30, 40)
   end
 end

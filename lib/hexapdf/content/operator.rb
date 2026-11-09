@@ -1012,6 +1012,52 @@ module HexaPDF
 
       end
 
+      # Implementation of the 'd0' operator.
+      #
+      # See: PDF2.0 s9.6.4
+      class SetGlyphWidth < BaseOperator
+
+        # Creates the operator.
+        def initialize
+          super('d0')
+        end
+
+        def serialize(serializer, wx, wy) #:nodoc:
+          "#{serializer.serialize_numeric(wx)} #{serializer.serialize_numeric(wy)} d0\n"
+        end
+
+      end
+
+      # Implementation of the 'd1' operator.
+      #
+      # See: PDF2.0 s9.6.4
+      class SetGlyphWidthAndBoundingBox < BaseOperator
+
+        # Creates the operator.
+        def initialize
+          super('d1')
+        end
+
+        def serialize(serializer, wx, wy, llx, lly, urx, ury) #:nodoc:
+          "#{serializer.serialize_numeric(wx)} #{serializer.serialize_numeric(wy)} " \
+            "#{serializer.serialize_numeric(llx)} #{serializer.serialize_numeric(lly)} " \
+            "#{serializer.serialize_numeric(urx)} #{serializer.serialize_numeric(ury)} d1\n"
+        end
+
+      end
+
+      # Base class for the marked-content operators 'DP' and 'BDC' that take a tag and a property
+      # list as operands.
+      #
+      # See: PDF2.0 s14.6.1
+      class MarkedContentWithPropertyListOperator < BaseOperator
+
+        def serialize(serializer, tag, properties) #:nodoc:
+          "#{serializer.serialize_symbol(tag)} #{serializer.serialize(properties)} #{name}\n"
+        end
+
+      end
+
       # Mapping of operator names to their default operator implementations.
       DEFAULT_OPERATORS = {
         BX: NoArgumentOperator.new('BX'),
@@ -1081,15 +1127,15 @@ module HexaPDF
         TJ: ShowTextWithPositioning.new,
 
         i: SingleNumericArgumentOperator.new('i'),
-        d0: BaseOperator.new('d0'),
-        d1: BaseOperator.new('d1'),
+        d0: SetGlyphWidth.new,
+        d1: SetGlyphWidthAndBoundingBox.new,
         sh: SingleSymbolArgumentOperator.new('sh'),
         Do: SingleSymbolArgumentOperator.new('Do'),
 
         MP: SingleSymbolArgumentOperator.new('MP'),
-        DP: BaseOperator.new('DP'),
+        DP: MarkedContentWithPropertyListOperator.new('DP'),
         BMC: SingleSymbolArgumentOperator.new('BMC'),
-        BDC: BaseOperator.new('BDC'),
+        BDC: MarkedContentWithPropertyListOperator.new('BDC'),
         EMC: NoArgumentOperator.new('EMC'),
       }
       DEFAULT_OPERATORS.freeze
