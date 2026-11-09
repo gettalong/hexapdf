@@ -58,6 +58,9 @@ module HexaPDF
       # By default, any existing appearances are overwritten and the +:print+ flag is set on the
       # widget so that the field appearance will appear on print-outs.
       #
+      # The opacity values specified by the /ca and /CA entries of the widget (see
+      # HexaPDF::Type::Annotation#opacity) are applied to the whole appearance.
+      #
       # The visual appearances are chosen to be similar to those used by Adobe Acrobat and others.
       # By subclassing and overriding the necessary methods it is possible to define custom
       # appearances.
@@ -156,11 +159,11 @@ module HexaPDF
           width, height, matrix = perform_rotation(rect.width, rect.height)
 
           off_form = normal_appearance[:Off] = create_form(width, height, matrix)
-          apply_background_and_border(border_style, off_form.canvas, circular: circular)
+          apply_opacity_and_background_and_border(border_style, off_form.canvas, circular: circular)
 
           on_form = normal_appearance[on_name] = create_form(width, height, matrix)
           canvas = on_form.canvas
-          apply_background_and_border(border_style, canvas, circular: circular)
+          apply_opacity_and_background_and_border(border_style, canvas, circular: circular)
           canvas.save_graphics_state do
             draw_marker(canvas, width, height, border_style.width, marker_style)
           end
@@ -198,7 +201,7 @@ module HexaPDF
             create_form(width, height, matrix, form: @widget[:AP][:N], resources: default_resources)
 
           canvas = form.canvas
-          apply_background_and_border(border_style, canvas)
+          apply_opacity_and_background_and_border(border_style, canvas)
 
           style = HexaPDF::Layout::Style.new(font: font, font_size: marker_style.size,
                                              fill_color: marker_style.color)
@@ -260,7 +263,7 @@ module HexaPDF
             create_form(width, height, matrix, form: @widget[:AP][:N], resources: default_resources)
 
           canvas = form.canvas
-          apply_background_and_border(border_style, canvas)
+          apply_opacity_and_background_and_border(border_style, canvas)
 
           canvas.marked_content_sequence(:Tx) do
             if @field.field_value || @field.concrete_field_type == :list_box
@@ -329,14 +332,16 @@ module HexaPDF
           [width, height, matrix]
         end
 
-        # Applies the background and border style of the widget annotation to the appearances.
+        # Applies the opacity, background and border style of the widget annotation to the
+        # appearances.
         #
         # If +circular+ is +true+, then the border is drawn as inscribed circle instead of as
         # rectangle.
-        def apply_background_and_border(border_style, canvas, circular: false)
+        def apply_opacity_and_background_and_border(border_style, canvas, circular: false)
           rect = @widget[:Rect]
           background_color = @widget.background_color
 
+          canvas.opacity(**@widget.opacity.to_h)
           if (border_style.width > 0 && border_style.color) || background_color
             canvas.save_graphics_state
             if background_color

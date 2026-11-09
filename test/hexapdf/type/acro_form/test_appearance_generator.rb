@@ -113,17 +113,17 @@ describe HexaPDF::Type::AcroForm::AppearanceGenerator do
       end
     end
 
-    describe "background color and border" do
+    describe "opacity and background color and border" do
       before do
         @xform = @doc.add({Type: :XObject, Subtype: :Form, BBox: @widget[:Rect]})
       end
 
       def execute(circular = false)
-        @generator.send(:apply_background_and_border, @widget.border_style, @xform.canvas,
-                        circular: circular)
+        @generator.send(:apply_opacity_and_background_and_border, @widget.border_style,
+                        @xform.canvas, circular: circular)
       end
 
-      it "applies no background color or border if none is set" do
+      it "applies no opacity or background color or border if none is set" do
         execute
         assert_operators(@xform.stream, [])
       end
@@ -209,6 +209,15 @@ describe HexaPDF::Type::AcroForm::AppearanceGenerator do
                           [:move_to, [5.0, 2]], [:line_to, [5.0, 20.0]],
                           [:move_to, [7.5, 2]], [:line_to, [7.5, 20.0]],
                           [:stroke_path], [:restore_graphics_state]])
+      end
+
+      it "applies the opacity values of the widget" do
+        @widget.opacity(fill_alpha: 0.5, stroke_alpha: 0.7)
+        execute
+        assert_operators(@xform.stream, [[:set_graphics_state_parameters, [:GS1]]])
+        gs = @xform.resources[:ExtGState][:GS1]
+        assert_equal(0.5, gs[:ca])
+        assert_equal(0.7, gs[:CA])
       end
     end
 
