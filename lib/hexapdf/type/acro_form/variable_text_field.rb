@@ -59,8 +59,6 @@ module HexaPDF
         # All inheritable dictionary fields for text fields.
         INHERITABLE_FIELDS = (superclass::INHERITABLE_FIELDS + [:DA, :Q]).freeze
 
-        UNSET_ARG = ::Object.new # :nodoc:
-
         # Creates an AcroForm appearance string for the HexaPDF +document+ from the given arguments
         # and returns it.
         #
@@ -120,8 +118,8 @@ module HexaPDF
         # text alignment is set accordingly.
         #
         # The alignment value is one of :left, :center or :right.
-        def text_alignment(alignment = UNSET_ARG)
-          if alignment == UNSET_ARG
+        def text_alignment(alignment = (no_alignment_passed = true))
+          if no_alignment_passed
             case self[:Q]
             when 0 then :left
             when 1 then :center

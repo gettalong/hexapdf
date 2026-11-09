@@ -293,8 +293,8 @@ module HexaPDF
       # contents.
       #
       # A value of +nil+ means deleting the existing contents entry.
-      def contents(text = :UNSET)
-        if text == :UNSET
+      def contents(text = (no_text_passed = true))
+        if no_text_passed
           self[:Contents]
         else
           self[:Contents] = text

@@ -177,8 +177,8 @@ module HexaPDF
       #
       # The initial default lanuage is taken from the document catalog's /Lang entry. If that is not
       # set, the default language is assumed to be default language ('x-default').
-      def default_language(value = :UNSET)
-        if value == :UNSET
+      def default_language(value = (no_value_passed = true))
+        if no_value_passed
           @default_language
         else
           @default_language = value
@@ -238,9 +238,9 @@ module HexaPDF
       #
       # The value +nil+ is returned if the property ist not set. And by using +nil+ as +value+ the
       # property is deleted from the metadata.
-      def property(ns, property, value = :UNSET)
+      def property(ns, property, value = (no_value_passed = true))
         ns = @metadata[namespace(ns)]
-        if value == :UNSET
+        if no_value_passed
           ns[property]
         elsif value.nil?
           ns.delete(property)
@@ -290,8 +290,8 @@ module HexaPDF
       # property is deleted from the metadata.
       #
       # This metadata property is represented by the XMP name dc:title.
-      def title(value = :UNSET)
-        property('dc', 'title', value)
+      def title(value = (no_value_passed = true))
+        no_value_passed ? property('dc', 'title') : property('dc', 'title', value)
       end
 
       # :call-seq:
@@ -305,8 +305,8 @@ module HexaPDF
       # property is deleted from the metadata.
       #
       # This metadata property is represented by the XMP name dc:creator.
-      def author(value = :UNSET)
-        property('dc', 'creator', value)
+      def author(value = (no_value_passed = true))
+        no_value_passed ? property('dc', 'creator') : property('dc', 'creator', value)
       end
 
       # :call-seq:
@@ -323,8 +323,8 @@ module HexaPDF
       # property is deleted from the metadata.
       #
       # This metadata property is represented by the XMP name dc:description.
-      def subject(value = :UNSET)
-        property('dc', 'description', value)
+      def subject(value = (no_value_passed = true))
+        no_value_passed ? property('dc', 'description') : property('dc', 'description', value)
       end
 
       # :call-seq:
@@ -338,8 +338,8 @@ module HexaPDF
       # property is deleted from the metadata.
       #
       # This metadata property is represented by the XMP name pdf:Keywords.
-      def keywords(value = :UNSET)
-        property('pdf', 'Keywords', value)
+      def keywords(value = (no_value_passed = true))
+        no_value_passed ? property('pdf', 'Keywords') : property('pdf', 'Keywords', value)
       end
 
       # :call-seq:
@@ -354,8 +354,8 @@ module HexaPDF
       # property is deleted from the metadata.
       #
       # This metadata property is represented by the XMP name xmp:CreatorTool.
-      def creator(value = :UNSET)
-        property('xmp', 'CreatorTool', value)
+      def creator(value = (no_value_passed = true))
+        no_value_passed ? property('xmp', 'CreatorTool') : property('xmp', 'CreatorTool', value)
       end
 
       # :call-seq:
@@ -369,8 +369,8 @@ module HexaPDF
       # property is deleted from the metadata.
       #
       # This metadata property is represented by the XMP name pdf:Producer.
-      def producer(value = :UNSET)
-        property('pdf', 'Producer', value)
+      def producer(value = (no_value_passed = true))
+        no_value_passed ? property('pdf', 'Producer') : property('pdf', 'Producer', value)
       end
 
       # :call-seq:
@@ -384,8 +384,8 @@ module HexaPDF
       # property is deleted from the metadata.
       #
       # This metadata property is represented by the XMP name xmp:CreateDate.
-      def creation_date(value = :UNSET)
-        property('xmp', 'CreateDate', value)
+      def creation_date(value = (no_value_passed = true))
+        no_value_passed ? property('xmp', 'CreateDate') : property('xmp', 'CreateDate', value)
       end
 
       # :call-seq:
@@ -399,8 +399,8 @@ module HexaPDF
       # property is deleted from the metadata.
       #
       # This metadata property is represented by the XMP name xmp:ModifyDate.
-      def modification_date(value = :UNSET)
-        property('xmp', 'ModifyDate', value)
+      def modification_date(value = (no_value_passed = true))
+        no_value_passed ? property('xmp', 'ModifyDate') : property('xmp', 'ModifyDate', value)
       end
 
       # :call-seq:
@@ -414,8 +414,8 @@ module HexaPDF
       # property is deleted from the metadata.
       #
       # This metadata property is represented by the XMP name pdf:Trapped.
-      def trapped(value = :UNSET)
-        property('pdf', 'Trapped', value)
+      def trapped(value = (no_value_passed = true))
+        no_value_passed ? property('pdf', 'Trapped') : property('pdf', 'Trapped', value)
       end
 
       private

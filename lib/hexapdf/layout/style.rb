@@ -565,8 +565,6 @@ module HexaPDF
 
       end
 
-      UNSET = ::Object.new # :nodoc:
-
       # :call-seq:
       #   Style.create(style)     -> style
       #   Style.create(properties_hash)   -> style
@@ -1658,8 +1656,8 @@ module HexaPDF
         valid_values_const = "#{name}_valid_values".upcase
         const_set(valid_values_const, valid_values)
         module_eval(<<-EOF, __FILE__, __LINE__ + 1)
-          def #{name}(value = UNSET#{extra_args})
-            if value == UNSET
+          def #{name}(value = (no_value_passed = true)#{extra_args})
+            if no_value_passed
               @#{name} ||= #{default}
             elsif #{valid_values_const} && !#{valid_values_const}.include?(value)
               raise ArgumentError, "\#{value.inspect} is not a valid #{name} value " \\
@@ -1704,11 +1702,11 @@ module HexaPDF
       ].each do |name, default|
         default = default.inspect unless default.kind_of?(String)
         module_eval(<<-EOF, __FILE__, __LINE__ + 1)
-          def #{name}(value = UNSET, &block)
-            if value == UNSET && !block
+          def #{name}(value = (no_value_passed = true), &block)
+            if no_value_passed && !block
               @#{name} ||= #{default}
             else
-              @#{name} = (value != UNSET ? value : block)
+              @#{name} = (no_value_passed ? block : value)
               self
             end
           end

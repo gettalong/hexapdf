@@ -466,8 +466,6 @@ module HexaPDF
       @listeners[name]&.each {|obj| obj.call(*args) }
     end
 
-    UNSET = ::Object.new # :nordoc:
-
     # Caches and returns the given +value+ or the value of the given block using the given
     # +pdf_data+ and +key+ arguments as composite cache key.
     #
@@ -478,9 +476,9 @@ module HexaPDF
     # compute again.
     #
     # Use #clear_cache to clear the cache if necessary.
-    def cache(pdf_data, key, value = UNSET, update: false)
+    def cache(pdf_data, key, value = (no_value_passed = true), update: false)
       return @cache[pdf_data][key] if cached?(pdf_data, key) && !update
-      @cache[pdf_data][key] = (value == UNSET ? yield : value)
+      @cache[pdf_data][key] = (no_value_passed ? yield : value)
     end
 
     # Returns +true+ if there is a value cached for the composite key consisting of the given

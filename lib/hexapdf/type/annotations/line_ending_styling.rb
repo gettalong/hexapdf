@@ -182,14 +182,15 @@ module HexaPDF
         #         interior_color("hp-orange").
         #         line_ending_style(end_style: :slash).
         #         regenerate_appearance
-        def line_ending_style(start_style: :UNSET, end_style: :UNSET)
-          if start_style == :UNSET && end_style == :UNSET
+        def line_ending_style(start_style: (no_start_style_passed = true),
+                              end_style: (no_end_style_passed = true))
+          if no_start_style_passed && no_end_style_passed
             le = self[:LE]
             LineEndingStyle.new(LINE_ENDING_STYLE_REVERSE_MAP.fetch(le[0], :none),
                                 LINE_ENDING_STYLE_REVERSE_MAP.fetch(le[1], :none))
           else
-            start_style = self[:LE][0] if start_style == :UNSET
-            end_style = self[:LE][1] if end_style == :UNSET
+            start_style = self[:LE][0] if no_start_style_passed
+            end_style = self[:LE][1] if no_end_style_passed
             start_style = LINE_ENDING_STYLE_MAP.fetch(start_style) do
               raise ArgumentError, "Invalid line ending style: #{start_style.inspect}"
             end

@@ -329,8 +329,12 @@ module HexaPDF
     # Set +update+ to +true+ to force an update of the cached value.
     #
     # This uses Document#cache internally.
-    def cache(key, value = Document::UNSET, update: false, &block)
-      document.cache(@data, key, value, update: update, &block)
+    def cache(key, value = (no_value_passed = true), update: false, &block)
+      if no_value_passed
+        document.cache(@data, key, update: update, &block)
+      else
+        document.cache(@data, key, value, update: update, &block)
+      end
     end
 
     # Returns +true+ if there is a cached value for the given key.

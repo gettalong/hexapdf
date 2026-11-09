@@ -62,8 +62,8 @@ module HexaPDF
         # +:cloudier+:: Like +:cloudy+ but more intense.
         #
         # +:cloudiest+:: Like +:cloudier+ but still more intense.
-        def border_effect(type = :UNSET)
-          if type == :UNSET
+        def border_effect(type = (no_type_passed = true))
+          if no_type_passed
             be = self[:BE]
             if !be || be[:S] != :C
               :none
