@@ -189,6 +189,15 @@ module HexaPDF
         # Singleton object describing a Penalty for a prohibited break.
         ProhibitedBreak = new(Penalty::INFINITY)
 
+        # Singleton object describing a paragraph break.
+        ParagraphBreak = new(PARAGRAPH_BREAK)
+
+        # Singleton object describing a line break.
+        LineBreak = new(LINE_BREAK)
+
+        # Singleton object describing a break at a zero-width space.
+        ZWSP = new(0)
+
         # Singleton object describing a standard Penalty, e.g. for hyphens.
         Standard = new(50)
 
@@ -228,7 +237,6 @@ module HexaPDF
         def self.call(items)
           result = []
           glues = {}
-          penalties = {}
           items.each do |item|
             if item.kind_of?(InlineBox)
               result << Box.new(item)
@@ -255,15 +263,13 @@ module HexaPDF
                     result << (glues[item.attributes_hash] ||=
                                Glue.new(item.dup_attributes([glyph].freeze)))
                   when "\n", "\v", "\f", "\u{85}", "\u{2029}"
-                    result << (penalties[item.attributes_hash] ||=
-                               Penalty.new(Penalty::PARAGRAPH_BREAK, 0))
+                    result << Penalty::ParagraphBreak
                   when "\u{2028}"
-                    result << Penalty.new(Penalty::LINE_BREAK, 0)
+                    result << Penalty::LineBreak
                   when "\r"
                     next_glyph = glyphs[i + 1]
                     if !next_glyph || next_glyph.kind_of?(Numeric) || next_glyph.str != "\n"
-                      result << (penalties[item.attributes_hash] ||=
-                                 Penalty.new(Penalty::PARAGRAPH_BREAK, 0))
+                      result << Penalty::ParagraphBreak
                     end
                   when '-'
                     result << Penalty::Standard
@@ -277,7 +283,7 @@ module HexaPDF
                     frag = item.dup_attributes([item.style.font.decode_utf8(" ").first].freeze)
                     result << Penalty.new(Penalty::ProhibitedBreak.penalty, frag.width, item: frag)
                   when "\u{200B}"
-                    result << Penalty.new(0)
+                    result << Penalty::ZWSP
                   end
                 end
                 i += 1
