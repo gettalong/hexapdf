@@ -233,21 +233,20 @@ module HexaPDF
             if item.kind_of?(InlineBox)
               result << Box.new(item)
             else
+              glyphs = item.items
+              size = glyphs.size
               i = 0
-              while i < item.items.size
+              while i < size
                 # Collect characters and kerning values until break character is encountered
-                box_items = []
-                while (glyph = item.items[i]) &&
-                    (glyph.kind_of?(Numeric) || !BREAK_CHARS.key?(glyph.str))
-                  box_items << glyph
+                box_start = i
+                while (glyph = glyphs[i]) && (glyph.kind_of?(Numeric) || !BREAK_CHARS.key?(glyph.str))
                   i += 1
                 end
 
                 # A hyphen belongs to the text fragment
-                box_items << glyph if glyph && !glyph.kind_of?(Numeric) && glyph.str == '-'
-
-                unless box_items.empty?
-                  result << Box.new(item.dup_attributes(box_items.freeze))
+                box_end = (glyph && glyph.str == '-' ? i + 1 : i)
+                if box_end > box_start
+                  result << Box.new(item.dup_attributes(glyphs[box_start, box_end - box_start].freeze))
                 end
 
                 if glyph
@@ -261,8 +260,8 @@ module HexaPDF
                   when "\u{2028}"
                     result << Penalty.new(Penalty::LINE_BREAK, 0)
                   when "\r"
-                    if !item.items[i + 1] || item.items[i + 1].kind_of?(Numeric) ||
-                        item.items[i + 1].str != "\n"
+                    next_glyph = glyphs[i + 1]
+                    if !next_glyph || next_glyph.kind_of?(Numeric) || next_glyph.str != "\n"
                       result << (penalties[item.attributes_hash] ||=
                                  Penalty.new(Penalty::PARAGRAPH_BREAK, 0))
                     end
