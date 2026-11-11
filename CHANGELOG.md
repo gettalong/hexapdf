@@ -9,6 +9,8 @@
 
 ### Changed
 
+* [HexaPDF::Content::Canvas#rectangle] to support different radii per corner as
+  well as elliptical corners
 * **Breaking change**: Remove unused page_width and page_height arguments in
   [HexaPDF::Content::SmartTextExtractor::layout_text_runs]
 * **Breaking change**: [HexaPDF::Content::Operator::DEFAULT_OPERATORS] is now

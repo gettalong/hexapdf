@@ -537,13 +537,6 @@ describe HexaPDF::Content::Canvas do
       assert_operator_invoked(:re, 5, 10, 15, 20) { @canvas.rectangle(5, 10, 15, 20) }
     end
 
-    it "invokes the polygon method when radius != 0" do
-      args = [0, 0, 10, 0, 10, 10, 0, 10, {radius: 5}]
-      assert_method_invoked(@canvas, :polygon, args) do
-        @canvas.rectangle(0, 0, 10, 10, radius: 5)
-      end
-    end
-
     it "returns the canvas object" do
       assert_equal(@canvas, @canvas.rectangle(5, 6, 7, 8))
     end
@@ -551,6 +544,84 @@ describe HexaPDF::Content::Canvas do
     it "sets the current point correctly" do
       @canvas.rectangle(5, 6, 7, 8)
       assert_equal([5, 6], @canvas.current_point)
+    end
+
+    describe "with rounded corners" do
+      def rectangle_ops(radius)
+        canvas = HexaPDF::Document.new.pages.add.canvas
+        canvas.rectangle(0, 0, 10, 10, radius: radius)
+        canvas.contents
+      end
+
+      it "uses the same radius for all corners if a number is given" do
+        @canvas.rectangle(0, 0, 10, 10, radius: 2)
+        assert_operators(@canvas.contents,
+                         [[:move_to, [2, 0]],
+                          [:line_to, [8.0, 0.0]],
+                          [:curve_to, [9.10383, 0.0, 10.0, 0.89617, 10.0, 2.0]],
+                          [:line_to, [10.0, 8.0]],
+                          [:curve_to, [10.0, 9.10383, 9.10383, 10.0, 8.0, 10.0]],
+                          [:line_to, [2.0, 10.0]],
+                          [:curve_to, [0.89617, 10.0, 0.0, 9.10383, 0.0, 8.0]],
+                          [:line_to, [0.0, 2.0]],
+                          [:curve_to, [0.0, 0.89617, 0.89617, 0.0, 2.0, 0.0]],
+                          [:close_subpath]])
+      end
+
+      it "uses the corner values in the order top-left, top-right, bottom-right, bottom-left" do
+        @canvas.rectangle(0, 0, 10, 10, radius: [1, 2, 3, 4])
+        assert_operators(@canvas.contents,
+                         [[:move_to, [4, 0]],
+                          [:line_to, [7.0, 0.0]],
+                          [:curve_to, [8.655745, 0.0, 10.0, 1.344255, 10.0, 3.0]],
+                          [:line_to, [10.0, 8.0]],
+                          [:curve_to, [10.0, 9.10383, 9.10383, 10.0, 8.0, 10.0]],
+                          [:line_to, [1.0, 10.0]],
+                          [:curve_to, [0.448085, 10.0, 0.0, 9.551915, 0.0, 9.0]],
+                          [:line_to, [0.0, 4.0]],
+                          [:curve_to, [0.0, 1.79234, 1.79234, 0.0, 4.0, 0.0]],
+                          [:close_subpath]])
+      end
+
+      it "allows different horizontal and vertical radii for a corner" do
+        @canvas.rectangle(0, 0, 10, 10, radius: [[4, 2], 0, 0, [3, 1]])
+        assert_operators(@canvas.contents,
+                         [[:move_to, [3, 0]],
+                          [:line_to, [10, 0]],
+                          [:line_to, [10, 10]],
+                          [:line_to, [4.0, 10.0]],
+                          [:curve_to, [1.79234, 10.0, 0.0, 9.10383, 0.0, 8.0]],
+                          [:line_to, [0.0, 1.0]],
+                          [:curve_to, [0.0, 0.448085, 1.344255, 0.0, 3.0, 0.0]],
+                          [:close_subpath]])
+      end
+
+      it "uses the same elliptical radius for all corners if wrapped in an array" do
+        assert_equal(rectangle_ops([[4, 2], [4, 2], [4, 2], [4, 2]]), rectangle_ops([[4, 2]]))
+      end
+
+      it "derives missing corner values like the CSS property border-radius" do
+        assert_equal(rectangle_ops([1, 1, 1, 1]), rectangle_ops([1]))
+        assert_equal(rectangle_ops([1, 2, 1, 2]), rectangle_ops([1, 2]))
+        assert_equal(rectangle_ops([1, 2, 3, 2]), rectangle_ops([1, 2, 3]))
+        assert_equal(rectangle_ops([[1, 2], 3, [1, 2], 3]), rectangle_ops([[1, 2], 3]))
+      end
+
+      it "draws straight corners if all radii are zero" do
+        @canvas.rectangle(0, 0, 10, 10, radius: [0])
+        assert_operators(@canvas.contents,
+                         [[:move_to, [0, 0]], [:line_to, [10, 0]], [:line_to, [10, 10]],
+                          [:line_to, [0, 10]], [:line_to, [0, 0]], [:close_subpath]])
+      end
+
+      it "sets the current point to the start of the bottom edge" do
+        @canvas.rectangle(5, 6, 20, 10, radius: [1, 2, 3, [4, 2]])
+        assert_equal([9, 6], @canvas.current_point)
+      end
+
+      it "returns the canvas object" do
+        assert_equal(@canvas, @canvas.rectangle(5, 6, 7, 8, radius: 2))
+      end
     end
 
     it "fails if invoked while in an unsupported graphics objects" do

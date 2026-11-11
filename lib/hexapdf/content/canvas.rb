@@ -1130,7 +1130,19 @@ module HexaPDF
       # direction), with the bottom-left corner specified by +x+ and +y+ and the given +width+ and
       # +height+. Returns +self+.
       #
-      # If +radius+ is greater than 0, the corners are rounded with the given radius.
+      # If +radius+ is not 0, the corners are rounded. The +radius+ can either be a number, which is
+      # used for all corners, or an array with the radii of the corners in the order top-left,
+      # top-right, bottom-right and bottom-left:
+      #
+      # * One value: All corners use this value.
+      # * Two values: Top-left and bottom-right use the first value, top-right and bottom-left the
+      #   second value.
+      # * Three values: Top-left uses the first, top-right/bottom-left the second and bottom-right
+      #   the third value.
+      # * Four values: Each corner uses its own value.
+      #
+      # Each corner value can either be a number, specifying the same horizontal and vertical
+      # radius, or an array with two numbers, specifying the horizontal and vertical radius.
       #
       # Note that the rectangle degrades to a line if either width or height is zero and to nothing
       # if both are zero.
@@ -1138,7 +1150,7 @@ module HexaPDF
       # If there is no current path when the method is invoked, a new path is automatically begun.
       #
       # The current point is set to the bottom-left corner if +radius+ is zero, otherwise it is set
-      # to (x, y + radius).
+      # to the start of the bottom edge, i.e. (x + horizontal bottom-left radius, y).
       #
       # Examples:
       #
@@ -1147,6 +1159,8 @@ module HexaPDF
       #   canvas.rectangle(110, 110, 80, 50, radius: 10).stroke
       #   canvas.rectangle(10, 90, 80, 0).stroke      # Degraded: Just a line
       #   canvas.rectangle(110, 90, 0, 0).stroke      # Degraded: Draws nothing
+      #   canvas.rectangle(10, 10, 80, 50, radius: [20, 0]).stroke
+      #   canvas.rectangle(110, 10, 80, 50, radius: [[30, 15], 5, 0, [10, 20]]).stroke
       #
       # See: PDF2.0 s8.5.2.1, #move_to, #line_to, #curve_to
       def rectangle(x, y, width, height, radius: 0)
@@ -1155,10 +1169,27 @@ module HexaPDF
           invoke(:re, x, y, width, height)
           @current_point[0] = @start_point[0] = x
           @current_point[1] = @start_point[1] = y
-          self
         else
-          polygon(x, y, x + width, y, x + width, y + height, x, y + height, radius: radius)
+          if radius.kind_of?(Numeric)
+            tl = tr = br = bl = [radius]
+          else
+            tl = Array(radius[0])
+            tr = Array(radius[1] || radius[0])
+            br = Array(radius[2] || radius[0])
+            bl = Array(radius[3] || radius[1] || radius[0])
+          end
+          move_to(x + bl.first, y).
+            line_with_rounded_corner(x + width, y, x + width, y + height,
+                                     in_radius: br.first, out_radius: br.last).
+            line_with_rounded_corner(x + width, y + height, x, y + height,
+                                     in_radius: tr.last, out_radius: tr.first).
+            line_with_rounded_corner(x, y + height, x, y,
+                                     in_radius: tl.first, out_radius: tl.last).
+            line_with_rounded_corner(x, y, x + width, y,
+                                     in_radius: bl.last, out_radius: bl.first).
+            close_subpath
         end
+        self
       end
 
       # :call-seq:
