@@ -287,28 +287,119 @@ module HexaPDF
       end
 
       # Represents the border of a rectangular area.
+      #
+      # A border consists of four edges (top, right, bottom and left) whose #width, #color and
+      # #style can be set independently, and four corners whose #radius can be set independently.
+      #
+      # Examples:
+      #
+      #   #>pdf-composer100
+      #   composer.text("Some text here", padding: 5, border: {
+      #                   width: [6, 3], color: ["hp-blue", "hp-orange"],
+      #                   style: [:solid, :dashed], radius: 10})
       class Border
 
         # The widths of each edge. See Quad.
+        #
+        # An edge with a width of zero is not drawn. If all edges have a width of zero, there is no
+        # border at all (see #none?).
+        #
+        # Examples:
+        #
+        #   #>pdf-composer100
+        #   [5, [10, 2], [1, 2, 6, 10], [0, 0, 5, 0]].each do |width|
+        #     composer.box(:base, width: 30, height: 30,
+        #                  style: {position: :float, margin: [0, 10, 10, 0], border: {width: width}})
+        #   end
         attr_reader :width
 
         # The colors of each edge. See Quad.
         #
         # See: HexaPDF::Content::ColorSpace.device_color_from_specification
+        #
+        # Examples:
+        #
+        #   #>pdf-composer100
+        #   ["hp-blue", ["hp-blue", "hp-orange"],
+        #   ["hp-blue", "hp-orange", "hp-teal", "hp-gray"]].each do |color|
+        #     composer.box(:base, width: 30, height: 30,
+        #                  style: {position: :float, margin: [0, 10, 10, 0],
+        #                          border: {width: 5, color: color}})
+        #   end
         attr_reader :color
 
         # The styles of each edge. See Quad.
+        #
+        # The following styles are available:
+        #
+        # :solid::
+        #     A continuous line (the default).
+        #
+        # :dashed::
+        #     Dashes with square ends. The length of the gaps between the dashes is adjusted so that
+        #     full dashes are drawn in the corners.
+        #
+        # :dashed_round::
+        #     Like :dashed but the dashes have round ends.
+        #
+        # :dotted::
+        #     Round dots. The length of the gaps between the dots is adjusted so that dots are drawn
+        #     in the corners.
+        #
+        # If the border has rounded corners, the dashes and dots follow the rounded edges. In case
+        # all edges have the same width, color and style, the dashes or dots are evenly distributed
+        # around the whole border.
+        #
+        # Examples:
+        #
+        #   #>pdf-composer100
+        #   [:solid, :dashed, :dashed_round, :dotted].each do |style|
+        #     composer.box(:base, width: 30, height: 30,
+        #                  style: {position: :float, margin: [0, 10, 10, 0],
+        #                          border: {width: 4, style: style}})
+        #   end
+        #   composer.box(:base, width: 30, height: 30,
+        #                style: {position: :float, border: {width: 4, radius: 10,
+        #                        style: [:solid, :dashed, :dashed_round, :dotted]}})
         attr_reader :style
 
         # The radii of each corner. See Corners.
         #
-        # The radii specify the shape of the outer edge of the border. If the sum of the radii of
-        # two adjacent corners is larger than the length of the edge between them, all radii are
-        # scaled down proportionally.
+        # The radius of a corner is either a single number for a circular corner or an array with
+        # the horizontal and the vertical radius for an elliptical corner. A radius of zero results
+        # in a square corner.
+        #
+        # The radii specify the shape of the outer edge of the border. The radii of the inner edge
+        # are reduced by the widths of the adjacent edges. If the sum of the radii of two adjacent
+        # corners is larger than the length of the edge between them, all radii are scaled down
+        # proportionally.
+        #
+        # Examples:
+        #
+        #   #>pdf-composer100
+        #   [10, [20, 0], [0, 15, 30], [[30, 10]], 1000].each do |radius|
+        #     composer.box(:base, width: 30, height: 30,
+        #                  style: {position: :float, margin: [0, 10, 10, 0],
+        #                          border: {width: 3, radius: radius}})
+        #   end
         attr_reader :radius
 
         # Specifies whether the border should be drawn inside the provided rectangle (+false+,
         # default) or on it (+true+).
+        #
+        # If the border is drawn on the rectangle, the middle of each edge lies on the respective
+        # side of the rectangle.
+        #
+        # Examples:
+        #
+        #   #>pdf-composer100
+        #   [false, true].each do |draw_on_bounds|
+        #     composer.box(:base, width: 40, height: 40,
+        #                  style: {position: :float, margin: [5, 20, 5, 5],
+        #                          background_color: "hp-blue-light",
+        #                          border: {width: 6, color: "hp-blue-dark",
+        #                                   draw_on_bounds: draw_on_bounds}})
+        #   end
         attr_accessor :draw_on_bounds
 
         # Creates a new border style.
