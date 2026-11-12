@@ -293,6 +293,27 @@ describe HexaPDF::Layout::Box do
                                           [:restore_graphics_state]])
     end
 
+    it "draws the background as rectangle if no border is set" do
+      box = create_box(width: 100, height: 50, style: {background_color: 0.5})
+      box.draw(@canvas, 0, 0)
+      assert_operators(@canvas.contents, [[:save_graphics_state],
+                                          [:set_device_gray_non_stroking_color, [0.5]],
+                                          [:append_rectangle, [0, 0, 100, 50]],
+                                          [:fill_path_non_zero],
+                                          [:restore_graphics_state]])
+    end
+
+    it "uses the border to draw the background if the border has rounded corners" do
+      box = create_box(width: 100, height: 50, style: {background_color: 0.5,
+                                                       border: {width: 0, radius: 10}})
+      box.draw(@canvas, 0, 0)
+      assert_operators(@canvas.contents, [:save_graphics_state, :set_device_gray_non_stroking_color,
+                                          :move_to, :line_to, :curve_to, :line_to, :curve_to,
+                                          :line_to, :curve_to, :line_to, :curve_to, :close_subpath,
+                                          :fill_path_non_zero, :restore_graphics_state],
+                       only_names: true)
+    end
+
     it "draws nothing onto the canvas if the box is empty" do
       box = create_box
       box.draw(@canvas, 5, 5)

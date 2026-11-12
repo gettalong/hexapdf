@@ -157,6 +157,63 @@ describe HexaPDF::Layout::Style::Quad do
   end
 end
 
+describe HexaPDF::Layout::Style::Corners do
+  def create_corners(val)
+    HexaPDF::Layout::Style::Corners.new(val)
+  end
+
+  def assert_corners(corners, tl, tr, br, bl)
+    assert_equal([tl, tr, br, bl],
+                 [corners.top_left, corners.top_right, corners.bottom_right, corners.bottom_left])
+  end
+
+  describe "initialize" do
+    it "works with a single value" do
+      assert_corners(create_corners(5), 5, 5, 5, 5)
+    end
+
+    it "works with one value" do
+      assert_corners(create_corners([[5, 3]]), [5, 3], [5, 3], [5, 3], [5, 3])
+    end
+
+    it "works with two values" do
+      assert_corners(create_corners([5, 2]), 5, 2, 5, 2)
+    end
+
+    it "works with three values" do
+      assert_corners(create_corners([5, 2, 7]), 5, 2, 7, 2)
+    end
+
+    it "works with four or more values" do
+      assert_corners(create_corners([5, 2, 7, 1, 9]), 5, 2, 7, 1)
+    end
+
+    it "works with a Corners object as value" do
+      corners = create_corners([5, 2, 7, 1])
+      assert_corners(create_corners(corners), 5, 2, 7, 1)
+    end
+
+    it "works with a Hash as value" do
+      corners = create_corners(top_left: 5, bottom_right: [10, 5])
+      assert_corners(corners, 5, 0, [10, 5], 0)
+      corners.set(top_right: 7, bottom_left: 1)
+      assert_corners(corners, 5, 7, [10, 5], 1)
+    end
+  end
+
+  it "can be asked if it contains only a single value" do
+    assert(create_corners(5).simple?)
+    refute(create_corners([5, 2]).simple?)
+  end
+
+  it "only has accessors for the corners" do
+    corners = create_corners(5)
+    refute_respond_to(corners, :top)
+    refute_respond_to(corners, :left)
+    refute_kind_of(HexaPDF::Layout::Style::Quad, corners)
+  end
+end
+
 describe HexaPDF::Layout::Style::Border do
   def create_border(**args)
     HexaPDF::Layout::Style::Border.new(**args)
@@ -167,6 +224,12 @@ describe HexaPDF::Layout::Style::Border do
     assert_kind_of(HexaPDF::Layout::Style::Quad, border.width)
     assert_kind_of(HexaPDF::Layout::Style::Quad, border.color)
     assert_kind_of(HexaPDF::Layout::Style::Quad, border.style)
+  end
+
+  it "has an accessor for the radius that returns a Corners object" do
+    border = create_border(radius: [5, 10])
+    assert_kind_of(HexaPDF::Layout::Style::Corners, border.radius)
+    assert_equal(10, border.radius.top_right)
   end
 
   it "has an accessor for the draw-on-bounds option" do
@@ -182,8 +245,10 @@ describe HexaPDF::Layout::Style::Border do
     border.width.top = 10
     border.color.top = :red
     border.style.top = :dotted
+    border.radius.top_left = 5
     border.draw_on_bounds = true
     assert_equal(0, copy.width.top)
+    assert_equal(0, copy.radius.top_left)
     assert_equal(0, copy.color.top)
     assert_equal(:solid, copy.style.top)
     refute(copy.draw_on_bounds)
@@ -192,6 +257,49 @@ describe HexaPDF::Layout::Style::Border do
   it "can be asked whether a border is defined" do
     assert(create_border.none?)
     refute(create_border(width: 5).none?)
+  end
+
+  it "can be asked whether the border has rounded corners" do
+    refute(create_border.rounded?)
+    assert(create_border(radius: 5).rounded?)
+    assert(create_border(radius: [0, 5]).rounded?)
+  end
+
+  describe "background_path" do
+    before do
+      @canvas = HexaPDF::Document.new.pages.add.canvas
+    end
+
+    it "appends a rectangle if the border has no rounded corners" do
+      create_border(width: 5).background_path(@canvas, 0, 0, 100, 50)
+      assert_operators(@canvas.contents, [[:append_rectangle, [0, 0, 100, 50]]])
+    end
+
+    it "appends a rounded rectangle if the border has rounded corners" do
+      create_border(width: 5, radius: [10, 0, [20, 5], 0]).
+        background_path(@canvas, 0, 0, 100, 50)
+      assert_operators(@canvas.contents, [[:move_to, [0, 0]], [:line_to, [80, 0]],
+                                          [:curve_to, [91.038299, 0, 100, 2.240425, 100, 5]],
+                                          [:line_to, [100, 50]], [:line_to, [10, 50]],
+                                          [:curve_to, [4.48085, 50.0, 0.0, 45.51915, 0.0, 40.0]],
+                                          [:line_to, [0, 0]],
+                                          [:close_subpath]])
+    end
+
+    it "uses the middle of the border if the border is drawn on the bounds" do
+      create_border(width: 10, radius: [[50, 15]], draw_on_bounds: true).
+        background_path(@canvas, 0, 0, 100, 20)
+      assert_operators(@canvas.contents, [[:move_to, [45, 0]], [:line_to, [55, 0]],
+                                          [:curve_to, [79.836173, 0, 100, 4.48085, 100, 10]],
+                                          [:line_to, [100.0, 10.0]],
+                                          [:curve_to, [100.0, 15.51915, 79.836173, 20.0, 55.0, 20.0]],
+                                          [:line_to, [45.0, 20.0]],
+                                          [:curve_to, [20.163827, 20.0, 0.0, 15.51915, 0.0, 10.0]],
+                                          [:line_to, [0.0, 10.0]],
+                                          [:curve_to, [0.0, 4.48085, 20.163827, 0.0, 45.0, 0.0]],
+                                          [:close_subpath]
+                                         ])
+    end
   end
 
   describe "draw" do
@@ -283,6 +391,179 @@ describe HexaPDF::Layout::Style::Border do
                                             [:append_rectangle, [0, 0, 100, 100]],
                                             [:stroke_path],
                                             [:restore_graphics_state]])
+      end
+    end
+
+    describe "rounded borders" do
+      it "fills the border area if all edges are solid and have the same color" do
+        border = create_border(width: [10, 5], color: 0.5, radius: 20)
+        border.draw(@canvas, 0, 0, 100, 100)
+        assert_operators(@canvas.contents, [[:save_graphics_state],
+                                            [:set_device_gray_non_stroking_color, [0.5]],
+                                            [:move_to, [20, 0]], [:line_to, [80, 0]]],
+                         range: 0..3)
+        # inner rounded rectangle
+        assert_operators(@canvas.contents, [[:move_to, [20, 10]], [:line_to, [80, 10]],
+                                            [:curve_to, [88.278724, 10, 95, 14.48085, 95, 20]]],
+                         range: 12..14)
+        assert_operators(@canvas.contents, [[:fill_path_even_odd], [:restore_graphics_state]],
+                         range: -2..-1)
+      end
+
+      it "strokes a single rounded rectangle if all edges have the same width, color and style" do
+        border = create_border(width: 10, color: 0.5, radius: [0, 30], style: :dotted)
+        border.draw(@canvas, 0, 0, 100, 100)
+        assert_operators(@canvas.contents,
+                         [[:save_graphics_state],
+                          [:move_to, [30.0, 0]], [:line_to, [100, 0]], [:line_to, [100.0, 70.0]],
+                          [:curve_to, [100.0, 86.557449, 86.557449, 100.0, 70.0, 100.0]],
+                          [:line_to, [0, 100]], [:line_to, [0.0, 30.0]],
+                          [:curve_to, [0.0, 13.442551, 13.442551, 0.0, 30.0, 0.0]],
+                          [:close_subpath],
+                          [:move_to, [30.0, 10]], [:line_to, [90, 10]], [:line_to, [90.0, 70.0]],
+                          [:curve_to, [90.0, 81.038299, 81.038299, 90.0, 70.0, 90.0]],
+                          [:line_to, [10, 90]], [:line_to, [10.0, 30.0]],
+                          [:curve_to, [10.0, 18.961701, 18.961701, 10.0, 30.0, 10.0]],
+                          [:close_subpath],
+                          [:clip_path_even_odd],
+                          [:end_path],
+                          [:set_device_gray_stroking_color, [0.5]],
+                          [:set_line_width, [10]],
+                          [:set_line_cap_style, [1]],
+                          [:set_line_dash_pattern, [[0, 19.914107], 19.634954084936208]],
+                          [:move_to, [30.0, 5.0]], [:line_to, [95.0, 5.0]], [:line_to, [95.0, 70.0]],
+                          [:curve_to, [95.0, 83.797874, 83.797874, 95.0, 70.0, 95.0]],
+                          [:line_to, [5.0, 95.0]], [:line_to, [5.0, 30.0]],
+                          [:curve_to, [5.0, 16.202126, 16.202126, 5.0, 30.0, 5.0]],
+                          [:close_subpath],
+                          [:stroke_path],
+                          [:restore_graphics_state]])
+      end
+
+      it "centers a dash in the middle of the bottom-left corner for single rounded rectangles" do
+        border = create_border(width: 10, radius: 30, style: :dashed)
+        border.draw(@canvas, 0, 0, 100, 100)
+        assert_operators(@canvas.contents,
+                         [:set_line_dash_pattern, [[10, 21.707963], 24.634954084936208]],
+                         range: 25)
+      end
+
+      it "draws each edge separately if the border is too wide for a single rounded rectangle" do
+        border = create_border(width: 30, radius: 30, style: :dashed)
+        border.draw(@canvas, 0, 0, 100, 50)
+        ops = HexaPDF::TestUtils::OperatorRecorder.new
+        HexaPDF::Content::Parser.parse(@canvas.contents, ops)
+        assert_equal(4, ops.recorded_ops.map(&:first).count(:clip_path_non_zero))
+      end
+
+      it "clips to the edges with non-zero width and the adjacent corners if a width is zero" do
+        border = create_border(width: [10, 0], radius: 20)
+        border.draw(@canvas, 0, 0, 100, 100)
+        assert_operators(@canvas.contents,
+                         [[:save_graphics_state],
+                          [:append_rectangle, [0, 90, 100, 10]],
+                          [:append_rectangle, [0, 0, 100, 10]],
+                          [:append_rectangle, [0, 80, 20, 20]],
+                          [:append_rectangle, [80, 80, 20, 20]],
+                          [:append_rectangle, [80, 0, 20, 20]],
+                          [:append_rectangle, [0, 0, 20, 20]],
+                          [:clip_path_non_zero], [:end_path]],
+                         range: 0..8)
+        assert_operators(@canvas.contents, [[:fill_path_even_odd], [:restore_graphics_state]],
+                         range: -2..-1)
+      end
+
+      it "doesn't clip to corners between edges with zero width" do
+        border = create_border(width: [0, 0, 8, 0], radius: 20)
+        border.draw(@canvas, 0, 0, 100, 100)
+        assert_operators(@canvas.contents,
+                         [[:append_rectangle, [0, 0, 100, 8]],
+                          [:append_rectangle, [80, 0, 20, 20]],
+                          [:append_rectangle, [0, 0, 20, 20]],
+                          [:clip_path_non_zero]],
+                         range: 1..4)
+      end
+
+      it "uses a radius of zero if either the horizontal or vertical radius is zero" do
+        border = create_border(width: 10, radius: [[20, 0]])
+        border.draw(@canvas, 0, 0, 100, 100)
+        assert_operators(@canvas.contents, [[:move_to, [0, 0]], [:line_to, [100, 0]],
+                                            [:line_to, [100, 100]]],
+                         range: 1..3)
+      end
+
+      it "scales the radii down if they are too large" do
+        border = create_border(width: 10, radius: [100, 50])
+        border.draw(@canvas, 0, 0, 100, 300)
+        # factor is 2/3, so the radii are 66.67 for top-left/bottom-right and 33.33 otherwise
+        assert_operators(@canvas.contents, [[:move_to, [33.333333, 0]],
+                                            [:line_to, [33.333333, 0]],
+                                            [:curve_to, [70.127664, 0, 100, 29.872336, 100, 66.666667]]],
+                         range: 1..3)
+      end
+
+      it "draws each edge separately if they are not all solid and same-colored" do
+        border = create_border(width: [10, 0, 10, 20], color: [0.5, 0, 0.5, 0.75], radius: 20,
+                               style: [:solid, :solid, :dashed, :dotted])
+        border.draw(@canvas, 0, 0, 200, 100)
+        ops = HexaPDF::TestUtils::OperatorRecorder.new
+        HexaPDF::Content::Parser.parse(@canvas.contents, ops)
+        names = ops.recorded_ops.map(&:first)
+        assert_equal(4, names.count(:save_graphics_state))
+        assert_equal(4, names.count(:restore_graphics_state))
+        assert_equal(1, names.count(:clip_path_even_odd))
+        assert_equal(4, names.count(:clip_path_non_zero))
+        assert_equal(1, names.count(:fill_path_non_zero))
+        assert_equal(2, names.count(:stroke_path))
+        args = lambda {|op| ops.recorded_ops.select {|n, _| n == op }.map(&:last) }
+        assert_equal([[0.5], [0.75]], args.call(:set_device_gray_stroking_color))
+        assert_equal([[2], [1]], args.call(:set_line_cap_style))
+      end
+
+      it "draws edges correctly when a corner is not rounded" do
+        border = create_border(width: 10, radius: [20, 0], style: :dashed, color: [0, 0.5])
+        border.draw(@canvas, 0, 0, 100, 100)
+        ops = HexaPDF::TestUtils::OperatorRecorder.new
+        HexaPDF::Content::Parser.parse(@canvas.contents, ops)
+        moves = ops.recorded_ops.select {|n, _| n == :move_to }.map(&:last)
+        # two rounded rectangles for clipping, then for each edge the clip polygon and the edge
+        # which starts at the start of the arc of the first corner
+        assert_equal([[0, 0], [10, 10],
+                      [0, 100], [5, 80], [100, 100], [95, 95],
+                      [100, 0], [95, 20], [0, 0], [5, 5]], moves)
+      end
+
+      it "splits the corners along the line through the outer and inner corner points" do
+        border = create_border(width: [10, 0, 0, 20], radius: 40)
+        outer = [[0, 100], [100, 100], [100, 0], [0, 0]]
+        inner_radii = border.send(:inset_radii, border.send(:corner_radii, 100, 100), 10, 0, 0, 20)
+        # on the line from (0, 100) through the inner corner point (20, 90) where it meets the chord
+        # between the end points (20, 60) and (40, 90) of the inner arc
+        assert_equal([35, 82.5], border.send(:split_points, outer, inner_radii)[0])
+      end
+
+      it "keeps the split points inside the inner area if inner radii don't fit" do
+        border = create_border(width: [5, 5, 5, 40], radius: [10, 90, 0, 0])
+        outer = [[0, 200], [100, 200], [100, 0], [0, 0]]
+        inner_radii = border.send(:inset_radii, border.send(:corner_radii, 100, 200), 5, 5, 5, 40)
+        # the inner radius 85 of the top-right corner is larger than the inner width 55
+        assert_equal([52.5, 152.5], border.send(:split_points, outer, inner_radii)[1])
+      end
+
+      it "starts the dash pattern at the split line of the first corner" do
+        border = create_border(width: 10, radius: [20, 0], style: [:dashed, :solid])
+        border.draw(@canvas, 0, 0, 100, 100)
+        assert_operators(@canvas.contents,
+                         [:set_line_dash_pattern, [[10, 23.390486], 16.60951377451914]],
+                         range: 29)
+      end
+
+      it "centers the dots on the split lines of rounded corners" do
+        border = create_border(width: 10, radius: [30, 0], style: [:dotted, :solid])
+        border.draw(@canvas, 0, 0, 100, 100)
+        assert_operators(@canvas.contents,
+                         [:set_line_dash_pattern, [[0, 15.926991], 12.219027549038277]],
+                         range: 29)
       end
     end
 

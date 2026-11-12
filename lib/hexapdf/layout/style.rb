@@ -204,6 +204,88 @@ module HexaPDF
 
       end
 
+      # A Corners object holds four values, one for each corner of a rectangular area: top_left,
+      # top_right, bottom_right and bottom_left. It is used for specifying the radii of the corners
+      # of a box, see Border#radius.
+      #
+      # Each value can either be a single number, specifying the same horizontal and vertical
+      # radius, or an array with two numbers, specifying the horizontal and the vertical radius
+      # (resulting in an elliptical corner).
+      class Corners
+
+        # The value for the top-left corner.
+        attr_accessor :top_left
+
+        # The value for the top-right corner.
+        attr_accessor :top_right
+
+        # The value for the bottom-right corner.
+        attr_accessor :bottom_right
+
+        # The value for the bottom-left corner.
+        attr_accessor :bottom_left
+
+        # Creates a new Corners object. See #set for more information.
+        def initialize(obj)
+          set(obj)
+        end
+
+        # :call-seq:
+        #   corners.set(value)     -> corners
+        #   corners.set(array)     -> corners
+        #   corners.set(hash)      -> corners
+        #   corners.set(corners)   -> corners
+        #
+        # Sets all values of the corners and returns +self+.
+        #
+        # * If a single value is provided that is neither a Corners object nor an array nor a hash,
+        #   it is used for all corners.
+        #
+        # * If a Corners object is provided, its values are used.
+        #
+        # * If an array is provided, it depends on the number of elemens in it:
+        #
+        #   * One value: All corners are set to the same value.
+        #   * Two values: Top-left and bottom-right are set to the first value, top-right and
+        #     bottom-left to the second value.
+        #   * Three values: Top-left is set to the first, top-right/bottom-left to the second and
+        #     bottom-right to the third value.
+        #   * Four or more values: Top-left is set to the first, top-right to the second,
+        #     bottom-right to the third and bottom-left to the fourth value.
+        #
+        # * If a hash is provided, the keys +:top_left+, +:top_right+, +:bottom_right+ and
+        #   +:bottom_left+ are used to set the respective value. All unspecified keys that have not
+        #   been set before are set to 0.
+        def set(obj)
+          case obj
+          when Corners
+            @top_left = obj.top_left
+            @top_right = obj.top_right
+            @bottom_right = obj.bottom_right
+            @bottom_left = obj.bottom_left
+          when Array
+            @top_left = obj[0]
+            @top_right = obj[1] || obj[0]
+            @bottom_right = obj[2] || obj[0]
+            @bottom_left = obj[3] || obj[1] || obj[0]
+          when Hash
+            @top_left = obj[:top_left] || @top_left || 0
+            @top_right = obj[:top_right] || @top_right || 0
+            @bottom_right = obj[:bottom_right] || @bottom_right || 0
+            @bottom_left = obj[:bottom_left] || @bottom_left || 0
+          else
+            @top_left = @top_right = @bottom_right = @bottom_left = obj
+          end
+          self
+        end
+
+        # Returns +true+ if the corners effectively contain only one value.
+        def simple?
+          @top_left == @top_right && @top_left == @bottom_right && @top_left == @bottom_left
+        end
+
+      end
+
       # Represents the border of a rectangular area.
       class Border
 
@@ -218,15 +300,26 @@ module HexaPDF
         # The styles of each edge. See Quad.
         attr_reader :style
 
+        # The radii of each corner. See Corners.
+        #
+        # The radii specify the shape of the outer edge of the border. If the sum of the radii of
+        # two adjacent corners is larger than the length of the edge between them, all radii are
+        # scaled down proportionally.
+        attr_reader :radius
+
         # Specifies whether the border should be drawn inside the provided rectangle (+false+,
         # default) or on it (+true+).
         attr_accessor :draw_on_bounds
 
-        # Creates a new border style. All arguments can be set to any value that a Quad can process.
-        def initialize(width: 0, color: 0, style: :solid, draw_on_bounds: false)
+        # Creates a new border style.
+        #
+        # The arguments +width+, +color+ and +style+ can be set to any value that a Quad can
+        # process. The +radius+ argument can be set to any value that Corners can process.
+        def initialize(width: 0, color: 0, style: :solid, radius: 0, draw_on_bounds: false)
           @width = Quad.new(width)
           @color = Quad.new(color)
           @style = Quad.new(style)
+          @radius = Corners.new(radius)
           @draw_on_bounds = draw_on_bounds
         end
 
@@ -236,11 +329,31 @@ module HexaPDF
           @width = @width.dup
           @color = @color.dup
           @style = @style.dup
+          @radius = @radius.dup
         end
 
         # Returns +true+ if there is no border.
         def none?
           width.simple? && width.top == 0
+        end
+
+        # Returns +true+ if at least one corner of the border is rounded.
+        def rounded?
+          !(radius.simple? && radius.top_left == 0)
+        end
+
+        # Appends the path for the background of the rectangle (x, y, w, h) to the canvas and
+        # returns the canvas.
+        #
+        # If the border has rounded corners, the path follows the rounded outer edge of the border
+        # (or its middle if the border is drawn on the bounds) so that the background doesn't extend
+        # outside the border. Otherwise the path is just the rectangle.
+        def background_path(canvas, x, y, w, h)
+          return canvas.rectangle(x, y, w, h) unless rounded?
+          top, right, bottom, left = outset
+          radii = inset_radii(corner_radii(w + left + right, h + top + bottom),
+                              top, right, bottom, left)
+          canvas.rectangle(x, y, w, h, radius: radii)
         end
 
         # Draws the border onto the canvas.
@@ -251,14 +364,17 @@ module HexaPDF
           return if none?
 
           if draw_on_bounds
-            x -= width.left / 2.0
-            y -= width.bottom / 2.0
-            w += (width.left + width.right) / 2.0
-            h += (width.top + width.bottom) / 2.0
+            top, right, bottom, left = outset
+            x -= left
+            y -= bottom
+            w += left + right
+            h += top + bottom
           end
 
           canvas.save_graphics_state do
-            if width.simple? && color.simple? && style.simple?
+            if rounded?
+              draw_rounded_border(canvas, x, y, w, h)
+            elsif uniform?
               draw_simple_border(canvas, x, y, w, h)
             else
               draw_complex_border(canvas, x, y, w, h)
@@ -267,6 +383,22 @@ module HexaPDF
         end
 
         private
+
+        # Returns +true+ if all edges have the same width, color and style.
+        def uniform?
+          width.simple? && color.simple? && style.simple?
+        end
+
+        # Returns the distances [top, right, bottom, left] by which the outer edge of the border
+        # lies outside the rectangle given to #draw: half the edge widths if the border is drawn on
+        # the bounds, otherwise zero.
+        def outset
+          if draw_on_bounds
+            [width.top / 2.0, width.right / 2.0, width.bottom / 2.0, width.left / 2.0]
+          else
+            [0, 0, 0, 0]
+          end
+        end
 
         # Draws the border assuming that only one width, style and color are used.
         def draw_simple_border(canvas, x, y, w, h)
@@ -357,6 +489,249 @@ module HexaPDF
           end
         end
 
+        EDGES = [:top, :right, :bottom, :left].freeze # :nodoc:
+
+        # Draws a border with rounded corners.
+        #
+        # * If all edges are solid and have the same color, the area between the outer and the inner
+        #   edge is filled.
+        #
+        # * Otherwise the drawing is clipped to the border area. If all edges have the same width,
+        #   color and style, a single rounded rectangle is stroked (see #stroke_rounded_border).
+        #
+        # * Otherwise each edge is drawn separately, additionally clipped to the part of the border
+        #   belonging to the edge (see #split_points).
+        def draw_rounded_border(canvas, x, y, w, h)
+          radii = corner_radii(w, h)
+          inner_radii = inset_radii(radii, width.top, width.right, width.bottom, width.left)
+
+          if color.simple? && style.simple? && style.top == :solid
+            canvas.fill_color(color.top)
+            border_area_path(canvas, x, y, w, h, radii, inner_radii)
+            canvas.fill(:even_odd)
+            return
+          end
+
+          # Restrict drawing to the whole border area
+          border_area_path(canvas, x, y, w, h, radii, inner_radii)
+          canvas.clip_path(:even_odd).end_path
+          if uniform? && width.top * 2 <= [w, h].min
+            stroke_rounded_border(canvas, x, y, w, h, radii)
+            return
+          end
+
+          outer = [[x, y + h], [x + w, y + h], [x + w, y], [x, y]]
+          split = split_points(outer, inner_radii)
+          EDGES.each_with_index do |edge, i|
+            next if width.send(edge) <= 0
+            j = (i + 1) % 4
+            canvas.save_graphics_state do
+              canvas.polygon(*outer[i], *outer[j], *split[j], *split[i]).clip_path.end_path
+              if style.send(edge) == :solid
+                canvas.fill_color(color.send(edge)).rectangle(x, y, w, h).fill
+              else
+                stroke_rounded_edge(canvas, i, x, y, w, h, radii)
+              end
+            end
+          end
+        end
+
+        # Appends the path of the border area, i.e. the area between the outer and the inner edge,
+        # to the canvas, to be filled or used for clipping with the even-odd rule.
+        #
+        # The outer and the inner edge coincide along an edge with zero width. Since renderers may
+        # show coinciding path segments as thin lines, the canvas is clipped in this case to
+        # rectangles covering only the edges with a non-zero width and the corners up to where the
+        # outer and the inner arcs meet.
+        def border_area_path(canvas, x, y, w, h, radii, inner_radii)
+          top, right, bottom, left = width.top, width.right, width.bottom, width.left
+          if top.zero? || right.zero? || bottom.zero? || left.zero?
+            canvas.rectangle(x, y + h - top, w, top) if top > 0
+            canvas.rectangle(x + w - right, y, right, h) if right > 0
+            canvas.rectangle(x, y, w, bottom) if bottom > 0
+            canvas.rectangle(x, y, left, h) if left > 0
+            radii.each_with_index do |(rx, ry), i|
+              left_side = i == 0 || i == 3
+              top_side = i < 2
+              dx = (left_side ? left : right)
+              dy = (top_side ? top : bottom)
+              next if dx == 0 && dy == 0
+              cw = [rx, dx].max
+              ch = [ry, dy].max
+              canvas.rectangle(left_side ? x : x + w - cw, top_side ? y + h - ch : y, cw, ch)
+            end
+            canvas.clip_path.end_path
+          end
+          canvas.rectangle(x, y, w, h, radius: radii).
+            rectangle(x + width.left, y + width.bottom, [w - width.left - width.right, 0].max,
+                      [h - width.top - width.bottom, 0].max, radius: inner_radii)
+        end
+
+        # Returns for each of the given outer corner points (clockwise, starting with the top-left
+        # one) the point which, together with the outer corner point, defines the line separating
+        # the parts of the border belonging to the two adjacent edges.
+        #
+        # Like with #draw_complex_border the line goes from the outer corner point through the inner
+        # corner point, i.e. its direction depends on the widths of the adjacent edges. If the inner
+        # corner is square, the inner corner point is returned. Otherwise the line is extended to
+        # the chord between the end points of the arc of the inner corner, so that the parts of the
+        # border between the inner corner point and the arc are covered.
+        def split_points(outer, inner_radii)
+          outer.each_with_index.map do |(px, py), i|
+            left_side = i == 0 || i == 3
+            top_side = i < 2
+            # Direction from the outer to the inner corner point
+            dx = (left_side ? width.left : -width.right)
+            dy = (top_side ? -width.top : width.bottom)
+            rx, ry = inner_radii[i]
+            next [px + dx, py + dy] if rx == 0 || (dx == 0 && dy == 0)
+            # Move from the inner corner point along the line to the chord which lies inside the
+            # inner arc
+            t = 1 + 1 / (dx.abs / rx + dy.abs / ry)
+            [px + t * dx, py + t * dy]
+          end
+        end
+
+        # Strokes the edge with the given index into EDGES of a border with rounded corners along
+        # the middle of the edge.
+        #
+        # The stroked path contains the whole arcs of the corners at the start and the end of the
+        # edge, the parts belonging to the adjacent edges are clipped away (see #split_points). The
+        # dash pattern is therefore adjusted for the part of the path between the split lines of the
+        # two corners. For this the corner arcs are assumed to be split in the ratio of the widths
+        # of the adjacent edges.
+        def stroke_rounded_edge(canvas, i, x, y, w, h, radii)
+          edge = EDGES[i]
+          edge_width = width.send(edge)
+          offset = edge_width / 2.0
+          radii = inset_radii(radii, offset, offset, offset, offset)
+          left = x + offset
+          bottom = y + offset
+          right = x + w - offset
+          top = y + h - offset
+
+          # Corner arcs as [cx, cy, rx, ry, start_angle], drawn clockwise by 90 degrees
+          arcs = [i, (i + 1) % 4].map do |k|
+            rx, ry = radii[k]
+            [(k == 0 || k == 3 ? left + rx : right - rx), (k < 2 ? top - ry : bottom + ry),
+             rx, ry, 180 - 90 * k]
+          end
+          # Lengths of the parts of the corner arcs before and after the split lines
+          widths = EDGES.map {|e| width.send(e) }
+          start_length, end_length = arcs.map {|_, _, rx, ry| quarter_ellipse_length(rx, ry) }
+          start_before = start_length * widths[i - 1] / (widths[i - 1] + edge_width)
+          start_after = start_length - start_before
+          end_before = end_length * edge_width / (edge_width + widths[(i + 1) % 4])
+          straight_part = if i.even?
+                            right - left - arcs[0][2] - arcs[1][2]
+                          else
+                            top - bottom - arcs[0][3] - arcs[1][3]
+                          end
+          # Dots are centered on the split lines of rounded corners, so that the halves drawn by the
+          # adjacent edges form full dots regardless of the angle of the split line
+          dot_insets = arcs.map {|arc| arc[2] == 0 ? offset : 0 }
+
+          canvas.stroke_color(color.send(edge)).
+            line_width(edge_width).
+            line_cap_style(line_cap_style(edge)).
+            line_dash_pattern(line_dash_pattern(edge, start_after + straight_part + end_before,
+                                                start_before, dot_insets))
+          arcs.each_with_index do |(cx, cy, rx, ry, start_angle), index|
+            arc = if rx != 0
+                    HexaPDF::Content::GraphicObject::Arc.configure(
+                      cx: cx, cy: cy, a: rx, b: ry, start_angle: start_angle,
+                      end_angle: start_angle - 90, clockwise: true
+                    )
+                  end
+            point = (arc ? arc.start_point : [cx, cy])
+            index == 0 ? canvas.move_to(*point) : canvas.line_to(*point)
+            arc&.draw(canvas, move_to_start: false)
+          end
+          canvas.stroke
+        end
+
+        # Strokes a border with rounded corners whose edges all have the same width, color and style
+        # as a single rounded rectangle along the middle of the border.
+        #
+        # The dash pattern is adjusted to the length of the whole path so that it repeats
+        # seamlessly. A dash or dot is centered in the middle of the bottom-left corner where the
+        # path starts and ends.
+        def stroke_rounded_border(canvas, x, y, w, h, radii)
+          border_width = width.top
+          offset = border_width / 2.0
+          radii = inset_radii(radii, offset, offset, offset, offset)
+          middle_w = w - border_width
+          middle_h = h - border_width
+          length = radii.sum {|rx, ry| quarter_ellipse_length(rx, ry) - rx - ry } +
+            2 * (middle_w + middle_h)
+          # Length of the second half of the bottom-left arc which ends the path
+          half_arc = quarter_ellipse_length(*radii[3]) / 2
+
+          canvas.stroke_color(color.top).
+            line_width(border_width).
+            line_join_style(:miter).
+            miter_limit(10).
+            line_cap_style(line_cap_style(:top)).
+            line_dash_pattern(closed_line_dash_pattern(length, half_arc)).
+            rectangle(x + offset, y + offset, middle_w, middle_h, radius: radii).
+            stroke
+        end
+
+        # Returns the line dash pattern for a closed path of the given +length+, for borders whose
+        # edges all have the same width and style.
+        #
+        # The pattern repeats seamlessly along the path and a dash or dot is centered at the
+        # distance +offset+ before the end of the path.
+        def closed_line_dash_pattern(length, offset)
+          w = width.top
+          if style.top == :dotted
+            gap = length / [(length / (w * 2)).ceil, 1].max
+            HexaPDF::Content::LineDashPattern.new([0, gap], offset % gap)
+          else
+            period = length / [(length / (w * 3)).floor, 1].max
+            HexaPDF::Content::LineDashPattern.new([w, period - w], (w * 0.5 + offset) % period)
+          end
+        end
+
+        # Returns the approximate length of a quarter of the ellipse with the radii rx and ry, using
+        # Ramanujan's approximation of the perimeter of an ellipse.
+        def quarter_ellipse_length(rx, ry)
+          Math::PI / 4 * (3 * (rx + ry) - Math.sqrt((3 * rx + ry) * (rx + 3 * ry)))
+        end
+
+        # Returns the radii of the corners as array [top_left, top_right, bottom_right, bottom_left]
+        # where each entry is an array [horizontal_radius, vertical_radius].
+        #
+        # The radii are scaled down if they don't fit into a rectangle of the given width and
+        # height.
+        def corner_radii(w, h)
+          corners = [radius.top_left, radius.top_right, radius.bottom_right, radius.bottom_left]
+          radii = corners.map do |r|
+            # Like Canvas#rectangle: a number or an array with one or two values
+            rx, ry = Array(r).values_at(0, -1)
+            [[rx.to_f, 0.0].max, [ry.to_f, 0.0].max]
+          end
+          tl, tr, br, bl = radii
+          factor = [1, w.to_f / (tl[0] + tr[0]), w.to_f / (bl[0] + br[0]),
+                    h.to_f / (tl[1] + bl[1]), h.to_f / (tr[1] + br[1])].select(&:finite?).min
+          factor = 0 if factor < 0
+          radii = radii.map {|rx, ry| [rx * factor, ry * factor] } if factor < 1
+          square_degenerate_corners(radii)
+        end
+
+        # Returns the radii reduced by the given values for the edges.
+        def inset_radii(radii, top, right, bottom, left)
+          insets = [[left, top], [right, top], [right, bottom], [left, bottom]]
+          square_degenerate_corners(radii.zip(insets).map do |(rx, ry), (dx, dy)|
+            [[rx - dx, 0.0].max, [ry - dy, 0.0].max]
+          end)
+        end
+
+        # Sets both radii of a corner to zero if one of them is zero since such a corner is square.
+        def square_degenerate_corners(radii)
+          radii.map {|rx, ry| rx == 0 || ry == 0 ? [0.0, 0.0] : [rx, ry] }
+        end
+
         # Returns the line cap style for the given edge name.
         def line_cap_style(edge)
           case style.send(edge)
@@ -369,8 +744,13 @@ module HexaPDF
         end
 
         # Returns the line dash pattern for the given edge name. The argument +length+ needs to
-        # contain the length of the edge.
-        def line_dash_pattern(edge, length)
+        # contain the length of the edge and +start+ the distance from the start of the stroked
+        # path to the start of the edge.
+        #
+        # For dotted edges, +dot_insets+ specifies the distances of the first and last dot from the
+        # start and end of the edge. By default the dots are inset by half the edge width so that
+        # full dots appear in square corners.
+        def line_dash_pattern(edge, length, start = 0, dot_insets = nil)
           case style.send(edge)
           when :solid
             0
@@ -381,12 +761,13 @@ module HexaPDF
             w = width.send(edge)
             count = [(length.to_f / (w * 3)).floor, 1].max
             gap = [(length - w * (count + 2)).to_f, 0].max / count
-            HexaPDF::Content::LineDashPattern.new([w, gap], w * 0.5 + gap)
+            HexaPDF::Content::LineDashPattern.new([w, gap], (w * 0.5 + gap - start) % (w + gap))
           when :dotted
-            # Adjust the gap so that full dots appear in the corners.
+            # Adjust the gap so that the first and last dots are at the specified insets.
             w = width.send(edge)
-            gap = [(length - w).to_f / (length.to_f / (w * 2)).ceil, 1].max
-            HexaPDF::Content::LineDashPattern.new([0, gap], [gap - w * 0.5, 0].max)
+            first, last = dot_insets || [w * 0.5, w * 0.5]
+            gap = [(length - first - last).to_f / (length.to_f / (w * 2)).ceil, 1].max
+            HexaPDF::Content::LineDashPattern.new([0, gap], (-first - start) % gap)
           end
         end
 
@@ -1293,8 +1674,11 @@ module HexaPDF
       #
       # The border around the contents, defaults to no border for all four sides.
       #
-      # The value has to be a hash containing any of the keys :width, :color and :style. The width,
-      # color and style of the border can be set independently for each side (see Style::Quad#set).
+      # The value has to be a hash containing any of the keys :width, :color, :style and :radius.
+      # The width, color and style of the border can be set independently for each side (see
+      # Style::Quad#set). The radius can be set independently for each corner (see
+      # Style::Corners#set). If the border has rounded corners, the background is also drawn with
+      # the rounded corners.
       #
       # See Border for more details.
       #
@@ -1306,6 +1690,10 @@ module HexaPDF
       #                    color: ["green", "blue", "orange"],
       #                    style: [:solid, :dashed]
       #                 })
+      #
+      #   #>pdf-composer100
+      #   composer.text("Some text here", padding: 10, background_color: "hp-blue-light",
+      #                 border: {width: [6, 3], color: "hp-blue-dark", radius: [20, [40, 10]]})
 
       ##
       # :method: overlays

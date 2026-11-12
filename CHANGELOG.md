@@ -2,6 +2,8 @@
 
 ### Added
 
+* Support for rounded corners via [HexaPDF::Layout::Style::Border#radius] and
+  the new class [HexaPDF::Layout::Style::Corners]
 * Content operator implementations for the operators 'd0', 'd1', 'DP' and
   'BDC' in [HexaPDF::Content::Operator]
 * Support for the annotation opacity entries /ca and /CA in

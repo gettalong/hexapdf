@@ -405,7 +405,13 @@ module HexaPDF
         if style.background_color? && style.background_color
           canvas.save_graphics_state do
             canvas.opacity(fill_alpha: style.background_alpha).
-              fill_color(style.background_color).rectangle(x, y, width, height).fill
+              fill_color(style.background_color)
+            if style.border?
+              style.border.background_path(canvas, x, y, width, height)
+            else
+              canvas.rectangle(x, y, width, height)
+            end
+            canvas.fill
           end
         end
 
