@@ -8,6 +8,8 @@
   'BDC' in [HexaPDF::Content::Operator]
 * Support for the annotation opacity entries /ca and /CA in
   [HexaPDF::Type::AcroForm::AppearanceGenerator]
+* [HexaPDF::Font::CMap::Identity] for much faster text extraction when files use
+  Identity-H or Identity-V encoding
 
 ### Changed
 

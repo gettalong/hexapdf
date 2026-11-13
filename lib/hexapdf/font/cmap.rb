@@ -49,9 +49,57 @@ module HexaPDF
       autoload(:Parser, 'hexapdf/font/cmap/parser')
       autoload(:Writer, 'hexapdf/font/cmap/writer')
 
+      # Special implementation due to performance reasons for the predefined Identity-H and
+      # Identity-V CMaps which map all two-byte character codes to CIDs with the same value.
+      class Identity
+
+        # The writing mode of the CMap: 0 for horizontal (Identity-H), 1 for vertical (Identity-V)
+        # writing.
+        attr_reader :wmode
+
+        # Creates a new Identity CMap with the given writing mode.
+        def initialize(wmode)
+          @wmode = wmode
+        end
+
+        # The registry part of the CMap version, always 'Adobe'.
+        def registry
+          'Adobe'
+        end
+
+        # The ordering part of the CMap version, always 'Identity'.
+        def ordering
+          'Identity'
+        end
+
+        # The supplement part of the CMap version, always 0.
+        def supplement
+          0
+        end
+
+        # Returns the two-byte character codes contained in the string.
+        #
+        # An error is raised if the string contains an odd number of bytes.
+        def read_codes(string)
+          if string.bytesize.odd?
+            raise HexaPDF::Error, "Missing bytes while reading codes via CMap"
+          end
+          string.unpack('n*')
+        end
+
+        # Returns the CID for the given character code, or 0 if no mapping was found.
+        def to_cid(code)
+          code >= 0 && code <= 0xFFFF ? code : 0
+        end
+
+      end
+
       CMAP_DIR = File.join(HexaPDF.data_dir, 'cmap') #:nodoc:
 
-      @cmap_cache = {}
+      @cmap_cache = {
+        'Identity-H' => Identity.new(0),
+        'Identity-V' => Identity.new(1),
+      }
 
       # Returns +true+ if the given name specifies a predefined CMap.
       def self.predefined?(name)
@@ -123,6 +171,12 @@ module HexaPDF
 
       # Add all mappings from the given CMap to this CMap.
       def use_cmap(cmap)
+        if cmap.kind_of?(Identity) # Same mapping as in Identity#read_codes and Identity#to_cid
+          add_codespace_range(0..0xFF, 0..0xFF)
+          add_cid_range(0, 0xFFFF, 0)
+          return
+        end
+
         @codespace_ranges.concat(cmap.codespace_ranges)
         @cid_mapping.merge!(cmap.cid_mapping)
         @cid_range_mappings.concat(cmap.cid_range_mappings)

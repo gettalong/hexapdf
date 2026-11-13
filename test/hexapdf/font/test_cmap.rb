@@ -3,6 +3,48 @@
 require 'test_helper'
 require 'hexapdf/font/cmap'
 
+describe HexaPDF::Font::CMap::Identity do
+  before do
+    @cmap = HexaPDF::Font::CMap::Identity.new(1)
+  end
+
+  it "returns Adobe for registry" do
+    assert_equal('Adobe', @cmap.registry)
+  end
+
+  it "returns Identity for ordering" do
+    assert_equal('Identity', @cmap.ordering)
+  end
+
+  it "returns 0 for the supplement" do
+    assert_equal(0, @cmap.supplement)
+  end
+
+  it "returns the writing mode provided on initialization for wmode" do
+    assert_equal(1, @cmap.wmode)
+  end
+
+  describe "read_codes" do
+    it "returns the parsed codes" do
+      assert_equal([0, 0x41, 0xFFFF], @cmap.read_codes("\x00\x00\x00\x41\xFF\xFF".b))
+    end
+
+    it "returns an empty array for empty strings" do
+      assert_equal([], @cmap.read_codes(""))
+    end
+
+    it "fails if an odd number of bytes are provided" do
+      assert_raises(HexaPDF::Error) { @cmap.read_codes("a") }
+    end
+  end
+
+  it "returns the CIDs for the given character codes" do
+    assert_equal(0x1234, @cmap.to_cid(0x1234))
+    assert_equal(0, @cmap.to_cid(0x10000))
+    assert_equal(0, @cmap.to_cid(-1))
+  end
+end
+
 describe HexaPDF::Font::CMap do
   before do
     @cmap = HexaPDF::Font::CMap.new
@@ -24,6 +66,14 @@ describe HexaPDF::Font::CMap do
       assert_equal(3016, @cmap.to_cid(0x60))
       assert_equal("A", @cmap.to_unicode(0x40))
     end
+
+    it "allows using the Identity-H/-V CMaps" do
+      @cmap.use_cmap(HexaPDF::Font::CMap.for_name('Identity-H'))
+      @cmap.add_cid_mapping(0x20, 5)
+      assert_equal([0x20, 0xFFFF], @cmap.read_codes("\x00\x20\xFF\xFF".b))
+      assert_equal(5, @cmap.to_cid(0x20))
+      assert_equal(0x1234, @cmap.to_cid(0x1234))
+    end
   end
 
   describe "predefined CMaps" do
@@ -42,6 +92,14 @@ describe HexaPDF::Font::CMap do
 
     it "fails in a non-existent CMap file should be parsed" do
       assert_raises(HexaPDF::Error) { HexaPDF::Font::CMap.for_name('unknown') }
+    end
+
+    it "uses a special implementation for the Identity-H and Identity-V CMaps" do
+      [['Identity-H', 0], ['Identity-V', 1]].each do |name, wmode|
+        cmap = HexaPDF::Font::CMap.for_name(name)
+        assert_kind_of(HexaPDF::Font::CMap::Identity, cmap)
+        assert_equal(wmode, cmap.wmode)
+      end
     end
   end
 
