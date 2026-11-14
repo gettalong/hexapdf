@@ -54,6 +54,12 @@ describe HexaPDF::Type::FontType0 do
       refute(@font.word_spacing_applicable?)
     end
 
+    it "caches the return value" do
+      assert_nil(@font.cache(:word_spacing_applicable?) {})
+      refute(@font.word_spacing_applicable?)
+      refute(@font.cache(:word_spacing_applicable?))
+    end
+
     it "returns true if code point 32 is a single-byte code point" do
       @font[:Encoding] = @doc.wrap({}, stream: <<-EOF)
         begincodespacerange
