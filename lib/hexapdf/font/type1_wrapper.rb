@@ -146,7 +146,7 @@ module HexaPDF
 
         @zapf_dingbats_opt = {zapf_dingbats: (@wrapped_font.font_name == 'ZapfDingbats')}
         @name_to_glyph = {}
-        @codepoint_to_glyph = {}
+        @codepoint_to_glyph = Hash.new {|h, cp| h[cp] = resolve_glyph_for_codepoint(cp) }
         @encoded_glyphs = {}
       end
 
@@ -201,7 +201,7 @@ module HexaPDF
       #
       # See #decode_codepoint for details.
       def decode_utf8(str)
-        str.codepoints.map! {|c| @codepoint_to_glyph[c] || decode_codepoint(c) }
+        str.codepoints.map!(&@codepoint_to_glyph)
       end
 
       # Returns a glyph object for the given Unicode codepoint.
@@ -213,16 +213,7 @@ module HexaPDF
       # The configuration option 'font.on_missing_glyph' is invoked if no glyph for a given
       # codepoint is available.
       def decode_codepoint(codepoint)
-        @codepoint_to_glyph[codepoint] ||=
-          begin
-            name = Encoding::GlyphList.unicode_to_name(+'' << codepoint, **@zapf_dingbats_opt)
-            if @wrapped_font.metrics.character_set == 'Special' &&
-                (name == :'.notdef' || !@wrapped_font.metrics.character_metrics.key?(name))
-              name = @encoding.name(codepoint)
-            end
-            name = +"u" << codepoint.to_s(16).rjust(6, '0').upcase if name == :'.notdef'
-            glyph(name)
-          end
+        @codepoint_to_glyph[codepoint]
       end
 
       # Encodes the glyph and returns the code string.
@@ -244,6 +235,17 @@ module HexaPDF
       end
 
       private
+
+      # Resolves the glyph object for the given codepoint and returns it.
+      def resolve_glyph_for_codepoint(codepoint)
+        name = Encoding::GlyphList.unicode_to_name(+'' << codepoint, **@zapf_dingbats_opt)
+        if @wrapped_font.metrics.character_set == 'Special' &&
+            (name == :'.notdef' || !@wrapped_font.metrics.character_metrics.key?(name))
+          name = @encoding.name(codepoint)
+        end
+        name = +"u" << codepoint.to_s(16).rjust(6, '0').upcase if name == :'.notdef'
+        glyph(name)
+      end
 
       # Array of valid encoding names in PDF
       VALID_ENCODING_NAMES = [:WinAnsiEncoding, :MacRomanEncoding, :MacExpertEncoding].freeze

@@ -154,7 +154,7 @@ module HexaPDF
         @pdf_object = pdf_object || create_pdf_object(document)
 
         @id_to_glyph = {}
-        @codepoint_to_glyph = {}
+        @codepoint_to_glyph = Hash.new {|h, cp| h[cp] = resolve_glyph_for_codepoint(cp) }
         @encoded_glyphs = {}.compare_by_identity
         @last_char_code = 0
       end
@@ -221,7 +221,7 @@ module HexaPDF
       #
       # See #decode_codepoint for details.
       def decode_utf8(str)
-        str.codepoints.map! {|c| @codepoint_to_glyph[c] || decode_codepoint(c) }
+        str.codepoints.map!(&@codepoint_to_glyph)
       end
 
       # Returns a glyph object for the given Unicode codepoint.
@@ -229,12 +229,7 @@ module HexaPDF
       # The configuration option 'font.on_missing_glyph' is invoked if no glyph for a given
       # codepoint is available.
       def decode_codepoint(codepoint)
-        @codepoint_to_glyph[codepoint] ||=
-          if (gid = @cmap[codepoint])
-            glyph(gid, +'' << codepoint)
-          else
-            @pdf_object.document.config['font.on_missing_glyph'].call(+'' << codepoint, self)
-          end
+        @codepoint_to_glyph[codepoint]
       end
 
       # Encodes the glyph and returns the code string.
@@ -254,6 +249,15 @@ module HexaPDF
       end
 
       private
+
+      # Resolves the glyph object for the given codepoint and returns it.
+      def resolve_glyph_for_codepoint(codepoint)
+        if (gid = @cmap[codepoint])
+          glyph(gid, +'' << codepoint)
+        else
+          @pdf_object.document.config['font.on_missing_glyph'].call(+'' << codepoint, self)
+        end
+      end
 
       # Creates a Type0 font object representing the TrueType font.
       #
