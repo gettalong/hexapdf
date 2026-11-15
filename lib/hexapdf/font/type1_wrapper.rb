@@ -274,7 +274,7 @@ module HexaPDF
           min, max = @encoding.code_to_name.keys.minmax
           dict[:FirstChar] = min
           dict[:LastChar] = max
-          dict[:Widths] = (min..max).map {|code| glyph(@encoding.name(code)).width }
+          dict[:Widths] = (min..max).map {|code| @wrapped_font.width(@encoding.name(code)) }
 
           if VALID_ENCODING_NAMES.include?(@encoding.encoding_name)
             dict[:Encoding] = @encoding.encoding_name
