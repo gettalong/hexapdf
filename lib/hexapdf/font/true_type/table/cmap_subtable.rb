@@ -366,7 +366,9 @@ module HexaPDF
             #
             # It is assumed that the first twelve bytes of the subtable have already been consumed.
             def self.parse(io, _length)
-              mapper(Array.new(io.read(4).unpack1('N')) { io.read(12).unpack('N3') })
+              count = io.read(4).unpack1('N')
+              data = io.read(12 * count).unpack('N*')
+              mapper(Array.new(count) {|i| data[3 * i, 3] })
             end
 
             # The parameter +groups+ is an array containing [start_code, end_code, start_glyph_id]
