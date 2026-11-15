@@ -145,13 +145,7 @@ module HexaPDF
 
             offset = font[:loca].offset(glyph_id)
             length = font[:loca].length(glyph_id)
-
-            if length == 0
-              @glyphs[glyph_id] = Glyph.new('')
-            else
-              raw_data = with_io_pos(directory_entry.offset + offset) { io.read(length) }
-              @glyphs[glyph_id] = Glyph.new(raw_data)
-            end
+            @glyphs[glyph_id] = Glyph.new(io.pread(length, directory_entry.offset + offset))
           end
 
           private

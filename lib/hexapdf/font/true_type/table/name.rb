@@ -184,15 +184,13 @@ module HexaPDF
             end
 
             record_rows.each do |pid, eid, lid, nid, length, offset|
-              io.pos = string_offset + offset
-              @records[nid] << Record.new(io.read(length), pid, eid, lid)
+              @records[nid] << Record.new(io.pread(length, string_offset + offset), pid, eid, lid)
             end
 
             if @format == 1
               language_rows.each_with_index do |(length, offset), index|
-                io.pos = string_offset + offset
                 @language_tags[0x8000 + index] =
-                  io.read(length).encode!(::Encoding::UTF_8, ::Encoding::UTF_16BE)
+                  io.pread(length, string_offset + offset).encode!(::Encoding::UTF_8, ::Encoding::UTF_16BE)
               end
             end
           end

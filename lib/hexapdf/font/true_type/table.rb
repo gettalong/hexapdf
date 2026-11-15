@@ -99,7 +99,7 @@ module HexaPDF
 
         # Returns the raw table data.
         def raw_data
-          with_io_pos(directory_entry.offset) { io.read(directory_entry.length) }
+          io.pread(directory_entry.length, directory_entry.offset)
         end
 
         private
