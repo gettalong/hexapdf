@@ -44,8 +44,9 @@ module HexaPDF
       # Parses files in the AFM file format.
       #
       # Note that this implementation isn't a full AFM parser, only what is needed for parsing the
-      # AFM files for the 14 PDF core fonts is implemented. However, if need be it should be
-      # adaptable to other AFM files.
+      # AFM files for the 14 PDF core fonts is implemented (for example, all numbers for the
+      # character metrics are integers and therefore parsed as such instead of floats). However, if
+      # need be it should be adaptable to other AFM files.
       #
       # For information on the AFM file format have a look at Adobe technical note #5004 - Adobe
       # Font Metrics File Format Specification Version 4.1, available at the Adobe website.
@@ -152,7 +153,7 @@ module HexaPDF
             char = CharacterMetrics.new
             if @line =~ /C (\S+) ; WX (\S+) ; N (\S+) ; B (\S+) (\S+) (\S+) (\S+) ;((?: L \S+ \S+ ;)+)?/
               char.code = $1.to_i
-              char.width = $2.to_f
+              char.width = $2.to_i
               char.name = $3.to_sym
               char.bbox = [$4.to_i, $5.to_i, $6.to_i, $7.to_i]
               if $8
@@ -218,9 +219,12 @@ module HexaPDF
           parse_name.to_i
         end
 
-        # Parses the float number at the start of the line.
+        # Parses the number at the start of the line.
+        #
+        # According to the AFM spec a number can be an integer or a float. However, all such numbers
+        # in the AFM files we care about are integers and therefore are parsed as such.
         def parse_number
-          parse_name.to_f
+          parse_name.to_i
         end
 
         # Parses the boolean at the start of the line.
