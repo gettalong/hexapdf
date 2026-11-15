@@ -23,6 +23,12 @@ describe HexaPDF::Font::TrueType::Table do
       klass = HexaPDF::Font::TrueType::Table
       assert_equal(512, klass.calculate_checksum("\x00\x00\x00\x01\x00\x00\x00\xFF\x00\x00\x01"))
     end
+
+    it "returns the checksum modulo 2**32" do
+      klass = HexaPDF::Font::TrueType::Table
+      assert_equal(0xFEFFFFFF, klass.calculate_checksum("\xFF\xFF\xFF\xFF\xFF".b))
+      assert_equal(0xFFFFFFFE, klass.calculate_checksum("\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF".b))
+    end
   end
 
   describe "initialize" do

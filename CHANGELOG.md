@@ -26,6 +26,8 @@
 
 * [HexaPDF::Document::Layout#resolve_font] to correctly handle the style
   properties `font_bold` and `font_italic` when set to `false`
+* [HexaPDF::Font::TrueType::Table::calculate_checksum] to always return the
+  checksum modulo 2**32
 
 
 ## 1.11.2 - 2026-10-20
