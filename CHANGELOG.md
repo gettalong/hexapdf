@@ -10,6 +10,7 @@
   [HexaPDF::Type::AcroForm::AppearanceGenerator]
 * [HexaPDF::Font::CMap::Identity] for much faster text extraction when files use
   Identity-H or Identity-V encoding
+* Support for center alignment in [HexaPDF::Layout::Line]
 
 ### Changed
 

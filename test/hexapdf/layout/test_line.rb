@@ -167,6 +167,18 @@ describe HexaPDF::Layout::Line do
         assert_equal(@line.text_y_max - 20, @line.y_min)
         assert_equal(@line.text_y_max - 20 + 70, @line.y_max)
       end
+
+      it "changes y_min/y_max equally to fit if center boxes are higher than the line" do
+        @line << setup_box(10, 40, :center)
+        assert_equal(@line.text_y_min - 15.5, @line.y_min)
+        assert_equal(@line.text_y_max + 15.5, @line.y_max)
+      end
+
+      it "doesn't change y_min/y_max if center boxes are smaller than the line" do
+        @line << setup_box(10, 5, :center)
+        assert_equal(@line.text_y_min, @line.y_min)
+        assert_equal(@line.text_y_max, @line.y_max)
+      end
     end
   end
 
@@ -182,7 +194,8 @@ describe HexaPDF::Layout::Line do
         setup_box(10, 10, :text_top) <<
         setup_box(10, 10, :baseline) <<
         setup_box(10, 10, :text_bottom) <<
-        setup_box(10, 10, :bottom)
+        setup_box(10, 10, :bottom) <<
+        setup_box(10, 10, :center)
       result = [
         [@line.items[0], 0, 0],
         [@line.items[1], @line.items[0].width, @line.y_max - 10],
@@ -190,6 +203,7 @@ describe HexaPDF::Layout::Line do
         [@line.items[3], @line.items[0].width + 20, 0],
         [@line.items[4], @line.items[0].width + 30, @line.text_y_min],
         [@line.items[5], @line.items[0].width + 40, @line.y_min],
+        [@line.items[6], @line.items[0].width + 50, (@line.y_min + @line.y_max - 10) / 2.0],
       ]
       assert_equal(result, @line.to_enum(:each).map {|*a| a })
     end

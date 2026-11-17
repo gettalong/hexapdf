@@ -57,6 +57,9 @@ module HexaPDF
     # :top::
     #     Align the top of the box with the top of the Line.
     #
+    # :center::
+    #     Align the center of the box with the center of the Line.
+    #
     # :bottom::
     #     Align the bottom of the box with the bottom of the Line.
     #
@@ -111,6 +114,8 @@ module HexaPDF
             @max_top_height = item.height if @max_top_height < item.height
           when :text_top
             @max_text_top_height = item.height if @max_text_top_height < item.height
+          when :center
+            @max_center_height = item.height if @max_center_height < item.height
           when :bottom
             @max_bottom_height = item.height if @max_bottom_height < item.height
           when :text_bottom
@@ -130,6 +135,10 @@ module HexaPDF
           y_max = [@text_y_min + @max_text_bottom_height, @max_base_height, @text_y_max].max
           y_min = [y_max - @max_top_height, y_min].min
           y_max = [y_min + @max_bottom_height, y_max].max
+          if (diff = @max_center_height - (y_max - y_min)) > 0
+            y_min -= diff / 2.0
+            y_max += diff / 2.0
+          end
 
           [y_min, y_max, @text_y_min, @text_y_max]
         end
@@ -143,6 +152,7 @@ module HexaPDF
           @max_text_top_height = 0
           @max_bottom_height = 0
           @max_text_bottom_height = 0
+          @max_center_height = 0
         end
 
         # Returns the height of the line as if +item+ was part of it but doesn't change the internal
@@ -155,6 +165,7 @@ module HexaPDF
           max_text_top_height = @max_text_top_height
           max_bottom_height = @max_bottom_height
           max_text_bottom_height = @max_text_bottom_height
+          max_center_height = @max_center_height
           y_min, y_max, = add(item).result
           [y_min, y_max, y_max - y_min]
         ensure
@@ -165,6 +176,7 @@ module HexaPDF
           @max_text_top_height = max_text_top_height
           @max_bottom_height = max_bottom_height
           @max_text_bottom_height = max_text_bottom_height
+          @max_center_height = max_center_height
         end
 
       end
@@ -231,6 +243,7 @@ module HexaPDF
               when :text_top then text_y_max - item.height
               when :text_bottom then text_y_min
               when :bottom then y_min
+              when :center then (y_min + y_max - item.height) / 2.0
               else
                 raise HexaPDF::Error, "Unknown inline box alignment #{item.valign}"
               end
@@ -327,6 +340,9 @@ module HexaPDF
       #
       #    Calculate the final #y_max by using either the maximum height of all items with valign
       #    :bottom added to #y_min, or the temporary #y_max, whichever is larger.
+      #
+      # 4. If the maximum height of all items with valign :center is larger than the difference
+      #    between #y_max and #y_min, decrease #y_min and increase #y_max by half of the excess.
       #
       # In certain cases there is no unique solution to the values of #y_min and #y_max, for
       # example, it depends on the order of the calculations in part 3.
