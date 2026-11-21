@@ -487,11 +487,20 @@ module HexaPDF
                   next_index = index + 1
                   next_item = @items[next_index]
                   next_item = @items[next_index += 1] while next_item&.type == :penalty
-                  y_min, y_max, new_height = @height_calc.simulate_height(next_item.item)
-                  if next_item && @width + next_item.width > @width_block.call(DummyLine.new(y_min, y_max))
-                    @line_items.concat(@glue_items).push(item.item)
-                    @width += item.width
-                    # No need to clean up, since in the next iteration a line break occurs
+                  if next_item
+                    y_min, y_max, = @height_calc.simulate_height(next_item.item)
+                    available_width = @width_block.call(DummyLine.new(y_min, y_max))
+                    if !available_width
+                      @line.update(y_min, y_max)
+                      index = @stored_index
+                      item = @items[index]
+                      reset_after_line_break_variable_width(index)
+                      redo
+                    elsif @width + next_item.width > available_width
+                      @line_items.concat(@glue_items).push(item.item)
+                      @width += item.width
+                      # No need to clean up, since in the next iteration a line break occurs
+                    end
                   end
                   update_last_breakpoint(index)
                 else

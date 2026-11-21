@@ -244,6 +244,12 @@ module CommonLineWrappingTests
     assert_line_wrapping(result, [100, 30])
   end
 
+  it "handles breaking at penalties with non-zero width that fit on the line and are the last item" do
+    pitem = penalty(0, boxes(20).first)
+    result = call(boxes(80) + [pitem])
+    assert_line_wrapping(result, [80])
+  end
+
   it "handles penalties with non-zero width if they don't fit on the line" do
     item = boxes(20).first
     result = call(boxes(70) + [glue(10)] + boxes(10) + [penalty(0, item)] + boxes(30))
@@ -394,6 +400,26 @@ describe HexaPDF::Layout::TextLayouter::SimpleLineWrapping do
       assert_equal(40, lines[0].width)
       assert_equal(40, lines[1].width)
       assert_equal(25, height)
+    end
+
+    it "restarts at the stored index if no width is available for the item after a penalty" do
+      calls = []
+      width_block = lambda do |line|
+        calls << line.height
+        line.height > 20 && calls.count(30) == 1 ? nil : 100
+      end
+      lines = []
+      item = HexaPDF::Layout::InlineBox.create(width: 10, height: 10) {}
+      items = boxes([20, 10]) + [penalty(0, item)] + boxes([50, 30])
+      rest = @obj.call(items, width_block, @mock_frame) do |line|
+        lines << line
+        true
+      end
+      assert(rest.empty?)
+      assert_equal([0, 10, 30, 30, 30], calls)
+      assert_equal(1, lines.size)
+      assert_equal(70, lines[0].width)
+      assert_equal(2, lines[0].items.size)
     end
   end
 end

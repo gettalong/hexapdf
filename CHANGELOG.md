@@ -29,6 +29,8 @@
   properties `font_bold` and `font_italic` when set to `false`
 * [HexaPDF::Font::TrueType::Table::calculate_checksum] to always return the
   checksum modulo 2**32
+* [HexaPDF::Layout::TextLayouter::SimpleLineWrapping] to handle a non-zero width
+  penalty item as last item or when no width is available for the item after it
 
 
 ## 1.11.2 - 2026-10-20
