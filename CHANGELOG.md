@@ -11,6 +11,9 @@
 * [HexaPDF::Font::CMap::Identity] for much faster text extraction when files use
   Identity-H or Identity-V encoding
 * Support for center alignment in [HexaPDF::Layout::Line]
+* [HexaPDF::Layout::Box#effective_position] and
+  [HexaPDF::Layout::Box#effective_mask_mode] for the position and mask mode
+  that are actually used
 
 ### Changed
 

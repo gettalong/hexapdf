@@ -187,14 +187,10 @@ module HexaPDF
 
         margin = box.style.margin if box.style.margin?
 
-        position = if box.style.position != :flow || box.supports_position_flow?
-                     box.style.position
-                   else
-                     :default
-                   end
+        position = box.effective_position
 
         if position.kind_of?(Array)
-          x, y = box.style.position
+          x, y = position
 
           aw = width - x
           ah = height - y
@@ -259,16 +255,8 @@ module HexaPDF
           end
         end
 
-        mask_mode = if box.style.mask_mode == :default
-                      case position
-                      when :default, :flow then :fill_frame_horizontal
-                      else :box
-                      end
-                    else
-                      box.style.mask_mode
-                    end
         rectangle =
-          case mask_mode
+          case box.effective_mask_mode(position)
           when :none
             create_rectangle(x, y, x, y)
           when :box

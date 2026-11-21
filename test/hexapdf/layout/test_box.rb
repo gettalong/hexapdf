@@ -117,6 +117,23 @@ describe HexaPDF::Layout::Box do
     refute(create_box.supports_position_flow?)
   end
 
+  it "returns the effective style property position" do
+    assert_equal(:float, create_box(style: {position: :float}).effective_position)
+    assert_equal([1, 2], create_box(style: {position: [1, 2]}).effective_position)
+    box = create_box(style: {position: :flow})
+    assert_equal(:default, box.effective_position)
+    box.define_singleton_method(:supports_position_flow?) { true }
+    assert_equal(:flow, box.effective_position)
+  end
+
+  it "returns the effective mask mode" do
+    assert_equal(:fill, create_box(style: {mask_mode: :fill}).effective_mask_mode)
+    assert_equal(:fill_frame_horizontal, create_box(style: {mask_mode: :fill_frame_horizontal}).effective_mask_mode)
+    assert_equal(:fill_frame_horizontal, create_box(style: {position: :flow}).effective_mask_mode)
+    assert_equal(:box, create_box.effective_mask_mode(:float))
+    assert_equal(:box, create_box.effective_mask_mode([0, 0]))
+  end
+
   describe "fit" do
     it "fits a fixed sized box" do
       box = create_box(width: 50, height: 50, style: {padding: 5})

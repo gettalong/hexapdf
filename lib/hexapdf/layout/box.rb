@@ -299,6 +299,29 @@ module HexaPDF
         false
       end
 
+      # Returns the effective value of the style property 'position' for this box.
+      #
+      # See: Style#position.
+      def effective_position
+        position = style.position
+        position == :flow && !supports_position_flow? ? :default : position
+      end
+
+      # Returns the effective value of the style property 'mask_mode' for this box.
+      #
+      # The result depends on the effective value of the style property 'position' which can be
+      # provided via +position+ if already known.
+      #
+      # See: Style#mask_mode
+      def effective_mask_mode(position = effective_position)
+        mask_mode = style.mask_mode
+        return mask_mode unless mask_mode == :default
+        case position
+        when :default, :flow then :fill_frame_horizontal
+        else :box
+        end
+      end
+
       # The width of the content box, i.e. without padding and/or borders.
       def content_width
         width = @width - reserved_width
@@ -330,7 +353,7 @@ module HexaPDF
       #   used to adjust the drawing position in #draw_content if necessary.
       def fit(available_width, available_height, frame)
         @fit_result.reset(frame)
-        position_flow = supports_position_flow? && style.position == :flow
+        position_flow = (effective_position == :flow)
         @width = if @initial_width > 0
                    @initial_width
                  elsif position_flow
