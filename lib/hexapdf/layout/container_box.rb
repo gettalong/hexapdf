@@ -164,11 +164,14 @@ module HexaPDF
         children.each {|box| @box_fitter.fit(box) }
 
         if @box_fitter.success? || (!@box_fitter.fit_results.empty? && @splitable)
+          results = @box_fitter.fit_results
           update_content_width do
-            result = @box_fitter.fit_results.max_by {|r| r.mask.x + r.mask.width }
-            children.empty? ? 0 : result.mask.x + result.mask.width - my_frame.left
+            result = results.max_by {|r| r.x + r.box.width }
+            results.empty? ? 0 : result.x + result.box.width - my_frame.left
           end
-          update_content_height { @box_fitter.content_heights.max }
+          update_content_height do
+            results.empty? ? 0 : my_frame.bottom + my_frame.height - results.map(&:y).min
+          end
           @box_fitter.success? ? fit_result.success! : fit_result.overflow!
         end
       end

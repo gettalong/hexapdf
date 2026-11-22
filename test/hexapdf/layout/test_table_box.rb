@@ -137,7 +137,7 @@ describe HexaPDF::Layout::TableBox::Cell do
         assert(cell.fit(100, 100, @frame).overflow?)
         assert_equal(100, cell.width)
         assert_equal(72, cell.height)
-        assert_equal(used_children == container ? 100 : 82, cell.preferred_width)
+        assert_equal(82, cell.preferred_width)
         assert_equal(72, cell.preferred_height)
       end
     end

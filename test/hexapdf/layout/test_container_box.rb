@@ -45,7 +45,7 @@ describe HexaPDF::Layout::ContainerBox do
 
     it "is not empty if at least one box fits" do
       box = create_box(@doc.layout.box(width: 50, height: 20))
-      check_box(box, 100, 20)
+      check_box(box, 50, 20)
       refute(box.empty?)
     end
   end
@@ -64,6 +64,25 @@ describe HexaPDF::Layout::ContainerBox do
       check_box(box, 40, 50, [[5, 75]])
     end
 
+    it "uses the minimal width and height" do
+      box = create_box([child_box(width: 40, height: 20), child_box(width: 60, height: 10),
+                        child_box(width: 10, height: 30, mask_mode: :fill_vertical)],
+                       style: {padding: [1, 2, 3, 4]})
+      check_box(box, 66, 64, [[4, 79], [4, 69], [4, 39]])
+    end
+
+    it "only uses the minimal width/height if no width/height is set" do
+      box = create_box([child_box(width: 40, height: 20)], width: 50, height: 30)
+      check_box(box, 50, 30, [[0, 80]])
+    end
+
+    it "uses no width and height if there are no children" do
+      box = create_box([])
+      check_box(box, 0, 0)
+      box = create_box([], style: {mask_mode: :box})
+      check_box(box, 0, 0)
+    end
+
     it "fails if splitting is not allowed and the content is too big" do
       box = create_box([child_box(height: 80), child_box(height: 30)])
       box.fit(@frame.available_width, @frame.available_height, @frame)
@@ -74,7 +93,7 @@ describe HexaPDF::Layout::ContainerBox do
       box = create_box([child_box(width: 30, height: 80), child_box(height: 30)], splitable: true)
       box.fit(@frame.available_width, @frame.available_height, @frame)
       assert(box.fit_result.overflow?)
-      assert_equal(100, box.width)
+      assert_equal(30, box.width)
       assert_equal(80, box.height)
     end
   end
