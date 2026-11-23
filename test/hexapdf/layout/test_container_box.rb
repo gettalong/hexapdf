@@ -23,11 +23,11 @@ describe HexaPDF::Layout::ContainerBox do
     assert_equal(width, box.width, "box width")
     assert_equal(height, box.height, "box height")
     if fit_pos
-      box_fitter = box.instance_variable_get(:@box_fitter)
-      assert_equal(fit_pos.size, box_fitter.fit_results.size)
+      fit_results = box.instance_variable_get(:@fit_results)
+      assert_equal(fit_pos.size, fit_results.size)
       fit_pos.each_with_index do |(x, y), index|
-        assert_equal(x, box_fitter.fit_results[index].x, "result[#{index}].x")
-        assert_equal(y, box_fitter.fit_results[index].y, "result[#{index}].y")
+        assert_equal(x, fit_results[index].x, "result[#{index}].x")
+        assert_equal(y, fit_results[index].y, "result[#{index}].y")
       end
     end
   end
@@ -95,6 +95,99 @@ describe HexaPDF::Layout::ContainerBox do
       assert(box.fit_result.overflow?)
       assert_equal(30, box.width)
       assert_equal(80, box.height)
+    end
+  end
+
+  describe "direction" do
+    it "fails for invalid values" do
+      assert_raises(HexaPDF::Error) { create_box([], direction: :other) }
+    end
+
+    it "places the children in rows for the direction :row, using valign inside a row" do
+      box = create_box([child_box(width: 20, height: 10, valign: :bottom),
+                        child_box(width: 20, height: 20),
+                        child_box(width: 30, height: 10, valign: :center),
+                        child_box(width: 40, height: 30),
+                        child_box(width: 20, height: 10, valign: :center)], direction: :row)
+      check_box(box, 70, 50, [[0, 80], [20, 80], [40, 85],
+                              [0, 50], [40, 60]])
+    end
+
+    it "places the children in columns for the direction :column, using align inside a column" do
+      box = create_box([child_box(width: 20, height: 20, align: :right),
+                        child_box(width: 40, height: 20),
+                        child_box(width: 10, height: 20, align: :center),
+                        child_box(width: 20, height: 20)],
+                       direction: :column, height: 70)
+      check_box(box, 60, 70, [[20, 80], [0, 60], [15, 40], [40, 80]])
+    end
+
+    it "uses the minimal width and height if they are not set" do
+      children = [child_box(width: 20, height: 20), child_box(width: 40, height: 20)]
+      check_box(create_box(children, direction: :column), 40, 40)
+      check_box(create_box(children, direction: :row), 60, 20)
+      check_box(create_box(children, direction: :row, width: 80, height: 30), 80, 30)
+    end
+
+    it "adds the margins between boxes and rows but ignores them at the container edges" do
+      box = create_box(Array.new(4) { child_box(width: 30, height: 10, margin: 5) },
+                       direction: :row)
+      check_box(box, 70, 30, [[0, 90], [40, 90], [0, 70], [40, 70]])
+      masks = box.instance_variable_get(:@fit_results).map(&:mask)
+      assert_equal([0, 85, 35, 15], [masks[0].x, masks[0].y, masks[0].width, masks[0].height])
+      assert_equal([35, 70, 35, 15], [masks[3].x, masks[3].y, masks[3].width, masks[3].height])
+    end
+
+    it "adds the margins between boxes and columns but ignores them at the container edges" do
+      box = create_box(Array.new(4) { child_box(width: 10, height: 30, margin: 5) },
+                       direction: :column)
+      check_box(box, 30, 70, [[0, 70], [0, 30], [20, 70], [20, 30]])
+    end
+
+    it "respects the different margins of the sides of the boxes" do
+      box = create_box(Array.new(3) { child_box(width: 25, height: 10, margin: [1, 2, 3, 4]) },
+                       direction: :row)
+      check_box(box, 87, 10, [[0, 90], [31, 90], [62, 90]])
+      box = create_box(box.children, direction: :column)
+      check_box(box, 25, 38, [[0, 90], [0, 76], [0, 62]])
+    end
+
+    it "ignores the margin at the end of a row when fitting" do
+      box = create_box([child_box(width: 40, height: 10, margin: [0, 10, 0, 0]),
+                        child_box(width: 50, height: 10, margin: [0, 10, 0, 0])],
+                       direction: :row)
+      check_box(box, 100, 10, [[0, 90], [50, 90]])
+    end
+
+    it "ignores the margins at the end of the container when aligning inside a row" do
+      box = create_box([child_box(width: 50, height: 20),
+                        child_box(width: 50, height: 10, margin: [0, 0, 5], valign: :bottom),
+                        child_box(width: 50, height: 20),
+                        child_box(width: 50, height: 10, margin: [0, 0, 5], valign: :bottom)],
+                       direction: :row)
+      check_box(box, 100, 40, [[0, 80], [50, 85], [0, 60], [50, 60]])
+    end
+
+    it "ignores the position and mask mode of the children" do
+      box = create_box([child_box(width: 20, height: 10, position: [50, 50]),
+                        child_box(width: 20, height: 10, position: :float),
+                        child_box(width: 20, height: 10, mask_mode: :fill)], direction: :row)
+      check_box(box, 60, 10, [[0, 90], [20, 90], [40, 90]])
+    end
+
+    it "splits the box if splitting is allowed and not all children fit" do
+      box = create_box(Array.new(3) { child_box(width: 60, height: 40) }, direction: :row,
+                       splitable: true)
+      box.fit(@frame.available_width, @frame.available_height, @frame)
+      assert(box.fit_result.overflow?)
+      assert_equal(80, box.height)
+      assert_equal(1, box.split[1].children.size)
+    end
+
+    it "fails if a child box doesn't fit into an empty row/column" do
+      box = create_box([child_box(width: 120, height: 10)], direction: :row)
+      box.fit(@frame.available_width, @frame.available_height, @frame)
+      assert(box.fit_result.failure?)
     end
   end
 

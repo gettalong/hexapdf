@@ -129,6 +129,59 @@ module HexaPDF
       #   end
       attr_reader :splitable
 
+      # Specifies the direction in which the child boxes are placed in lines, i.e. rows or columns.
+      #
+      # +nil+::
+      #     The child boxes are fit normally, the container just acts as a container (the default).
+      #
+      # :row::
+      #     The child boxes are placed in rows from left to right, starting a new row if a box
+      #     doesn't fit anymore into the current one. The style properties 'position' and
+      #     'mask_mode' of the child boxes are ignored, the style property 'valign' is used for
+      #     aligning a box inside its row.
+      #
+      # :column::
+      #     The child boxes are placed in columns from top to bottom, starting a new column if a box
+      #     doesn't fit anymore into the current one. The style properties 'position' and
+      #     'mask_mode' of the child boxes are ignored, the style property 'align' is used for
+      #     aligning a box inside its column.
+      #
+      # The height of a row is the maximum height of its boxes and the width of a column the
+      # maximum width of its boxes, both including the margins of the boxes. If no width or height
+      # is set, the container only uses the width and height needed for its rows/columns.
+      #
+      # The margins of the child boxes are handled like when fitting boxes into a frame: The
+      # margins between two boxes of a row/column and between the boxes of two adjacent
+      # rows/columns are added. However, margins at the edges of the container are ignored.
+      #
+      # Note that while the style property 'position' is ignored by the container itself, child
+      # boxes might change their behaviour based on it. So best leave it at the default value.
+      #
+      # Examples:
+      #
+      #   #>pdf-composer100
+      #   colors = ['hp-blue-dark', 'hp-blue', 'hp-blue-light']
+      #   composer.container(direction: :row, style: {border: {width: 1}}) do |container|
+      #     [20, 30, 15, 25, 20, 10, 30, 15].each_with_index do |height, index|
+      #       container.box(width: 30, height: height,
+      #                     style: {background_color: colors[index % 3], margin: 2,
+      #                             valign: [:top, :center, :bottom][index % 3]})
+      #     end
+      #   end
+      #
+      # ---
+      #
+      #   #>pdf-composer100
+      #   colors = ['hp-blue-dark', 'hp-blue', 'hp-blue-light']
+      #   composer.container(direction: :column, style: {border: {width: 1}}) do |container|
+      #     [20, 30, 15, 25, 20, 10, 40].each_with_index do |width, index|
+      #       container.box(width: width, height: 15,
+      #                     style: {background_color: colors[index % 3], margin: 2,
+      #                             align: [:left, :center, :right][index % 3]})
+      #     end
+      #   end
+      attr_reader :direction
+
       # Creates a new container box, optionally accepting an array of child boxes.
       #
       # Example:
@@ -142,15 +195,19 @@ module HexaPDF
       #     container.text("here", mask_mode: :fill_vertical, valign: :bottom)
       #   end
       #   composer.text("Another paragraph")
-      def initialize(children: [], splitable: false, **kwargs)
+      def initialize(children: [], splitable: false, direction: nil, **kwargs)
         super(**kwargs)
+        if direction && direction != :row && direction != :column
+          raise HexaPDF::Error, "Invalid container direction value '#{direction}'"
+        end
         @children = children
         @splitable = splitable
+        @direction = direction
       end
 
       # Returns +true+ if no box was fitted into the container.
       def empty?
-        super && (!@box_fitter || @box_fitter.fit_results.empty?)
+        super && (!@fit_results || @fit_results.empty?)
       end
 
       private
@@ -160,26 +217,159 @@ module HexaPDF
         my_frame = frame.child_frame(frame.x + reserved_width_left,
                                      frame.y - @height + reserved_height_bottom,
                                      content_width, content_height, box: self)
-        @box_fitter = BoxFitter.new([my_frame])
-        children.each {|box| @box_fitter.fit(box) }
+        width, height = (@direction ? fit_in_lines(my_frame) : fit_normal(my_frame))
 
-        if @box_fitter.success? || (!@box_fitter.fit_results.empty? && @splitable)
-          results = @box_fitter.fit_results
-          update_content_width do
-            result = results.max_by {|r| r.x + r.box.width }
-            results.empty? ? 0 : result.x + result.box.width - my_frame.left
+        if @remaining_boxes.empty? || (!@fit_results.empty? && @splitable)
+          update_content_width { width }
+          update_content_height { height }
+          @remaining_boxes.empty? ? fit_result.success! : fit_result.overflow!
+        end
+      end
+
+      # Fits the children into the given frame using a BoxFitter.
+      #
+      # Returns the width and height needed by the fitted children.
+      def fit_normal(frame)
+        box_fitter = BoxFitter.new([frame])
+        children.each {|box| box_fitter.fit(box) }
+        @fit_results = box_fitter.fit_results
+        @remaining_boxes = box_fitter.remaining_boxes
+
+        if @fit_results.empty?
+          [0, 0]
+        else
+          result = @fit_results.max_by {|r| r.x + r.box.width }
+          [result.x + result.box.width - frame.left,
+           frame.bottom + frame.height - @fit_results.map(&:y).min]
+        end
+      end
+
+      # Fits the children into rows (for #direction :row) or columns (for #direction :column) inside
+      # the given frame.
+      #
+      # The "main" axis is the one along which the boxes of a row/column are placed, the "cross"
+      # axis is the one along which the rows/columns are placed.
+      #
+      # Returns the width and height needed by the fitted children.
+      def fit_in_lines(frame)
+        main_size, cross_size = axis(frame.width, frame.height)
+        cross_offset = 0
+        lines = []
+        index = 0
+        while index < @children.size
+          boxes = []
+          main_offset = line_cross_size = 0
+          while (box = @children[index])
+            main_start, main_end, cross_start, cross_end = line_margins(box)
+            # Like with Frame#fit, the margins at the start of the container are ignored
+            main_start = 0 if boxes.empty?
+            cross_start = 0 if lines.empty?
+
+            available_width, available_height = axis(main_size - main_offset - main_start,
+                                                     cross_size - cross_offset - cross_start)
+            x_offset, = axis(main_offset + main_start, cross_offset + cross_start)
+            box_frame = frame.child_frame(frame.left + x_offset, frame.bottom,
+                                          available_width, available_height)
+            break unless box.fit(available_width, available_height, box_frame).success?
+
+            box_main_size, box_cross_size = axis(box.width, box.height)
+            boxes << [box, main_offset + main_start, [main_start, main_end, cross_start, cross_end]]
+            main_offset += main_start + box_main_size + main_end
+            line_cross_size = [line_cross_size, cross_start + box_cross_size + cross_end].max
+            index += 1
           end
-          update_content_height do
-            results.empty? ? 0 : my_frame.bottom + my_frame.height - results.map(&:y).min
+          break if boxes.empty?
+          # The margin at the end of a line is ignored
+          last_margins = boxes.last[2]
+          lines << [boxes, main_offset - last_margins[1], cross_offset, line_cross_size]
+          last_margins[1] = 0
+          cross_offset += line_cross_size
+        end
+        @remaining_boxes = children[index..]
+
+        # Return early to avoid unnecessary calculations when the fit would fail anyway
+        if !@splitable && !@remaining_boxes.empty?
+          @fit_results = []
+          return [0, 0]
+        end
+
+        # Calculating the sizes while ignoring the margins at the end of the container
+        main_size = lines.map {|_, length| length }.max || 0
+        cross_size = 0
+        if (last_line = lines.last)
+          last_line[3] = last_line[0].map do |entry_box, _, margins|
+            margins[3] = 0
+            margins[2] + axis(entry_box.width, entry_box.height)[1]
+          end.max
+          cross_size = last_line[2] + last_line[3]
+        end
+
+        @fit_results = []
+        lines.each do |boxes, _used, line_cross_offset, line_cross_size|
+          align_boxes_in_line(frame, boxes, line_cross_offset, line_cross_size)
+        end
+
+        axis(main_size, cross_size)
+      end
+
+      # Returns the given values as [main, cross] values if they are [horizontal, vertical]
+      # values, or vice versa, i.e. swaps them if #direction is :column.
+      def axis(horizontal, vertical)
+        @direction == :row ? [horizontal, vertical] : [vertical, horizontal]
+      end
+
+      # The margins used for boxes without margins.
+      NO_MARGINS = [0, 0, 0, 0].freeze # :nodoc:
+
+      # Returns the margins of the given box as array [main_start, main_end, cross_start,
+      # cross_end], i.e. the margins before and after the box along the main and the cross axis.
+      def line_margins(box)
+        return NO_MARGINS unless box.style.margin?
+        margin = box.style.margin
+        if @direction == :row
+          [margin.left, margin.right, margin.top, margin.bottom]
+        else
+          [margin.top, margin.bottom, margin.left, margin.right]
+        end
+      end
+
+      # Mapping of 'align' and 'valign' values to the factor for distributing the free space.
+      ALIGN_FACTOR = {left: 0, top: 0, center: 0.5, right: 1, bottom: 1}.freeze # :nodoc:
+
+      # Aligns the boxes in a line using the 'valign' (for rows) or 'align' (for columns) style
+      # property of the boxes, and stores the results in @fit_results.
+      #
+      # The +boxes+ argument contains arrays of the form [box, offset along the main axis,
+      # margins] and +cross_offset+ and +cross_size+ are the offset and size of the line along the
+      # cross axis.
+      def align_boxes_in_line(frame, boxes, cross_offset, cross_size)
+        row = (@direction == :row)
+        top = frame.bottom + frame.height
+        boxes.each do |box, main_offset, margins|
+          main_start, main_end, cross_start, cross_end = margins
+          box_cross_size = row ? box.height : box.width
+          factor = ALIGN_FACTOR[row ? box.style.valign : box.style.align]
+          dx, dy = axis(main_offset,
+                        cross_offset + cross_start +
+                        (cross_size - cross_start - box_cross_size - cross_end) * factor)
+          if row
+            ml, mr, mt, mb = main_start, main_end, cross_start, cross_end
+          else
+            ml, mr, mt, mb = cross_start, cross_end, main_start, main_end
           end
-          @box_fitter.success? ? fit_result.success! : fit_result.overflow!
+          result = box.fit_result
+          result.x = frame.left + dx
+          result.y = top - dy - box.height
+          result.mask = Geom2D::Rectangle(result.x - ml, result.y - mb,
+                                          box.width + ml + mr, box.height + mt + mb)
+          @fit_results << result
         end
       end
 
       # Splits the content of the container box. This method is called from Box#split.
       def split_content
         box = create_split_box
-        box.instance_variable_set(:@children, @box_fitter.remaining_boxes)
+        box.instance_variable_set(:@children, @remaining_boxes)
         [self, box]
       end
 
@@ -187,7 +377,7 @@ module HexaPDF
       def draw_content(canvas, x, y)
         dx = x - @fit_x
         dy = y - @fit_y
-        @box_fitter.fit_results.each {|result| result.draw(canvas, dx: dx, dy: dy) }
+        @fit_results.each {|result| result.draw(canvas, dx: dx, dy: dy) }
       end
 
     end
