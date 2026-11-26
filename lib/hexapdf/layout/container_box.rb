@@ -51,7 +51,7 @@ module HexaPDF
     #
     # By default the child boxes are laid out from top to bottom. By appropriately setting the style
     # properties 'mask_mode', 'align' and 'valign', it is possible to lay out the children bottom to
-    # top, left to right, or right to left:
+    # top, left to right, or right to left (also see #direction for an other way to do this):
     #
     # * The standard top-to-bottom layout:
     #
@@ -146,13 +146,14 @@ module HexaPDF
       #     'mask_mode' of the child boxes are ignored, the style property 'align' is used for
       #     aligning a box inside its column.
       #
-      # The height of a row is the maximum height of its boxes and the width of a column the
-      # maximum width of its boxes, both including the margins of the boxes. If no width or height
-      # is set, the container only uses the width and height needed for its rows/columns.
+      # The height of a row is the maximum height of its boxes and the width of a column the maximum
+      # width of its boxes, both including the margins of the boxes. If no width or height is set,
+      # the container only uses the width and height needed for its rows/columns (also see
+      # #justify_boxes).
       #
-      # The margins of the child boxes are handled like when fitting boxes into a frame: The
-      # margins between two boxes of a row/column and between the boxes of two adjacent
-      # rows/columns are added. However, margins at the edges of the container are ignored.
+      # The margins of the child boxes are handled like when fitting boxes into a frame: The margins
+      # between two boxes of a row/column and between the boxes of two adjacent rows/columns are
+      # added. However, margins at the edges of the container are ignored.
       #
       # Note that while the style property 'position' is ignored by the container itself, child
       # boxes might change their behaviour based on it. So best leave it at the default value.
@@ -182,6 +183,48 @@ module HexaPDF
       #   end
       attr_reader :direction
 
+      # Specifies how the boxes of a row (when #direction is :row) or a column (when #direction is
+      # :column) are distributed inside the row/column.
+      #
+      # Each row/column is justified on its own inside the current region, using the set or
+      # available width/height of the container.
+      #
+      # :start::
+      #     The boxes are placed at the start of the row/column (the default).
+      #
+      # :end::
+      #     The boxes are placed at the end of the row/column.
+      #
+      # :center::
+      #     The boxes are centered in the row/column.
+      #
+      # :space_between::
+      #     The boxes are evenly distributed in the row/column. The first and last box are placed at
+      #     the edges.
+      #
+      # :space_around::
+      #     The boxes are evenly distributed in the row/column, with each box having the same space
+      #     on both sides. This means that visually there is only half a space at the beginning and
+      #     the end of the row/column.
+      #
+      # :space_evenly::
+      #     The boxes are distributed so that the space between them as well as the space before the
+      #     first and after the last box are equal.
+      #
+      # Example:
+      #
+      #   #>pdf-composer
+      #   [:start, :end, :center, :space_between, :space_around, :space_evenly].each do |value|
+      #     composer.text("#{value}:")
+      #     composer.container(direction: :row, justify_boxes: value,
+      #                        style: {border: {width: 0.5}, margin: [0, 0, 5]}) do |container|
+      #       ['hp-blue-dark', 'hp-blue', 'hp-blue-light'].each do |color|
+      #         container.box(width: 30, height: 15, style: {background_color: color})
+      #       end
+      #     end
+      #   end
+      attr_reader :justify_boxes
+
       # Creates a new container box, optionally accepting an array of child boxes.
       #
       # Example:
@@ -195,7 +238,8 @@ module HexaPDF
       #     container.text("here", mask_mode: :fill_vertical, valign: :bottom)
       #   end
       #   composer.text("Another paragraph")
-      def initialize(children: [], splitable: false, direction: nil, **kwargs)
+      def initialize(children: [], splitable: false, direction: nil, justify_boxes: :start,
+                     **kwargs)
         super(**kwargs)
         if direction && direction != :row && direction != :column
           raise HexaPDF::Error, "Invalid container direction value '#{direction}'"
@@ -203,6 +247,7 @@ module HexaPDF
         @children = children
         @splitable = splitable
         @direction = direction
+        @justify_boxes = justify_boxes
       end
 
       # Returns +true+ if no box was fitted into the container.
@@ -293,8 +338,12 @@ module HexaPDF
           return [0, 0]
         end
 
-        # Calculating the sizes while ignoring the margins at the end of the container
-        main_size = lines.map {|_, length| length }.max || 0
+        # Calculating the sizes:
+        # * The available size along the main axis is only used if it is needed for justifying.
+        # * The margins at the end of the container are ignored.
+        if axis(@initial_width, @initial_height)[0] == 0 && @justify_boxes == :start
+          main_size = lines.map {|_, length| length }.max || 0
+        end
         cross_size = 0
         if (last_line = lines.last)
           last_line[3] = last_line[0].map do |entry_box, _, margins|
@@ -305,9 +354,7 @@ module HexaPDF
         end
 
         @fit_results = []
-        lines.each do |boxes, _used, line_cross_offset, line_cross_size|
-          align_boxes_in_line(frame, boxes, line_cross_offset, line_cross_size)
-        end
+        lines.each {|line_data| align_boxes_in_line(frame, main_size, *line_data) }
 
         axis(main_size, cross_size)
       end
@@ -336,20 +383,33 @@ module HexaPDF
       # Mapping of 'align' and 'valign' values to the factor for distributing the free space.
       ALIGN_FACTOR = {left: 0, top: 0, center: 0.5, right: 1, bottom: 1}.freeze # :nodoc:
 
-      # Aligns the boxes in a line using the 'valign' (for rows) or 'align' (for columns) style
-      # property of the boxes, and stores the results in @fit_results.
+      # Aligns the boxes in a line using #justify_boxes along the main axis and the 'valign' (for
+      # rows) or 'align' (for columns) style property of the boxes along the cross axis; stores the
+      # results in @fit_results.
       #
-      # The +boxes+ argument contains arrays of the form [box, offset along the main axis,
-      # margins] and +cross_offset+ and +cross_size+ are the offset and size of the line along the
-      # cross axis.
-      def align_boxes_in_line(frame, boxes, cross_offset, cross_size)
+      # The +main_size+ is the size of the line along the main axis. The +boxes+ argument contains
+      # arrays of the form [box, offset along the main axis, margins], +length+ is the size along
+      # the main axis used by the boxes and +cross_offset+ and +cross_size+ are the offset and size
+      # of the line along the cross axis.
+      def align_boxes_in_line(frame, main_size, boxes, length, cross_offset, cross_size)
+        free = main_size - length
+        start, gap = case @justify_boxes
+                     when :start then [0, 0]
+                     when :end then [free, 0]
+                     when :center then [free / 2.0, 0]
+                     when :space_between then [0, boxes.size > 1 ? free / (boxes.size - 1.0) : 0]
+                     when :space_around then [free / boxes.size / 2.0, free / boxes.size.to_f]
+                     when :space_evenly then [free / (boxes.size + 1.0)] * 2
+                     else
+                       raise HexaPDF::Error, "Invalid container justify_boxes value #{@justify_boxes}"
+                     end
         row = (@direction == :row)
         top = frame.bottom + frame.height
-        boxes.each do |box, main_offset, margins|
+        boxes.each_with_index do |(box, main_offset, margins), index|
           main_start, main_end, cross_start, cross_end = margins
           box_cross_size = row ? box.height : box.width
           factor = ALIGN_FACTOR[row ? box.style.valign : box.style.align]
-          dx, dy = axis(main_offset,
+          dx, dy = axis(start + main_offset + gap * index,
                         cross_offset + cross_start +
                         (cross_size - cross_start - box_cross_size - cross_end) * factor)
           if row

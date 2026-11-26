@@ -191,6 +191,51 @@ describe HexaPDF::Layout::ContainerBox do
     end
   end
 
+  describe "justify_boxes" do
+    def boxes(count, width)
+      Array.new(count) { child_box(width: width, height: 10) }
+    end
+
+    it "fails for invalid values" do
+      assert_raises(HexaPDF::Error) do
+        check_box(create_box(boxes(2, 15), direction: :row, justify_boxes: :other), 15, 20)
+      end
+    end
+
+    it "distributes the free space of a row" do
+      box = create_box(boxes(4, 15), direction: :row, width: 100)
+      check_box(box, 100, 10, [[0, 90], [15, 90], [30, 90], [45, 90]])
+      gap_between = 40/3.0
+      {end: [40, 55, 70, 85], center: [20, 35, 50, 65],
+       space_between: [0, 15 + gap_between, 30 + 2 * gap_between, 85],
+       space_around: [5, 30, 55, 80], space_evenly: [8, 31, 54, 77]}.each do |value, xs|
+        box = create_box(boxes(4, 15), direction: :row, justify_boxes: value)
+        check_box(box, 100, 10, xs.map {|x| [x, 90] })
+      end
+    end
+
+    it "places a single box at the start with :space_between" do
+      box = create_box(boxes(1, 20), direction: :row, justify_boxes: :space_between)
+      check_box(box, 100, 10, [[0, 90]])
+    end
+
+    it "distributes the free space of a column" do
+      box = create_box(boxes(2, 20), direction: :column, justify_boxes: :end, height: 50)
+      check_box(box, 20, 50, [[0, 60], [0, 50]])
+    end
+
+    it "ignores the margins at the start and the end of a row" do
+      box = create_box(Array.new(2) { child_box(width: 20, height: 10, margin: 5) },
+                       direction: :row, justify_boxes: :end)
+      check_box(box, 100, 10, [[50, 90], [80, 90]])
+    end
+
+    it "uses the set width" do
+      box = create_box(boxes(1, 20), direction: :row, justify_boxes: :end, width: 50)
+      check_box(box, 50, 10, [[30, 90]])
+    end
+  end
+
   describe "split_content" do
     it "assigns the overflown boxes to the split box" do
       box = create_box([child_box(height: 80), child_box(height: 30)], splitable: true)
