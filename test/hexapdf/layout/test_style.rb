@@ -1037,8 +1037,7 @@ describe HexaPDF::Layout::Style do
       @style.font_size = 5
       @style.line_spacing = 1.2
       assert_equal(0.005, @style.scaled_font_size)
-      assert_equal([[:font, @style.font], [:font_size, 5], [:horizontal_scaling, 100],
-                    [:line_spacing, @style.line_spacing]],
+      assert_equal([[:font, @style.font], [:font_size, 5], [:line_spacing, @style.line_spacing]],
                    @style.each_property.to_a.sort)
     end
   end
@@ -1122,14 +1121,17 @@ describe HexaPDF::Layout::Style do
     assert_match(/not a valid text_align value \(:left, :center, :right, :justify\)/, error.message)
   end
 
-  it "allows checking whether a property has been set or accessed" do
+  it "allows checking whether a property has been set or - for non-immutable defaults - accessed" do
     refute(@style.text_align?)
     assert_equal(:left, @style.text_align)
+    refute(@style.text_align?)
+
+    @style.text_align = :left
     assert(@style.text_align?)
 
-    refute(@style.text_valign?)
-    @style.text_valign = :bottom
-    assert(@style.text_valign?)
+    refute(@style.padding?)
+    assert_kind_of(HexaPDF::Layout::Style::Quad, @style.padding)
+    assert(@style.padding?)
   end
 
   it "has several dynamically generated properties with default values that take blocks" do

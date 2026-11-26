@@ -50,7 +50,8 @@ module HexaPDF
     # property_name:: Getter method.
     # property_name(*args) and property_name=:: Setter method.
     # property_name?:: Tester method to see if a value has been set or if the default value has
-    #                  already been used.
+    #                  already been used. The latter is only the case for default values that are
+    #                  not simple values (symbols, integers, floats, +true+, +false+, +nil+).
     class Style
 
       # Defines how the distance between the baselines of two adjacent text lines is determined:
@@ -2127,7 +2128,13 @@ module HexaPDF
         [:overflow, :error],
         [:box_options, {}],
       ].each do |name, default, options = {}|
-        default = default.inspect unless default.kind_of?(String)
+        # Don't assign immutable default values in the getter so that it is possible to determine
+        # whether they were explicitly set
+        getter = case default
+                 when String then "@#{name} ||= #{default}"
+                 when Symbol, Numeric, true, false, nil then "@#{name} || #{default.inspect}"
+                 else "@#{name} ||= #{default.inspect}"
+                 end
         setter = options.delete(:setter) || "value"
         extra_args = options.delete(:extra_args) || ""
         valid_values = options.delete(:valid_values)
@@ -2137,7 +2144,7 @@ module HexaPDF
         module_eval(<<-EOF, __FILE__, __LINE__ + 1)
           def #{name}(value = (no_value_passed = true)#{extra_args})
             if no_value_passed
-              @#{name} ||= #{default}
+              #{getter}
             elsif #{valid_values_const} && !#{valid_values_const}.include?(value)
               raise ArgumentError, "\#{value.inspect} is not a valid #{name} value " \\
                 "(\#{#{valid_values_const}.map(&:inspect).join(', ')})"
