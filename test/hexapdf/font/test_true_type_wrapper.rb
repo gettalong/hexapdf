@@ -24,6 +24,11 @@ describe HexaPDF::Font::TrueTypeWrapper do
     end
   end
 
+  it "can be inspected" do
+    assert_match(/^#<HexaPDF::Font::TrueTypeWrapper:\d+ @wrapped_font=Ubuntu-Title\/400>/,
+                 @font_wrapper.inspect)
+  end
+
   it "can be asked whether the font is a bold one" do
     refute(@font_wrapper.bold?)
   end

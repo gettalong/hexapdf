@@ -12,6 +12,11 @@ describe HexaPDF::Font::Type1Wrapper do
     @symbol_wrapper = HexaPDF::Font::Type1Wrapper.new(@doc, FONT_SYMBOL)
   end
 
+  it "can be inspected" do
+    assert_match(/^#<HexaPDF::Font::Type1Wrapper:\d+ @wrapped_font=Times Roman\/Roman>/,
+                 @times_wrapper.inspect)
+  end
+
   it "can be used with an existing PDF object" do
     font = @doc.add({Type: :Font, Subtype: :Type1, Encoding: {Differences: [65, :B]},
                      BaseFont: :'Times-Roman'})

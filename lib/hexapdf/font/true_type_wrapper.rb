@@ -248,6 +248,10 @@ module HexaPDF
           end)[0]
       end
 
+      def inspect # :nodoc:
+        "#<#{self.class.name}:#{object_id} @wrapped_font=#{wrapped_font.full_name}/#{wrapped_font.weight}>"
+      end
+
       private
 
       # Resolves the glyph object for the given codepoint and returns it.
