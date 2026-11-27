@@ -134,6 +134,25 @@ describe HexaPDF::Layout::Box do
     assert_equal(:box, create_box.effective_mask_mode([0, 0]))
   end
 
+  describe "fit_with_size" do
+    it "fits the box as if the given width and height were set" do
+      box = create_box
+      assert(box.send(:fit_with_size, 30, 70, @frame).success?)
+      assert_equal(30, box.width)
+      assert_equal(70, box.height)
+      assert(box.fit(100, 100, @frame).success?)
+      assert_equal(100, box.width)
+      assert_equal(100, box.height)
+    end
+
+    it "doesn't change the set width and height" do
+      box = create_box(width: 50, height: 50)
+      assert(box.send(:fit_with_size, 30, 70, @frame).success?)
+      assert_equal(50, box.width)
+      assert_equal(50, box.height)
+    end
+  end
+
   describe "fit" do
     it "fits a fixed sized box" do
       box = create_box(width: 50, height: 50, style: {padding: 5})

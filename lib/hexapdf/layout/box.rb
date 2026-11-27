@@ -459,6 +459,19 @@ module HexaPDF
 
       protected
 
+      attr_reader :initial_width, :initial_height # :nodoc:
+
+      # Fits the box like #fit but uses the given +width+ and +height+ for the initial dimensions
+      # that were not explicitly set.
+      def fit_with_size(width, height, frame)
+        initial_width, initial_height = @initial_width, @initial_height
+        @initial_width = width if @initial_width == 0
+        @initial_height = height if @initial_height == 0
+        fit(@initial_width, @initial_height, frame)
+      ensure
+        @initial_width, @initial_height = initial_width, initial_height
+      end
+
       # Returns the width that is reserved by the padding and border style properties.
       def reserved_width
         reserved_width_left + reserved_width_right

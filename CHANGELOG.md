@@ -3,7 +3,7 @@
 ### Added
 
 * Support for arranging child boxes in rows/columns to
-  [HexaPDF::Layout::ContainerBox], including justifying boxes
+  [HexaPDF::Layout::ContainerBox], including justifying and aligning boxes
 * Support for rounded corners via [HexaPDF::Layout::Style::Border#radius] and
   the new class [HexaPDF::Layout::Style::Corners]
 * Content operator implementations for the operators 'd0', 'd1', 'DP' and

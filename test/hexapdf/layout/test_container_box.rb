@@ -236,6 +236,61 @@ describe HexaPDF::Layout::ContainerBox do
     end
   end
 
+  describe "align_boxes" do
+    it "fails for invalid values" do
+      assert_raises(HexaPDF::Error) do
+        check_box(create_box([child_box(width: 10, height: 10)], direction: :row,
+                             align_boxes: :other), 10, 10)
+      end
+    end
+
+    it "aligns the boxes inside a row" do
+      {start: [80, 90], end: [80, 80], center: [80, 85]}.each do |value, y_positions|
+        box = create_box([child_box(width: 20, height: 20), child_box(width: 20, height: 10)],
+                         direction: :row, align_boxes: value)
+        check_box(box, 40, 20, [[0, y_positions[0]], [20, y_positions[1]]])
+      end
+    end
+
+    it "aligns the boxes inside a column" do
+      {start: [0, 0], end: [0, 10], center: [0, 5]}.each do |value, x_positions|
+        box = create_box([child_box(width: 20, height: 20), child_box(width: 10, height: 20)],
+                         direction: :column, align_boxes: value)
+        check_box(box, 20, 40, [[x_positions[0], 80], [x_positions[1], 60]])
+      end
+    end
+
+    it "uses the explicitly set valign/align style property of a box instead" do
+      box = create_box([child_box(width: 20, height: 20),
+                        child_box(width: 20, height: 10, valign: :top)],
+                       direction: :row, align_boxes: :end)
+      check_box(box, 40, 20, [[0, 80], [20, 90]])
+
+      box = create_box([child_box(width: 20, height: 20),
+                        child_box(width: 10, height: 20, align: :center)],
+                       direction: :column, align_boxes: :end)
+      check_box(box, 20, 40, [[0, 80], [5, 60]])
+    end
+
+    it "stretches the boxes in a row unless their height is set" do
+      text = @doc.layout.text_box("A")
+      box = create_box([child_box(width: 20, height: 30), text],
+                       direction: :row, align_boxes: :stretch)
+      box.fit(100, 100, @frame)
+      check_box(box, 20 + text.width, 30, [[0, 70], [20, 70]])
+      assert_equal(30, text.height)
+    end
+
+    it "stretches the boxes in a column unless their width is set" do
+      text = @doc.layout.text_box("A")
+      box = create_box([child_box(width: 20, height: 30), text],
+                       direction: :column, align_boxes: :stretch)
+      box.fit(100, 100, @frame)
+      check_box(box, 20, 30 + text.height, [[0, 70], [0, 70 - text.height]])
+      assert_equal(20, text.width)
+    end
+  end
+
   describe "split_content" do
     it "assigns the overflown boxes to the split box" do
       box = create_box([child_box(height: 80), child_box(height: 30)], splitable: true)
