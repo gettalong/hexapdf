@@ -288,6 +288,60 @@ module HexaPDF
       #   end
       attr_reader :justify_lines
 
+      # The gap between two rows (also see #column_gap).
+      #
+      # When #direction is :row, this is the gap between the rows. When #direction is :column, it is
+      # the gap between the boxes of a column.
+      #
+      # Example:
+      #
+      #   #>pdf-composer100
+      #   colors = ['hp-blue-dark', 'hp-blue', 'hp-blue-light']
+      #   composer.container(direction: :row, column_gap: 10) do |outer|
+      #     outer.container(direction: :row, row_gap: 5, width: 70,
+      #                     style: {border: {width: 0.5}}) do |container|
+      #       9.times do |index|
+      #         container.box(width: 20, height: 10 + 5 * (index % 3),
+      #                       style: {background_color: colors[index % 3]})
+      #       end
+      #     end
+      #     outer.container(direction: :column, row_gap: 5,
+      #                     style: {border: {width: 0.5}}) do |container|
+      #       9.times do |index|
+      #         container.box(width: 10 + 5 * (index % 3), height: 20,
+      #                       style: {background_color: colors[index % 3]})
+      #       end
+      #     end
+      #   end
+      attr_reader :row_gap
+
+      # The gap between two columns (also see #row_gap).
+      #
+      # When #direction is :row, this is the gap between the boxes of a row. When #direction is
+      # :column, it is the gap between the columns.
+      #
+      # Example:
+      #
+      #   #>pdf-composer100
+      #   colors = ['hp-blue-dark', 'hp-blue', 'hp-blue-light']
+      #   composer.container(direction: :row, column_gap: 10) do |outer|
+      #     outer.container(direction: :row, column_gap: 5, width: 80,
+      #                     style: {border: {width: 0.5}}) do |container|
+      #       9.times do |index|
+      #         container.box(width: 20, height: 10 + 5 * (index % 3),
+      #                       style: {background_color: colors[index % 3]})
+      #       end
+      #     end
+      #     outer.container(direction: :column, column_gap: 5,
+      #                     style: {border: {width: 0.5}}) do |container|
+      #       9.times do |index|
+      #         container.box(width: 10 + 5 * (index % 3), height: 20,
+      #                       style: {background_color: colors[index % 3]})
+      #       end
+      #     end
+      #   end
+      attr_reader :column_gap
+
       # Creates a new container box, optionally accepting an array of child boxes.
       #
       # Example:
@@ -302,7 +356,8 @@ module HexaPDF
       #   end
       #   composer.text("Another paragraph")
       def initialize(children: [], splitable: false, direction: nil, justify_boxes: :start,
-                     align_boxes: :start, justify_lines: :start, **kwargs)
+                     align_boxes: :start, justify_lines: :start, row_gap: 0, column_gap: 0,
+                     **kwargs)
         super(**kwargs)
         if direction && direction != :row && direction != :column
           raise HexaPDF::Error, "Invalid container direction value '#{direction}'"
@@ -313,6 +368,8 @@ module HexaPDF
         @justify_boxes = justify_boxes
         @justify_lines = justify_lines
         @align_boxes = align_boxes
+        @row_gap = row_gap
+        @column_gap = column_gap
       end
 
       # Returns +true+ if no box was fitted into the container.
@@ -363,6 +420,7 @@ module HexaPDF
       # Returns the width and height needed by the fitted children.
       def fit_in_lines(frame)
         main_size, cross_size = axis(frame.width, frame.height)
+        box_gap, line_gap = axis(@column_gap, @row_gap)
         cross_offset = 0
         lines = []
         index = 0
@@ -384,16 +442,16 @@ module HexaPDF
 
             box_main_size, box_cross_size = axis(box.width, box.height)
             boxes << [box, main_offset + main_start, [main_start, main_end, cross_start, cross_end]]
-            main_offset += main_start + box_main_size + main_end
+            main_offset += main_start + box_main_size + main_end + box_gap
             line_cross_size = [line_cross_size, cross_start + box_cross_size + cross_end].max
             index += 1
           end
           break if boxes.empty?
           # The margin at the end of a line is ignored
           last_margins = boxes.last[2]
-          lines << [boxes, main_offset - last_margins[1], cross_offset, line_cross_size]
+          lines << [boxes, main_offset - box_gap - last_margins[1], cross_offset, line_cross_size]
           last_margins[1] = 0
-          cross_offset += line_cross_size
+          cross_offset += line_cross_size + line_gap
         end
         @remaining_boxes = children[index..]
 

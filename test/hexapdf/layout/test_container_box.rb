@@ -346,6 +346,27 @@ describe HexaPDF::Layout::ContainerBox do
     end
   end
 
+  describe "row_gap and column_gap" do
+    it "uses the gaps between the boxes and rows for the direction :row" do
+      box = create_box(Array.new(4) { child_box(width: 30, height: 10) }, direction: :row,
+                       row_gap: 5, column_gap: 10)
+      check_box(box, 70, 25, [[0, 90], [40, 90], [0, 75], [40, 75]])
+    end
+
+    it "uses the gaps between the boxes and columns for the direction :column" do
+      box = create_box(Array.new(3) { child_box(width: 10, height: 40) }, direction: :column,
+                       row_gap: 10, column_gap: 5)
+      check_box(box, 25, 90, [[0, 60], [0, 10], [15, 60]])
+    end
+
+    it "takes the gaps into account when also using justify_boxes and justify_lines" do
+      box = create_box(Array.new(4) { child_box(width: 30, height: 10) },
+                       direction: :row, row_gap: 5, column_gap: 10,
+                       justify_boxes: :space_evenly, justify_lines: :space_evenly)
+      check_box(box, 100, 100, [[10, 65], [60, 65], [10, 25], [60, 25]])
+    end
+  end
+
   describe "split_content" do
     it "assigns the overflown boxes to the split box" do
       box = create_box([child_box(height: 80), child_box(height: 30)], splitable: true)
