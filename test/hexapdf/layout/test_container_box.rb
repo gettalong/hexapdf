@@ -291,6 +291,61 @@ describe HexaPDF::Layout::ContainerBox do
     end
   end
 
+  describe "justify_lines" do
+    def boxes(count)
+      Array.new(count) { child_box(width: 60, height: 10) }
+    end
+
+    it "fails for invalid values" do
+      assert_raises(HexaPDF::Error) do
+        check_box(create_box(boxes(2), direction: :row, justify_lines: :other), 60, 20)
+      end
+    end
+
+    it "distributes the free space between the rows" do
+      {start: [90, 80, 70, 60], end: [30, 20, 10, 0], center: [60, 50, 40, 30],
+       space_between: [90, 60, 30, 0], space_around: [82.5, 57.5, 32.5, 7.5],
+       space_evenly: [78, 56, 34, 12]}.each do |value, y_positions|
+        box = create_box(boxes(4), direction: :row, justify_lines: value, height: 100)
+        check_box(box, 60, 100, y_positions.map {|y| [0, y] })
+      end
+    end
+
+    it "stretches the rows but not the boxes themselves" do
+      text = @doc.layout.text_box("A", valign: :bottom)
+      box = create_box([child_box(width: 60, height: 10, valign: :bottom), text,
+                        child_box(width: 60, height: 10)],
+                       direction: :row, justify_lines: :stretch,
+                       width: 100, height: 100)
+      check_box(box, 100, 100, [[0, 50], [60, 50], [0, 40]])
+      assert_equal(9, text.height)
+    end
+
+    it "distributes the free space between the columns" do
+      box = create_box(Array.new(2) { child_box(width: 10, height: 60) },
+                       direction: :column, justify_lines: :end, width: 50)
+      check_box(box, 50, 60, [[30, 40], [40, 40]])
+    end
+
+    it "ignores the margins at the start and end of the container" do
+      box = create_box(Array.new(2) { child_box(width: 60, height: 10, margin: [5, 0]) },
+                       direction: :row, justify_lines: :space_between, height: 100)
+      check_box(box, 60, 100, [[0, 90], [0, 0]])
+    end
+
+    it "uses the available height if no height is set and the value is not :start" do
+      box = create_box(boxes(2), direction: :row, justify_lines: :end)
+      check_box(box, 60, 100, [[0, 10], [0, 0]])
+    end
+
+    it "works if no row could be fit" do
+      box = create_box([child_box(width: 120, height: 10)], direction: :row,
+                       justify_lines: :stretch, height: 50)
+      box.fit(@frame.available_width, @frame.available_height, @frame)
+      assert(box.fit_result.failure?)
+    end
+  end
+
   describe "split_content" do
     it "assigns the overflown boxes to the split box" do
       box = create_box([child_box(height: 80), child_box(height: 30)], splitable: true)
