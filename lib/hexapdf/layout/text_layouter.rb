@@ -35,6 +35,7 @@
 #++
 
 require 'hexapdf/error'
+require 'hexapdf/utils'
 require 'hexapdf/layout/text_fragment'
 require 'hexapdf/layout/inline_box'
 require 'hexapdf/layout/line'
@@ -72,6 +73,8 @@ module HexaPDF
     #    holes or other discontinuities. The #fit method deals with those so that the line wrapping
     #    algorithm can be separate.
     class TextLayouter
+
+      include HexaPDF::Utils
 
       using NumericRefinements
 
@@ -314,6 +317,8 @@ module HexaPDF
       # say Knuth's line wrapping algorithm in that it doesn't optimize paragraphs.
       class SimpleLineWrapping
 
+        include HexaPDF::Utils
+
         # :call-seq:
         #   SimpleLineWrapping.call(items, width_block, frame = nil) {|line, item| block }   -> rest
         #
@@ -451,7 +456,7 @@ module HexaPDF
               if new_height > @line.height
                 @line.update(y_min, y_max)
                 @available_width = @width_block.call(@line)
-                if !@available_width || @width > @available_width
+                if !@available_width || !fits_on_line?(@width)
                   index = (@available_width ? @beginning_of_line_index : @stored_index)
                   item = @items[index]
                   reset_after_line_break_variable_width(index)
@@ -496,7 +501,7 @@ module HexaPDF
                       item = @items[index]
                       reset_after_line_break_variable_width(index)
                       redo
-                    elsif @width + next_item.width > available_width
+                    elsif !fits_on_line?(@width + next_item.width, available_width)
                       @line_items.concat(@glue_items).push(item.item)
                       @width += item.width
                       # No need to clean up, since in the next iteration a line break occurs
@@ -526,7 +531,7 @@ module HexaPDF
         # Returns +true+ if the item could be added and +false+ otherwise.
         def add_box_item(item)
           item.fit_wrapped_box(@frame) if item.kind_of?(InlineBox)
-          return false unless @width + item.width <= @available_width
+          return false unless fits_on_line?(@width + item.width)
           @line_items.concat(@glue_items).push(item)
           @width += item.width
           @fill_horizontal ||= item.style.fill_horizontal
@@ -538,7 +543,7 @@ module HexaPDF
         #
         # Returns +true+ if the item could be added and +false+ otherwise.
         def add_glue_item(item, index)
-          return false unless @width + item.width <= @available_width
+          return false unless fits_on_line?(@width + item.width)
           unless @line_items.empty? # ignore glue at beginning of line
             @glue_items << item
             @width += item.width
@@ -564,7 +569,13 @@ module HexaPDF
 
         # Returns +true+ if the item fits on the line.
         def item_fits_on_line?(item)
-          @width + item.width <= @available_width
+          fits_on_line?(@width + item.width)
+        end
+
+        # Returns +true+ if the given +width+ fits into the +available_width+ while tolerating
+        # floating point rounding errors.
+        def fits_on_line?(width, available_width = @available_width)
+          width <= available_width + EPSILON
         end
 
         # Creates a Line object from the current line items.
@@ -780,7 +791,7 @@ module HexaPDF
               if spec == width_spec
                 # no changes, just need to return the width of the current part
                 width_spec[width_spec_index * 2 + 1] - (width_spec_index == 0 ? indent : 0)
-              elsif line_fragments.each_with_index.all? {|l, i| l.width <= spec[i * 2 + 1] }
+              elsif line_fragments.each_with_index.all? {|l, i| float_compare(l.width, spec[i * 2 + 1]) <= 0 }
                 # width_spec changed, parts can only get smaller but processed parts still fit
                 width_spec = spec
                 width_spec[width_spec_index * 2 + 1] - (width_spec_index == 0 ? indent : 0)
@@ -813,13 +824,14 @@ module HexaPDF
               # item didn't fit because no more height is available
               next nil if actual_height + item.height > height
               # item fits but is followed by penalty item that didn't fit
-              if item.width < width_block.call(item.item)
+              if float_compare(item.width, width_block.call(item.item)) < 0
                 too_wide_box = item
                 next nil
               end
 
               old_height = actual_height
-              while item.width > width_block.call(item.item) && actual_height <= height
+              while float_compare(item.width, width_block.call(item.item)) > 0 &&
+                  actual_height <= height
                 width_spec_index += 1
                 if width_spec_index >= width_spec.size / 2
                   width_spec_index = 0

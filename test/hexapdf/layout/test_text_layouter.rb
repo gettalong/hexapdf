@@ -192,6 +192,12 @@ module CommonLineWrappingTests
     lines.each {|line| line.items.each {|item| assert_kind_of(HexaPDF::Layout::InlineBox, item) } }
   end
 
+  it "handles width calculations correctly despite possible rounding errors" do
+    rest, lines = call(boxes(25, 50) + [glue(5)] + boxes(20 + 1e-10))
+    assert(rest.empty?)
+    assert_equal(1, lines.size)
+  end
+
   it "breaks at a glue and ignores it if it doesn't fit onto the line anymore" do
     result = call(boxes(90) + [glue(20)] + boxes(20))
     assert_line_wrapping(result, [90, 20])
@@ -400,6 +406,26 @@ describe HexaPDF::Layout::TextLayouter::SimpleLineWrapping do
       assert_equal(40, lines[0].width)
       assert_equal(40, lines[1].width)
       assert_equal(25, height)
+    end
+
+    it "tolerates rounding errors when the available width changes because of a taller item" do
+      width_block = lambda {|line| line.height > 10 ? 50 : 100 }
+      lines = []
+      rest = @obj.call(boxes([30, 10], [20 + 1e-10, 10], [1e-10, 15]), width_block, @mock_frame) do |line|
+        lines << line
+        true
+      end
+      assert(rest.empty?)
+      assert_equal(1, lines.size)
+      assert_equal(3, lines[0].items.size)
+    end
+
+    it "tolerates rounding errors when checking the item after a penalty" do
+      item = HexaPDF::Layout::InlineBox.create(width: 10, height: 10) {}
+      rest, lines = call(boxes([20, 10]) + [penalty(0, item)] + boxes([80 + 1e-10, 10]))
+      assert(rest.empty?)
+      assert_equal(1, lines.size)
+      assert_equal(2, lines[0].items.size)
     end
 
     it "restarts at the stored index if no width is available for the item after a penalty" do
