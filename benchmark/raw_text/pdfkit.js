@@ -24,7 +24,7 @@ rl.on('line', function (line) {
     y = top_margin;
   }
 
-  pdf.text(line, 72, y, {lineBreak: false});
+  pdf.text(line, 72, y, {lineBreak: false, baseline: 'alphabetic'});
   y += 14;
 });
 

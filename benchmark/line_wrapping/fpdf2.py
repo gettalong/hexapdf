@@ -16,6 +16,6 @@ pdf.set_auto_page_break(True, 0)
 
 text = open(sys.argv[1], 'r').read()
 pdf.add_page()
-pdf.multi_cell(w=0, h=11.16, max_line_height=11.16, txt=text, align='L')
+pdf.multi_cell(w=0, h=11.16, max_line_height=11.16, text=text, align='L')
 
 pdf.output(sys.argv[3])

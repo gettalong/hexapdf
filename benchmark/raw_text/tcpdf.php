@@ -6,6 +6,7 @@ require_once('tcpdf/tcpdf.php');
 
 $pdf = new TCPDF('P', 'pt', 'A4', true, 'UTF-8', false);
 $pdf->SetMargins(72, 72 + 0.5 * 36, 0);
+$pdf->setCellPaddings(0, 0, 0, 0);
 $pdf->SetPrintHeader(false);
 $pdf->SetPrintFooter(false);
 
@@ -25,7 +26,7 @@ $pdf->setCellHeightRatio(1.2);
 
 $handle = fopen($argv[1], 'r');
 while (($line = fgets($handle)) !== false) {
-  $pdf->Cell(0, 0, $line, 0, 1, 'L', false, '', 0, false, 'T', 'T');
+  $pdf->Cell(0, 0, rtrim($line), 0, 1, 'L', false, '', 0, false, 'T', 'T');
 }
 fclose($handle);
 

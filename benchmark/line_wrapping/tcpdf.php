@@ -23,7 +23,8 @@ $pdf->SetFont($font_name, '', 10, '', true);
 
 $pdf->AddPage();
 
-$pdf->setCellHeightRatio(1.12);
+$pdf->setCellPaddings(0, 0, 0, 0);
+$pdf->setCellHeightRatio(1.116);
 // Using the complete string leads to very long runtimes, splitting the string into
 // individual lines and only breaking them is much faster with TCPDF
 $utf8text = file_get_contents($argv[1], false);

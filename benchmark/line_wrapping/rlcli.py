@@ -30,7 +30,7 @@ if len(sys.argv) == 5:
 
 ParaStyle = ParagraphStyle("default")
 ParaStyle.fontName = font
-ParaStyle.fontsize = 10
+ParaStyle.fontSize = 10
 ParaStyle.leading = 11.16
 ParaStyle.alignment = TA_LEFT
 ParaStyle.allowOrphans = 1
@@ -54,7 +54,7 @@ text = open(sys.argv[1], 'r').read()
 L=list(map(str.strip, text.split('\n')))
 for P in L:
     if not P:
-        P = ':'
+        P = '&nbsp;'
     p(P)
 
 doc = MyDocTemplate(sys.argv[3], pagesize=(width, height), leftMargin=0, rightMargin=0, topMargin=0, bottomMargin=0)
