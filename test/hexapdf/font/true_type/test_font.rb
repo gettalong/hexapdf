@@ -49,20 +49,20 @@ describe HexaPDF::Font::TrueType::Font do
 
   describe "getter methods" do
     before do
-      font_file = File.join(TEST_DATA_DIR, "fonts", "Ubuntu-Title.ttf")
+      font_file = File.join(HexaPDF.data_dir, "fonts", "Inter-Regular.ttf")
       @font = HexaPDF::Font::TrueType::Font.new(File.open(font_file))
     end
 
     it "returns the postscript name" do
-      assert_equal("Ubuntu-Title", @font.font_name)
+      assert_equal("Inter-Regular", @font.font_name)
     end
 
     it "returns the full name" do
-      assert_equal("Ubuntu-Title", @font.full_name)
+      assert_equal("Inter Regular", @font.full_name)
     end
 
     it "returns the family name" do
-      assert_equal("Ubuntu-Title", @font.family_name)
+      assert_equal("Inter", @font.family_name)
     end
 
     it "returns the font's weight" do
@@ -70,7 +70,7 @@ describe HexaPDF::Font::TrueType::Font do
     end
 
     it "returns the font's bounding box" do
-      assert_equal([-35, -187, 876, 801], @font.bounding_box)
+      assert_equal([-1513, -660, 5290, 2269], @font.bounding_box)
     end
 
     it "returns the font's cap height" do
@@ -84,15 +84,15 @@ describe HexaPDF::Font::TrueType::Font do
     end
 
     it "returns the font's ascender" do
-      assert_equal(800, @font.ascender)
+      assert_equal(1984, @font.ascender)
       @font[:'OS/2'].typo_ascender = nil
-      assert_equal(801, @font.ascender)
+      assert_equal(1984, @font.ascender)
     end
 
     it "returns the font's descender" do
-      assert_equal(-200, @font.descender)
+      assert_equal(-494, @font.descender)
       @font[:'OS/2'].typo_descender = nil
-      assert_equal(-187, @font.descender)
+      assert_equal(-494, @font.descender)
     end
 
     it "returns the font's italic angle" do
@@ -104,19 +104,19 @@ describe HexaPDF::Font::TrueType::Font do
     end
 
     it "returns the underline position" do
-      assert_equal(-125, @font.underline_position)
+      assert_equal(-348, @font.underline_position)
     end
 
     it "returns the underline thickness" do
-      assert_equal(50, @font.underline_thickness)
+      assert_equal(140, @font.underline_thickness)
     end
 
     it "returns the strikeout position" do
-      assert_equal(256, @font.strikeout_position)
+      assert_equal(671, @font.strikeout_position)
     end
 
     it "returns the strikeout thickness" do
-      assert_equal(48, @font.strikeout_thickness)
+      assert_equal(140, @font.strikeout_thickness)
     end
   end
 

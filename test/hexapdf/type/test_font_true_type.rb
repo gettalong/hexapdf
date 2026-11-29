@@ -26,7 +26,7 @@ describe HexaPDF::Type::FontTrueType do
     end
 
     it "uses a fully embedded TrueType font file" do
-      font_file = File.binread(File.join(TEST_DATA_DIR, "fonts", "Ubuntu-Title.ttf"))
+      font_file = File.binread(File.join(HexaPDF.data_dir, "fonts", "Inter-Regular.ttf"))
       @font[:FontDescriptor][:FontFile2] = @doc.add({}, stream: font_file)
       font_wrapper = @font.font_wrapper
       assert(font_wrapper)

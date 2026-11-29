@@ -7,7 +7,7 @@ require 'hexapdf/document'
 describe HexaPDF::Font::TrueTypeWrapper do
   before do
     @doc = HexaPDF::Document.new
-    @font_file = File.join(TEST_DATA_DIR, "fonts", "Ubuntu-Title.ttf")
+    @font_file = File.join(HexaPDF.data_dir, "fonts", "Inter-Regular.ttf")
     @font = HexaPDF::Font::TrueType::Font.new(File.open(@font_file))
     @cmap = @font[:cmap].preferred_table
     @font_wrapper = HexaPDF::Font::TrueTypeWrapper.new(@doc, @font)
@@ -25,7 +25,7 @@ describe HexaPDF::Font::TrueTypeWrapper do
   end
 
   it "can be inspected" do
-    assert_match(/^#<HexaPDF::Font::TrueTypeWrapper:\d+ @wrapped_font=Ubuntu-Title\/400>/,
+    assert_match(/^#<HexaPDF::Font::TrueTypeWrapper:\d+ @wrapped_font=Inter Regular\/400>/,
                  @font_wrapper.inspect)
   end
 
@@ -66,17 +66,17 @@ describe HexaPDF::Font::TrueTypeWrapper do
 
   describe "glyph" do
     it "returns the glyph object for the given id" do
-      glyph = @font_wrapper.glyph(17)
-      assert_equal(17, glyph.id)
+      glyph = @font_wrapper.glyph(1341)
+      assert_equal(1341, glyph.id)
       assert_equal("0", glyph.str)
-      assert_equal(628, glyph.width)
-      assert_equal(47, glyph.x_min)
-      assert_equal(0, glyph.y_min)
-      assert_equal(584, glyph.x_max)
-      assert_equal(696, glyph.y_max)
+      assert_equal(630.859375, glyph.width)
+      assert_equal(59.5703125, glyph.x_min)
+      assert_equal(-9.765625, glyph.y_min)
+      assert_equal(571.2890625, glyph.x_max)
+      assert_equal(737.3046875, glyph.y_max)
       refute(glyph.apply_word_spacing?)
       assert(glyph.valid?)
-      assert_equal('#<HexaPDF::Font::TrueTypeWrapper::Glyph font="Ubuntu-Title" id=17 "0">',
+      assert_equal('#<HexaPDF::Font::TrueTypeWrapper::Glyph font="Inter Regular" id=1341 "0">',
                    glyph.inspect)
     end
 
@@ -103,7 +103,7 @@ describe HexaPDF::Font::TrueTypeWrapper do
 
     it "fails if an invalid glyph id is specified" do
       exp = assert_raises(HexaPDF::Error) { @font_wrapper.custom_glyph(-5, 'c') }
-      assert_match(/Glyph ID -5 is invalid for font 'Ubuntu-Title'/, exp.message)
+      assert_match(/Glyph ID -5 is invalid for font 'Inter Regular'/, exp.message)
       assert_raises(HexaPDF::Error) { @font_wrapper.custom_glyph(9999, 'c') }
     end
   end
@@ -135,15 +135,15 @@ describe HexaPDF::Font::TrueTypeWrapper do
 
     it "raises an error if an InvalidGlyph is encoded" do
       exp = assert_raises(HexaPDF::MissingGlyphError) do
-        @font_wrapper.encode(@font_wrapper.decode_utf8("ö").first)
+        @font_wrapper.encode(@font_wrapper.decode_utf8("中").first)
       end
-      assert_match(/No glyph for "ö" in font 'Ubuntu-Title'/, exp.message)
+      assert_match(/No glyph for "中" in font 'Inter Regular'/, exp.message)
     end
   end
 
   describe "creates the necessary PDF dictionaries" do
     it "with fonts that are subset" do
-      @font_wrapper.encode(@font_wrapper.glyph(3))
+      @font_wrapper.encode(@font_wrapper.glyph(1777))
       glyph = @font_wrapper.decode_utf8('H').first
       @font_wrapper.encode(glyph)
       @doc.dispatch_message(:complete_objects)
@@ -161,7 +161,7 @@ describe HexaPDF::Font::TrueTypeWrapper do
       assert_equal(dict[:BaseFont], dict[:DescendantFonts][0][:BaseFont])
       assert_equal(HexaPDF::Font::CMap.create_to_unicode_cmap([[1, ' '.ord], [2, 'H'.ord]]),
                    dict[:ToUnicode].stream)
-      assert_match(/\A[A-Z]{6}\+Ubuntu-Title\z/, dict[:BaseFont])
+      assert_match(/\A[A-Z]{6}\+Inter-Regular\z/, dict[:BaseFont])
 
       # Checking CIDFont dictionary
       cidfont = dict[:DescendantFonts][0]
@@ -170,8 +170,8 @@ describe HexaPDF::Font::TrueTypeWrapper do
       assert_equal({Registry: "Adobe", Ordering: "Identity", Supplement: 0},
                    cidfont[:CIDSystemInfo].value)
       assert_equal(:Identity, cidfont[:CIDToGIDMap])
-      assert_equal(@font_wrapper.glyph(3).width, cidfont[:DW])
-      assert_equal([2, [glyph.width]], cidfont[:W].value)
+      assert_equal(@font_wrapper.glyph(3).width.to_i, cidfont[:DW])
+      assert_equal([1, [@font_wrapper.glyph(1777).width.to_i, glyph.width.to_i]], cidfont[:W].value)
       assert(cidfont.validate)
 
       # Checking font descriptor
@@ -181,30 +181,36 @@ describe HexaPDF::Font::TrueTypeWrapper do
       assert(fd.key?(:FontFile2))
       assert(fd.validate)
 
-      # Two special cases for determining cap height and x-height
+      # Special cases for determining cap height and x-height
+      # 1. OS/2 version >= 2 case
+      font_wrapper = HexaPDF::Font::TrueTypeWrapper.new(@doc, @font)
+      font_wrapper.encode(glyph)
+      fd = font_wrapper.pdf_object[:DescendantFonts][0][:FontDescriptor]
+      assert_equal(727.5390625, fd[:CapHeight])
+      assert_equal(545.8984375, fd[:XHeight])
+
+      # 2. OS/2 version == 1 two cases
+      @font[:'OS/2'].version = 1
+      font_wrapper = HexaPDF::Font::TrueTypeWrapper.new(@doc, @font)
+      font_wrapper.encode(glyph)
+      fd = font_wrapper.pdf_object[:DescendantFonts][0][:FontDescriptor]
+      assert_equal(727.5390625, fd[:CapHeight])
+      assert_equal(545.8984375, fd[:XHeight])
+
       @cmap.stub(:[], nil) do
-        @font[:'OS/2'].typo_ascender = 1000
+        @font[:'OS/2'].typo_ascender = 1000 * @font[:head].units_per_em / 1000
         font_wrapper = HexaPDF::Font::TrueTypeWrapper.new(@doc, @font)
         font_wrapper.encode(glyph)
         fd = font_wrapper.pdf_object[:DescendantFonts][0][:FontDescriptor]
         assert_equal(800, fd[:CapHeight])
         assert_equal(500, fd[:XHeight])
       end
-
-      @font[:'OS/2'].version = 2
-      @font[:'OS/2'].x_height = 500 * @font[:head].units_per_em / 1000
-      @font[:'OS/2'].cap_height = 1000 * @font[:head].units_per_em / 1000
-      font_wrapper = HexaPDF::Font::TrueTypeWrapper.new(@doc, @font)
-      font_wrapper.encode(glyph)
-      fd = font_wrapper.pdf_object[:DescendantFonts][0][:FontDescriptor]
-      assert_equal(1000, fd[:CapHeight])
-      assert_equal(500, fd[:XHeight])
     end
 
     it "with fonts that are not subset (only differences to other case)" do
       @font_wrapper = HexaPDF::Font::TrueTypeWrapper.new(@doc, @font, subset: false)
-      @font_wrapper.encode(@font_wrapper.glyph(3))
-      @font_wrapper.encode(@font_wrapper.glyph(3, "-"))
+      @font_wrapper.encode(@font_wrapper.glyph(1777))
+      @font_wrapper.encode(@font_wrapper.glyph(1777, "-"))
       glyph = @font_wrapper.decode_utf8('H').first
       @font_wrapper.encode(glyph)
       @doc.dispatch_message(:complete_objects)
@@ -214,9 +220,11 @@ describe HexaPDF::Font::TrueTypeWrapper do
       assert_equal(HexaPDF::Font::CMap.create_to_unicode_cmap([[1, ' '.ord], [2, '-'.ord],
                                                                [3, 'H'.ord]]),
                    dict[:ToUnicode].stream)
-      assert_equal(HexaPDF::Font::CMap.create_cid_cmap([[1, 3], [2, 3], [3, glyph.id]]),
+      assert_equal(HexaPDF::Font::CMap.create_cid_cmap([[1, 1777], [2, 1777], [3, glyph.id]]),
                    dict[:Encoding].stream)
-      assert_equal([glyph.id, [glyph.width]], dict[:DescendantFonts][0][:W].value)
+      space_width = @font_wrapper.glyph(1777).width.to_i
+      assert_equal([glyph.id, [glyph.width.to_i], 1777, [space_width], 1777, [space_width]],
+                   dict[:DescendantFonts][0][:W].value)
     end
 
     it "handles the case where the font is added but then not used and deleted" do
@@ -229,13 +237,13 @@ describe HexaPDF::Font::TrueTypeWrapper do
 
   describe "font file embedding" do
     it "embeds subset fonts" do
-      @font_wrapper.encode(@font_wrapper.glyph(10))
+      @font_wrapper.encode(@font_wrapper.glyph(2))
       @doc.dispatch_message(:complete_objects)
 
       font_data = @font_wrapper.pdf_object[:DescendantFonts][0][:FontDescriptor][:FontFile2].stream
       font = HexaPDF::Font::TrueType::Font.new(StringIO.new(font_data))
       assert_equal(@font[:glyf][0].raw_data, font[:glyf][0].raw_data)
-      assert_equal(@font[:glyf][10].raw_data, font[:glyf][1].raw_data)
+      assert_equal(@font[:glyf][2].raw_data, font[:glyf][1].raw_data)
     end
 
     it "embeds full fonts" do

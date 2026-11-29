@@ -98,7 +98,7 @@ describe HexaPDF::Task::PDFA do
         regenerate_appearance
       form = doc.pages[0][:Annots][0].create_appearance
       form.canvas.
-        font(File.join(TEST_DATA_DIR, 'fonts', 'Ubuntu-Title.ttf'), size: 10).
+        font(File.join(HexaPDF.data_dir, 'fonts', 'Inter-Regular.ttf'), size: 10).
         text('Hola', at: [0, 0])
 
       doc = HexaPDF::Document.new(io: StringIO.new(doc.write_to_string))
@@ -107,7 +107,7 @@ describe HexaPDF::Task::PDFA do
       doc.task(:pdfa, level: '3b', fixes: [:fix_glyph_widths])
       doc.dispatch_message(:complete_objects)
       font = HexaPDF::Font::TrueType::Font.new(StringIO.new(font[:FontDescriptor][:FontFile2].stream))
-      assert_equal(10, font[:hmtx][1].advance_width)
+      assert_equal(10 * font[:head].units_per_em / 1000, font[:hmtx][1].advance_width)
     end
   end
 end

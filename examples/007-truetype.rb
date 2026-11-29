@@ -18,7 +18,7 @@
 require 'hexapdf'
 
 doc = HexaPDF::Document.new
-font_file = ARGV.shift || File.join(__dir__, '../test/data/fonts/Ubuntu-Title.ttf')
+font_file = ARGV.shift || File.join(__dir__, '../data/hexapdf/fonts/Inter-Regular.ttf')
 wrapper = doc.fonts.add(font_file)
 max_gid = wrapper.wrapped_font[:maxp].num_glyphs
 

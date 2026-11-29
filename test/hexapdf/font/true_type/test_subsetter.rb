@@ -6,7 +6,7 @@ require 'hexapdf/font/true_type'
 
 describe HexaPDF::Font::TrueType::Subsetter do
   before do
-    font_file = File.join(TEST_DATA_DIR, "fonts", "Ubuntu-Title.ttf")
+    font_file = File.join(HexaPDF.data_dir, "fonts", "Inter-Regular.ttf")
     @font = HexaPDF::Font::TrueType::Font.new(File.open(font_file))
     @subsetter = HexaPDF::Font::TrueType::Subsetter.new(@font)
   end

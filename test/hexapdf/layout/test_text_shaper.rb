@@ -43,7 +43,7 @@ describe HexaPDF::Layout::TextShaper do
 
   describe "TrueType font features" do
     before do
-      font_file = File.join(TEST_DATA_DIR, "fonts", "Ubuntu-Title.ttf")
+      font_file = File.join(HexaPDF.data_dir, "fonts", "Inter-Regular.ttf")
       @wrapped_font = HexaPDF::Font::TrueType::Font.new(File.open(font_file))
       @font = HexaPDF::Font::TrueTypeWrapper.new(@doc, @wrapped_font)
     end
@@ -51,13 +51,13 @@ describe HexaPDF::Layout::TextShaper do
     it "handles kerning via the kern table" do
       data = [0, 1].pack('n2') <<
         [0, 6 + 8 + 12, 0x1].pack('n3') <<
-        [2, 0, 0, 0, 53, 80, -20, 80, 81, -10].pack('n4n2s>n2s>')
+        [2, 0, 0, 0, 411, 790, -64, 790, 843, -32].pack('n4n2s>n2s>')
       table = create_table(:Kern, data, standalone: true)
       @wrapped_font.instance_eval { @tables[:kern] = table }
       fragment = setup_fragment(@font.decode_utf8('Top Top').insert(1, 100),
                                 shaping_engine: :internal, font_features: {kern: true})
       @shaper.shape_text(fragment)
-      assert_equal([53, [100], 80, [10], 81, 3, 53, [20], 80, [10], 81],
+      assert_equal([411, [100], 790, [15.625], 843, 1777, 411, [31.25], 790, [15.625], 843],
                    fragment.items.map {|item| item.kind_of?(Numeric) ? [item] : item.id })
     end
 

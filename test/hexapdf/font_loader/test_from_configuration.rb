@@ -7,7 +7,7 @@ require 'hexapdf/document'
 describe HexaPDF::FontLoader::FromConfiguration do
   before do
     @doc = HexaPDF::Document.new
-    font_file = File.join(TEST_DATA_DIR, "fonts", "Ubuntu-Title.ttf")
+    font_file = File.join(HexaPDF.data_dir, "fonts", "Inter-Regular.ttf")
     @font_obj = HexaPDF::Font::TrueType::Font.new(File.open(font_file, 'rb'))
     @doc.config['font.map'] = {'font' => {none: font_file}, 'font1' => {none: @font_obj}}
     @klass = HexaPDF::FontLoader::FromConfiguration
@@ -15,9 +15,9 @@ describe HexaPDF::FontLoader::FromConfiguration do
 
   it "loads the configured font" do
     wrapper = @klass.call(@doc, "font")
-    assert_equal("Ubuntu-Title", wrapper.wrapped_font.font_name)
+    assert_equal("Inter-Regular", wrapper.wrapped_font.font_name)
     wrapper = @klass.call(@doc, "font1")
-    assert_equal("Ubuntu-Title", wrapper.wrapped_font.font_name)
+    assert_equal("Inter-Regular", wrapper.wrapped_font.font_name)
     assert_same(@font_obj, wrapper.wrapped_font)
   end
 

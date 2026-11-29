@@ -175,8 +175,6 @@ Some included files have a different license:
 * The files `test/data/encoding/{glyphlist.txt,zapfdingbats.txt}` are licensed under the Apache
   License V2.0.
 
-* The file `test/data/fonts/Ubuntu-Title.ttf` is licensed under the SIL Open Font License.
-
 * The files in `data/hexapdf/fonts` are licensed under SIL Open Font License, Version 1.1, see the
   file `data/hexapdf/fonts/OFL.txt`.
 
