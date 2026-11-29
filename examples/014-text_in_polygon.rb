@@ -23,11 +23,7 @@ include HexaPDF::Layout
 doc = HexaPDF::Document.new
 canvas = doc.pages.add.canvas
 
-sample_text = "Lorem ipsum dolor sit amet, con\u{00AD}sectetur
-adipis\u{00AD}cing elit, sed do eiusmod tempor incididunt ut labore et
-dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation
-ullamco laboris nisi ut aliquip ex ea commodo consequat.
-".tr("\n", ' ') * 12
+sample_text = HexaPDF::Document::Layout::LOREM_IPSUM[0, 2].join(" ") * 12
 items = doc.layout.text_fragments(sample_text, font: doc.fonts.add("Times"))
 layouter = TextLayouter.new
 layouter.style.text_align = :justify

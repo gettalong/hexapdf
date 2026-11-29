@@ -19,21 +19,16 @@
 
 require 'hexapdf'
 
-lorem_ipsum = "Lorem ipsum dolor sit amet, con\u{00AD}sectetur
-adipis\u{00AD}cing elit, sed do eiusmod tempor incidi\u{00AD}dunt ut labore et
-dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exer\u{00AD}citation
-ullamco laboris nisi ut aliquip ex ea commodo consequat. ".tr("\n", " ")
-
 HexaPDF::Composer.create('composer.pdf') do |pdf|
   pdf.style(:base, line_spacing: 1.5, last_line_gap: true, text_align: :justify)
   pdf.style(:image, border: {width: 1}, padding: 5, margin: 10)
   pdf.style(:link, fill_color: "hp-blue-dark", underline: true)
   image = File.join(__dir__, 'machupicchu.jpg')
 
-  pdf.text(lorem_ipsum * 2)
+  pdf.lorem_ipsum
   pdf.image(image, style: :image, width: 200, position: :float)
   pdf.image(image, style: :image, width: 200, position: [200, 300])
-  pdf.text(lorem_ipsum * 20, position: :flow)
+  pdf.lorem_ipsum(count: 8, position: :flow)
 
   pdf.formatted_text(["Produced by ",
                       {link: "https://hexapdf.gettalong.org", text: "HexaPDF",

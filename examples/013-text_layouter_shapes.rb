@@ -37,12 +37,7 @@ canvas.font("Times", size: 10, variant: :bold)
 canvas.stroke_color("hp-blue-dark").line_width(0.2)
 font = doc.fonts.add("Times")
 
-sample_text = "Lorem ipsum dolor sit amet, con\u{00AD}sectetur
-adipis\u{00AD}cing elit, sed do eiusmod tempor incididunt ut labore et
-dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation
-ullamco laboris nisi ut aliquip ex ea commodo consequat.
-".tr("\n", ' ') * 10
-
+sample_text = HexaPDF::Document::Layout::LOREM_IPSUM[0, 2].join(" ") * 10
 items = doc.layout.text_fragments(sample_text, font: font)
 layouter = HexaPDF::Layout::TextLayouter.new
 
