@@ -41,6 +41,8 @@
   penalty item as last item or when no width is available for the item after it
 * [HexaPDF::Layout::TextLayouter] to tolerate rounding errors when checking
   widths
+* [HexaPDF::Font::TrueTypeWrapper] to use the width of the space glyph as
+  default glyph width instead of the width of the glyph with ID 3
 
 
 ## 1.11.2 - 2026-10-20

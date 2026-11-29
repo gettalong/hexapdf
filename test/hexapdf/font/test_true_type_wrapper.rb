@@ -170,8 +170,8 @@ describe HexaPDF::Font::TrueTypeWrapper do
       assert_equal({Registry: "Adobe", Ordering: "Identity", Supplement: 0},
                    cidfont[:CIDSystemInfo].value)
       assert_equal(:Identity, cidfont[:CIDToGIDMap])
-      assert_equal(@font_wrapper.glyph(3).width.to_i, cidfont[:DW])
-      assert_equal([1, [@font_wrapper.glyph(1777).width.to_i, glyph.width.to_i]], cidfont[:W].value)
+      assert_equal(@font_wrapper.glyph(1777).width.to_i, cidfont[:DW])
+      assert_equal([2, [glyph.width.to_i]], cidfont[:W].value)
       assert(cidfont.validate)
 
       # Checking font descriptor
@@ -222,9 +222,17 @@ describe HexaPDF::Font::TrueTypeWrapper do
                    dict[:ToUnicode].stream)
       assert_equal(HexaPDF::Font::CMap.create_cid_cmap([[1, 1777], [2, 1777], [3, glyph.id]]),
                    dict[:Encoding].stream)
-      space_width = @font_wrapper.glyph(1777).width.to_i
-      assert_equal([glyph.id, [glyph.width.to_i], 1777, [space_width], 1777, [space_width]],
-                   dict[:DescendantFonts][0][:W].value)
+      assert_equal([glyph.id, [glyph.width.to_i]], dict[:DescendantFonts][0][:W].value)
+    end
+
+    it "uses the default width of a CIDFont if the font has no space glyph" do
+      glyph = @font_wrapper.glyph(161)
+      @font_wrapper.encode(glyph)
+      @cmap.stub(:[], nil) { @doc.dispatch_message(:complete_objects) }
+
+      cidfont = @font_wrapper.pdf_object[:DescendantFonts][0]
+      refute(cidfont.key?(:DW))
+      assert_equal([1, [glyph.width.to_i]], cidfont[:W].value)
     end
 
     it "handles the case where the font is added but then not used and deleted" do

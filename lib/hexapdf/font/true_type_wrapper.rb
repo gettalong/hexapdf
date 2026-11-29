@@ -359,8 +359,8 @@ module HexaPDF
 
       # Adds the /DW and /W fields to the CIDFont dictionary.
       def complete_width_information(dict)
-        default_width = glyph(3, " ").width.to_i
-        widths = @encoded_glyphs.reject {|g, _| g.width == default_width }.map do |g, _|
+        default_width = @cmap[32] ? glyph(@cmap[32], " ").width.to_i : Type::CIDFont::DEFAULT_WIDTH
+        widths = @encoded_glyphs.reject {|g, _| g.width.to_i == default_width }.map do |g, _|
           [(@subsetter ? @subsetter.subset_glyph_id(g.id) : g.id), g.width]
         end.sort!
         dict[:DescendantFonts].first.set_widths(widths, default_width: default_width)
