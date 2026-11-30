@@ -118,12 +118,13 @@ module HexaPDF
       # Depending on the 'position' style property, the text is either fit into the current region
       # of the frame using +available_width+ and +available_height+, or fit to the shape of the
       # frame starting from the top (when 'position' is set to :flow).
-      def fit_content(_available_width, _available_height, frame)
+      def fit_content(_available_width, available_height, frame)
         frame = frame.child_frame(box: self)
         @x_offset = 0
 
         if style.position == :flow
-          height = (@initial_height > 0 ? @initial_height : frame.shape.bbox.height) - reserved_height
+          max_height = (@initial_height > 0 ? @initial_height : frame.shape.bbox.height)
+          height = max_height - reserved_height
           @result = @tl.fit(@items, frame.width_specification(reserved_height_top), height,
                             apply_first_text_indent: !split_box?, frame: frame)
           min_x = +Float::INFINITY
@@ -136,6 +137,7 @@ module HexaPDF
           fit_result.x = @x_offset = min_x
           @height = @initial_height > 0 ? @initial_height : @result.height + reserved_height
         else
+          max_height = available_height
           @result = @tl.fit(@items, @width - reserved_width, @height - reserved_height,
                             apply_first_text_indent: !split_box?, frame: frame)
           if style.text_align == :left && @initial_width == 0
@@ -146,8 +148,9 @@ module HexaPDF
           end
         end
 
-        if style.last_line_gap && @result.lines.last && @initial_height == 0
-          @height += style.line_spacing.gap(@result.lines.last, @result.lines.last)
+        if (style.last_line_gap || @result.status == :height) && (last_line = @result.lines.last) &&
+           @initial_height == 0
+          @height = [@height + style.line_spacing.gap(last_line, last_line), max_height].min
         end
 
         if @result.status == :success

@@ -52,10 +52,23 @@ describe HexaPDF::Layout::TextBox do
 
     describe "style option last_line_gap" do
       it "is taken into account" do
-        box = create_box([@inline_box] * 5, style: {last_line_gap: true, line_spacing: :double})
+        box = create_box([@inline_box] * 15, style: {last_line_gap: true, line_spacing: :double})
         assert(box.fit(100, 100, @frame).success?)
-        assert_equal(50, box.width)
-        assert_equal(20, box.height)
+        assert_equal(100, box.width)
+        assert_equal(40, box.height)
+      end
+
+      it "is applied if the box overflows so that the split box starts after the gap" do
+        box = create_box([@inline_box] * 15, style: {line_spacing: :double})
+        assert(box.fit(60, 45, @frame).overflow?)
+        assert_equal(2, box.instance_variable_get(:@result).lines.size)
+        assert_equal(40, box.height)
+      end
+
+      it "doesn't make a box higher than the available height" do
+        box = create_box([@inline_box] * 15, style: {line_spacing: :double})
+        assert(box.fit(60, 35, @frame).overflow?)
+        assert_equal(35, box.height)
       end
 
       it "will have no effect for fixed-height boxes" do

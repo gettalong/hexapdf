@@ -43,6 +43,8 @@
   widths
 * [HexaPDF::Font::TrueTypeWrapper] to use the width of the space glyph as
   default glyph width instead of the width of the glyph with ID 3
+* [HexaPDF::Layout::TextBox] to reserve the line spacing gap after the last line
+  when the box overflows
 
 
 ## 1.11.2 - 2026-10-20
