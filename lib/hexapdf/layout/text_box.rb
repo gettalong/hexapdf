@@ -80,7 +80,7 @@ module HexaPDF
     #   #>pdf-composer
     #   composer.box(:base, width: 30, height: 30,
     #                style: {margin: 5, position: :float, background_color: "hp-blue-light"})
-    #   composer.text("This is some text. " * 20, padding: 10, position: :flow,
+    #   composer.text("This will look wrong. " * 20, padding: 10, position: :flow,
     #                 text_align: :justify)
     class TextBox < Box
 

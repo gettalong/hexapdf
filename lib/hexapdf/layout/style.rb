@@ -59,19 +59,34 @@ module HexaPDF
       # :single::
       #     :proportional with value 1.
       #
+      #       #>pdf-composer100
+      #       composer.lorem_ipsum(sentences: 2, line_spacing: :single)
+      #
       # :double::
       #     :proportional with value 2.
+      #
+      #       #>pdf-composer100
+      #       composer.lorem_ipsum(sentences: 2, line_spacing: :double)
       #
       # :proportional::
       #     The y_min of the first line and the y_max of the second line are multiplied with the
       #     specified value, and the sum is used as baseline distance.
       #
+      #       #>pdf-composer100
+      #       composer.lorem_ipsum(sentences: 2, line_spacing: 1.5)
+      #
       # :fixed::
       #     The distance between the baselines is set to the specified value.
+      #
+      #       #>pdf-composer100
+      #       composer.lorem_ipsum(sentences: 2, line_spacing: {type: :fixed, value: 12.5})
       #
       # :leading::
       #     The distance between the baselines is set to the sum of the y_min of the first line, the
       #     y_max of the second line and the specified value.
+      #
+      #       #>pdf-composer100
+      #       composer.lorem_ipsum(sentences: 2, line_spacing: {type: :leading, value: 2.5})
       class LineSpacing
 
         # The type of line spacing - see LineSpacing
@@ -1126,8 +1141,8 @@ module HexaPDF
       #
       # The font to be used, must be set to a valid font wrapper object before it can be used.
       #
-      # HexaPDF::Document::Layout handles this property - together with #font_bold and #font_italic
-      # - specially in that it resolves a set string or array to a font wrapper object before doing
+      # HexaPDF::Document::Layout handles this property, together with #font_bold and #font_italic,
+      # specially in that it resolves a set string or array to a font wrapper object before doing
       # anything else with the style object.
       #
       # This is the only style property without a default value!
@@ -1639,7 +1654,7 @@ module HexaPDF
       # Note that the last line has no additional spacing after it by default. Set #last_line_gap
       # for adding such a spacing.
       #
-      # See LineSpacing for supported types of line spacing.
+      # See Style::LineSpacing for supported types of line spacing.
       #
       # Examples:
       #
@@ -1777,10 +1792,10 @@ module HexaPDF
       # Examples:
       #
       #   #>pdf-composer100
-      #   composer.text("Some text here", border: {
+      #   composer.text("Some text here", padding: 5, margin: 5, border: {
       #                    width: [6, 3],
-      #                    color: ["green", "blue", "orange"],
-      #                    style: [:solid, :dashed]
+      #                    color: ["hp-teal", "hp-blue", "hp-orange"],
+      #                    style: [:solid, :dashed],
       #                 })
       #
       #   #>pdf-composer100
