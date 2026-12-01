@@ -1,10 +1,9 @@
-# # Images
+# # Digital Signatures
 #
-# This example shows how to embed images into a PDF document, directly on a
-# page's canvas and through the high-level [HexaPDF::Composer].
+# This example shows how to sign a PDF document using [HexaPDF::Document#sign].
 #
 # Usage:
-# : `ruby digital-signatures.rb`
+# : `ruby digital-signatures.rb [INPUT_PDF]`
 #
 
 require 'hexapdf'
