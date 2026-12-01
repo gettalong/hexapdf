@@ -39,8 +39,8 @@ HexaPDF::Composer.create('composer_optional_content.pdf') do |composer|
       item.column(columns: 3, gaps: 5) do |cols|
         cols.list(marker_type: :decimal) do |answers|
           answers.text('Guido van Rossum')
-          answers.multiple do |answer|
-            answer.text('Yukihiro “Matz” Matsumoto', position: :float)
+          answers.container(direction: :row) do |answer|
+            answer.text('Yukihiro “Matz” Matsumoto')
             answer.text("\u{a0}\u{a0}✔", style: :answer,
                         properties: {'optional_content' => a1m})
           end
@@ -55,8 +55,8 @@ HexaPDF::Composer.create('composer_optional_content.pdf') do |composer|
         cols.list(marker_type: :decimal) do |answers|
           answers.text('1991')
           answers.text('1992')
-          answers.multiple do |answer|
-            answer.text('1993', position: :float)
+          answers.container(direction: :row) do |answer|
+            answer.text('1993')
             answer.text("\u{a0}\u{a0}✔", style: :answer,
                         properties: {'optional_content' => a2m})
           end
@@ -76,6 +76,6 @@ HexaPDF::Composer.create('composer_optional_content.pdf') do |composer|
 
   action = composer.document.wrap({Type: :Action, S: :SetOCGState})
   action.add_state_change(:toggle, [a1, a2, a3])
-  composer.text("Click to toggle answers", border: {width: 1, color: "red"},
-                align: :right, padding: 2, overlays: [[:link, action: action]])
+  composer.text("Click to toggle answers", border: {width: 1, color: "red", radius: 4},
+                align: :right, padding: [2, 6], overlays: [[:link, action: action]])
 end

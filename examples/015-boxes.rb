@@ -32,6 +32,8 @@ annotate_box = lambda do |canvas, box|
     text << "Border Color (TRBL):\n* #{data.top}\n* #{data.right}\n* #{data.bottom}\n* #{data.left}\n"
     data = box.style.border.style
     text << "Border Style (TRBL):\n* #{data.top}\n* #{data.right}\n* #{data.bottom}\n* #{data.left}\n"
+    data = box.style.border.radius
+    text << "Border Radius: #{data.top_left}, #{data.top_right}, #{data.bottom_right}, #{data.bottom_left}"
   end
 
   canvas.line_width(0.1).rectangle(0, 0, box.content_width, box.content_height).stroke
@@ -46,7 +48,7 @@ canvas = doc.pages.add.canvas
   [:solid, :dashed, :dashed_round, :dotted].each_with_index do |style, column|
     box = HexaPDF::Layout::Box.create(
       width: 100, height: 100, content_box: true,
-      border: {width: width, style: style},
+      border: {width: width, style: style, radius: (row == 0 ? 10 * (column + 1) : 0)},
       background_color: color.components.map {|c| c + 0.2 * column },
       &annotate_box)
     box.draw(canvas, 20 + 140 * column, 700 - 150 * row)

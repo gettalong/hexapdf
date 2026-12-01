@@ -28,10 +28,16 @@ EOT
 
 HexaPDF::Composer.create('text_shaping.pdf') do |composer|
   composer.style(:base, font: 'Inter')
-  composer.style(:header, font_bold: true, margin: [10, 0, 0])
-  composer.text('Without HarfBuzz', style: :header)
-  composer.text(sample_text)
-  composer.text('With HarfBuzz', style: :header)
-  composer.text(sample_text, shaping_engine: :harfbuzz,
-                font_features: {dlig: true, frac: true})
+  composer.style(:header, font_bold: true, margin: [0, 0, 5], fill_color: 'hp-blue-dark')
+  composer.style(:card, padding: 10, margin: [0, 0, 10], background_color: 'hp-gray-light2',
+                 border: {radius: 8})
+  composer.container(style: :card) do |card|
+    card.text('Without HarfBuzz', style: :header)
+    card.text(sample_text)
+  end
+  composer.container(style: :card) do |card|
+    card.text('With HarfBuzz', style: :header)
+    card.text(sample_text, shaping_engine: :harfbuzz,
+              font_features: {dlig: true, frac: true})
+  end
 end
