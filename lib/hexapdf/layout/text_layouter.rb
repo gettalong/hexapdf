@@ -287,6 +287,8 @@ module HexaPDF
                     result << Penalty.new(Penalty::ProhibitedBreak.penalty, frag.width, item: frag)
                   when "\u{200B}"
                     result << Penalty::ZWSP
+                    # Remove possibly added negative spacing inserted by the shaping engine
+                    i += 1 if glyphs[i + 1] == glyph.width
                   end
                 end
                 i += 1

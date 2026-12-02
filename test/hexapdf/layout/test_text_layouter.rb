@@ -159,6 +159,14 @@ describe HexaPDF::Layout::TextLayouter::SimpleTextSegmentation do
     assert_penalty(result[3], 0)
   end
 
+  it "removes a possibly added negative kerning value after ZWSP which might occur with text shaping" do
+    frag = setup_fragment("zero\u{200B}width", font: @doc.fonts.add('Inter'),
+                          shaping_engine: :harfbuzz)
+    result = @obj.call([frag])
+    assert_equal(3, result.size)
+    refute_kind_of(Numeric, result[2].item.items[0])
+  end
+
   it "insert a special penalty for soft-hyphens" do
     frag = setup_fragment("soft\u{00AD}hyphened")
     hyphen = setup_fragment("-", frag.style)

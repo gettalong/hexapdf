@@ -45,6 +45,8 @@
   default glyph width instead of the width of the glyph with ID 3
 * [HexaPDF::Layout::TextBox] to reserve the line spacing gap after the last line
   when the box overflows
+* [HexaPDF::Layout::TextLayouter::SimpleTextSegmentation] to remove an added
+  kerning value after a zero-width space which might happen with text shaping
 
 
 ## 1.11.2 - 2026-10-20
