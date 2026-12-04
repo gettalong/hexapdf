@@ -41,13 +41,13 @@ module HexaPDF
 
   # The Importer class manages the process of copying objects from one Document to another.
   #
-  # It may seem unnecessary using an importer containing state for the task. However, by retaining
+  # It may seem unnecessary to use an importer containing state for the task. However, by retaining
   # some information about the already copied objects we can make sure that already imported
   # objects don't get imported again.
   #
   # Two types of indirect objects are *never* imported from one document to another: the catalog
   # and page tree nodes. If the catalog was imported, the whole source document would be imported.
-  # And if one page tree node would imported, the whole page tree would be imported.
+  # And if one page tree node would be imported, the whole page tree would be imported.
   #
   # See: Document#import
   class Importer
@@ -69,13 +69,13 @@ module HexaPDF
     end
 
     # Imports the given +object+ (belonging to the +source+ document) by completely copying it and
-    # all referenced objects into the +destination+ object.
+    # all referenced objects into the +destination+ document.
     #
     # If the +allow_all+ argument is set to +true+, then the usually omitted catalog and page tree
     # node objects (see the class description for details) are also copied which allows one to make
     # an in-memory duplicate of a HexaPDF::Document object.
     #
-    # Specifying +source+ is optionial if it can be determined through +object+.
+    # Specifying +source+ is optional if it can be determined through +object+.
     #
     # After the operation is finished, all state is discarded. This means that another call to this
     # method for the same object will yield a new - and different - object. This is in contrast to
@@ -98,7 +98,7 @@ module HexaPDF
 
     SourceWrapper = Struct.new(:source) #:nodoc:
 
-    # Imports the given +object+ to the destination object and returns the imported object.
+    # Imports the given +object+ to the destination document and returns the imported object.
     #
     # Note: Indirect objects are automatically added to the destination document but direct or
     # simple objects are not.

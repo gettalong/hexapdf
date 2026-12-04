@@ -46,7 +46,7 @@ module HexaPDF
     # See: HexaPDF::Type::Image
     class Images < Command
 
-      # Extracts the PPI (pixel per inch) information for each image of a content stream.
+      # Extracts the PPI (pixels per inch) information for each image of a content stream.
       class ImageLocationProcessor < HexaPDF::Content::Processor
 
         # The mapping of XObject name to [x_ppi, y_ppi].

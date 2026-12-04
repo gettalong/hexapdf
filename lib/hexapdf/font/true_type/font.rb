@@ -139,7 +139,7 @@ module HexaPDF
           self[:'OS/2'].weight_class || 0
         end
 
-        # Returns the bounding of the font.
+        # Returns the bounding box of the font.
         def bounding_box
           self[:head].bbox
         end
@@ -197,7 +197,7 @@ module HexaPDF
           self[:'OS/2'].strikeout_size
         end
 
-        # Returns th glyph ID of the missing glyph, i.e. 0.
+        # Returns the glyph ID of the missing glyph, i.e. 0.
         def missing_glyph_id
           0
         end

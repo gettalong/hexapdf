@@ -55,7 +55,7 @@ module HexaPDF
   #
   # == Converter Objects
   #
-  # The methods that need to be implemented by a stateless converter objects are the following:
+  # The methods that need to be implemented by a stateless converter object are the following:
   #
   # usable_for?(type)::
   #   Should return +true+ if the converter is usable for the given type.
@@ -303,7 +303,7 @@ module HexaPDF
 
     # Converter module for handling PDF date fields since they are stored as strings.
     #
-    # The ISO PDF specification differs from Adobe's specification in respect to the supported
+    # The ISO PDF specification differs from Adobe's specification with respect to the supported
     # date format. When converting from a date string to a Time object, this is taken into
     # account.
     #
@@ -322,7 +322,7 @@ module HexaPDF
 
       DATE_RE = /\AD:(\d{4})(\d\d)?(\d\d)?(\d\d)?(\d\d)?(\d\d)?([Z+-])?(?:(\d+)(?:'|'(\d+)'?'?|\z)?)?\z/n # :nodoc:
 
-      # Checks if the given object is a string and converts into a Time object if possible.
+      # Checks if the given object is a string and converts it into a Time object if possible.
       # Otherwise returns +nil+.
       #
       # This method takes some forms of mangled date strings into account that were found in the wild.
@@ -410,7 +410,7 @@ module HexaPDF
       end
 
       # Converts a Float value into an Integer if the float is equal to its integer value. Otherwise
-      # returns +nil+
+      # returns +nil+.
       def self.convert(data, _type, _document)
         return unless data.kind_of?(Float) && data == data.to_i
         data.to_i

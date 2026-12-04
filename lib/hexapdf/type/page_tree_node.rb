@@ -83,7 +83,7 @@ module HexaPDF
 
       # Returns the number of pages under this page tree.
       #
-      # *Note*: If this methods is not called on the root object of the page tree, the returned
+      # *Note*: If this method is not called on the root object of the page tree, the returned
       # number is not the total number of pages in the document!
       def page_count
         self[:Count]
@@ -194,7 +194,7 @@ module HexaPDF
       # Moves the given page or the page at the position specified by the zero-based index to the
       # +to_index+ position.
       #
-      # If the page that should be moved, doesn't exist or is invalid, an error is raised.
+      # If the page that should be moved doesn't exist or is invalid, an error is raised.
       #
       # Negative indices count backwards from the end, i.e. -1 is the last page. When using a
       # negative index, the page will be moved after that element. So using an index of -1 will

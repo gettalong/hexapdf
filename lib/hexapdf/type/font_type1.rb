@@ -52,7 +52,7 @@ module HexaPDF
       module StandardFonts
 
         # The mapping from font name to Standard 14 Font name, since Adobe allows some
-        # additional names for the the Standard 14 Fonts.
+        # additional names for the Standard 14 Fonts.
         #
         # See: ADB1.7 sH.5.5.1
         @mapping = {

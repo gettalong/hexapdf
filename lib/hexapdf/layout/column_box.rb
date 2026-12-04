@@ -67,9 +67,9 @@ module HexaPDF
       # defines the number of equally sized columns, i.e. a value of +N+ is equal to [-1]*N.
       #
       # If a negative integer is used for the width, the column is auto-sized. Such columns split
-      # the remaining width (after substracting the widths of the fixed columns) proportionally
+      # the remaining width (after subtracting the widths of the fixed columns) proportionally
       # among them. For example, if the definition is [-1, -2, -2], the first column is a fifth of
-      # the width and the other columns are each two fifth of the width.
+      # the width and the other columns are each two fifths of the width.
       #
       # Examples:
       #
@@ -109,12 +109,11 @@ module HexaPDF
       # Creates a new ColumnBox object for the given child boxes in +children+.
       #
       # +columns+::
-      #
-      #     Can either simply integer specify the number of columns or be a full column definition
-      #     (see #columns for details).
+      #     Can either be a simple integer specifying the number of columns or be a full column
+      #     definition (see #columns for details).
       #
       # +gaps+::
-      #     Can either be a simply integer specifying the width between two columns or a full gap
+      #     Can either be a simple integer specifying the width between two columns or a full gap
       #     definition (see #gap for details).
       #
       # +equal_height+::

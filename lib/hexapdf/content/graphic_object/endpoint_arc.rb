@@ -112,7 +112,7 @@ module HexaPDF
         #   canvas.stroke_color("hp-blue").move_to(0, 0).draw(arc, b: 50).stroke
         attr_reader :b
 
-        # Inclination in degrees of semi-major axis in respect to x-axis, defaults to 0.
+        # Inclination in degrees of semi-major axis with respect to x-axis, defaults to 0.
         #
         # Examples:
         #
@@ -182,9 +182,9 @@ module HexaPDF
         # * endpoint (+x+, +y+),
         # * semi-major axis +a+,
         # * semi-minor axis +b+,
-        # * an inclination in respect to the x-axis of +inclination+ degrees,
+        # * an inclination with respect to the x-axis of +inclination+ degrees,
         # * the given large_arc flag,
-        # * the given clockwise flag and.
+        # * the given clockwise flag and
         # * the given maximum number of approximation curves.
         #
         # The +large_arc+ option determines whether the large arc, i.e. the one spanning more than
@@ -194,7 +194,7 @@ module HexaPDF
         # (+false+) or in the clockwise direction (+true+).
         #
         # Any arguments not specified are not modified and retain their old value, see #initialize
-        # for the inital values.
+        # for the initial values.
         #
         # Returns self.
         #

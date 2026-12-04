@@ -73,10 +73,10 @@ module HexaPDF
     # * An IO stream which is read starting from a specific +offset+ for a specific +length+
     #
     # * A string which is interpreted as a file name and read starting from a specific +offset+
-    # * and for a specific +length+
+    #   and for a specific +length+
     #
-    # * A Proc object (that is converted to a Fiber when needed) in which case the +offset+ and
-    #   value is ignored. The Proc object can also be passed by using a block.
+    # * A Proc object (that is converted to a Fiber when needed) in which case the +offset+ value
+    #   is ignored. The Proc object can also be passed by using a block.
     def initialize(source = nil, offset: nil, length: nil, filter: nil, decode_parms: nil, &block)
       if source.nil? && !block_given?
         raise ArgumentError, "Either a source object or a block must be given"
@@ -239,7 +239,7 @@ module HexaPDF
 
     # Sets the filters that should be used for encoding the stream.
     #
-    # The arguments +filter+ as well as +decode_parms+ can either be a single items or arrays.
+    # The arguments +filter+ as well as +decode_parms+ can either be single items or arrays.
     #
     # The filters have to be specified in the *decoding order*! For example, if the filters would
     # be [:A85, :Fl], the stream would first be encoded with the Flate and then with the ASCII85

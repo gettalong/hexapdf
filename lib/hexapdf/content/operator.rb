@@ -45,7 +45,7 @@ module HexaPDF
     #
     # == General Information
     #
-    # A PDF content streams consists of a series of instructions, operands followed by an operator
+    # A PDF content stream consists of a series of instructions, operands followed by an operator
     # name. Each operator has a specific function, for example, the 'G' operator sets the stroke
     # color to the specified gray value.
     #
@@ -401,7 +401,7 @@ module HexaPDF
 
       end
 
-      # Implementation of the 'SC' and 'SCN' operator.
+      # Implementation of the 'SC' and 'SCN' operators.
       #
       # See: PDF2.0 s8.6.8
       class SetStrokingColor < BaseOperator
@@ -413,7 +413,7 @@ module HexaPDF
 
       end
 
-      # Implementation of the 'sc' and 'scn' operator.
+      # Implementation of the 'sc' and 'scn' operators.
       #
       # See: PDF2.0 s8.6.8
       class SetNonStrokingColor < BaseOperator
@@ -606,7 +606,7 @@ module HexaPDF
 
       end
 
-      # Implementation of the 'c' operators.
+      # Implementation of the 'c' operator.
       #
       # See: PDF2.0 s8.5.2.1
       class CurveTo < BaseOperator
@@ -624,7 +624,7 @@ module HexaPDF
 
       end
 
-      # Implementation of the 'v' operators.
+      # Implementation of the 'v' operator.
       #
       # See: PDF2.0 s8.5.2.1
       class CurveToNoFirstControlPoint < BaseOperator
@@ -641,7 +641,7 @@ module HexaPDF
 
       end
 
-      # Implementation of the 'y' operators.
+      # Implementation of the 'y' operator.
       #
       # See: PDF2.0 s8.5.2.1
       class CurveToNoSecondControlPoint < BaseOperator

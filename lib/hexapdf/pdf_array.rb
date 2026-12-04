@@ -154,7 +154,7 @@ module HexaPDF
     #   array.map! {|item| block }   -> array
     #   array.map!                   -> Enumerator
     #
-    # Maps all elements from the array in-place to the respective return value of the block+ and
+    # Maps all elements from the array in-place to the respective return value of the block and
     # returns +self+.
     def map!
       return to_enum(__method__) unless block_given?

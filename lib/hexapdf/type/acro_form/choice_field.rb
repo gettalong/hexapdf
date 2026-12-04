@@ -65,7 +65,7 @@ module HexaPDF
       #
       # :do_not_spell_check:: The text should not be spell-checked.
       #
-      # :commit_on_sel_change:: If set, a new value should be commited as soon as a selection is
+      # :commit_on_sel_change:: If set, a new value should be committed as soon as a selection is
       #                         made.
       #
       # See: PDF2.0 s12.7.5.4
@@ -98,7 +98,7 @@ module HexaPDF
           unflag(:combo)
         end
 
-        # Initializes the button field to be a combo box.
+        # Initializes the choice field to be a combo box.
         #
         # This method should only be called directly after creating a new choice field because it
         # doesn't completely reset the object.

@@ -79,7 +79,7 @@ module HexaPDF
 
       # Sets the /ID field to an array of two copies of a random string and returns this array.
       #
-      # See: PDF2.0 14.4
+      # See: PDF2.0 s14.4
       def set_random_id
         value[:ID] = [Digest::MD5.digest(rand.to_s)] * 2
       end

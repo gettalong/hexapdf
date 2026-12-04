@@ -42,8 +42,8 @@ module HexaPDF
   module Type
     module AcroForm
 
-      # AcroForm text fields provide a box or space to fill-in data entered from keyboard. The text
-      # may be restricted to a single line or can span multiple lines.
+      # AcroForm text fields provide a box or space to fill in data entered from the keyboard. The
+      # text may be restricted to a single line or can span multiple lines.
       #
       # A special type of single-line text field is the comb text field. This type of field divides
       # the existing space into /MaxLen equally spaced positions.
@@ -63,9 +63,9 @@ module HexaPDF
       # :do_not_spell_check:: The text should not be spell-checked.
       #
       # :do_not_scroll:: The text field should not scroll (horizontally for single-line fields and
-      #                  vertically for multiline fields) to accomodate more text than fits into the
-      #                  annotation rectangle. This means that no more text can be entered once the
-      #                  field is full.
+      #                  vertically for multiline fields) to accommodate more text than fits into
+      #                  the annotation rectangle. This means that no more text can be entered once
+      #                  the field is full.
       #
       # :comb:: The field is divided into /MaxLen equally spaced positions (so /MaxLen needs to be
       #         set). This is useful, for example, when entering things like social security

@@ -49,7 +49,7 @@ module HexaPDF
       define_field :BaseFont, type: Symbol, required: true
 
       # Overrides the default to provide a font wrapper in case none is set and a complete TrueType
-      # is embedded.
+      # font is embedded.
       #
       # See: Font#font_wrapper
       def font_wrapper

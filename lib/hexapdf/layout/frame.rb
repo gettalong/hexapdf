@@ -411,7 +411,7 @@ module HexaPDF
         y1 = segments[index].start_point.y
         @available_height = @y - y1
 
-        # Find segment with minium min.x coordinate whose y-coordinate is between y1 and @y and
+        # Find segment with minimum min.x coordinate whose y-coordinate is between y1 and @y and
         # min.x > @x, for getting the available width
         segments.select! {|s| s.min.x > @x && y1 <= s.start_point.y && s.start_point.y <= @y }
         segment = segments.min_by {|s| s.min.x }

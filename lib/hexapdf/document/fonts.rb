@@ -54,7 +54,7 @@ module HexaPDF
       #   fonts.add(name, **options)            -> font
       #
       # Adds the font to the document and returns it (using the font loaders specified with the
-      # configuration option 'font_loaders').
+      # configuration option 'font_loader').
       #
       # If a font with the same parameters has been loaded before, the cached font object is used.
       def add(name, **options)

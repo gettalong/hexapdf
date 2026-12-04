@@ -45,9 +45,9 @@ module HexaPDF
     # Each field corresponds to a name tree that holds the information and can be used to find,
     # add or delete an entry.
     #
-    # This dictionary is linked via the /Names entry from the HexaPDF::Catalog.
+    # This dictionary is linked via the /Names entry from the HexaPDF::Type::Catalog.
     #
-    # See: PDF2.0 s7.7.4, HexaPDF::Catalog, HexaPDF::NameTreeNode
+    # See: PDF2.0 s7.7.4, HexaPDF::Type::Catalog, HexaPDF::NameTreeNode
     class Names < Dictionary
 
       define_type :XXNames

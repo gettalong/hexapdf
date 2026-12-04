@@ -50,10 +50,10 @@ module HexaPDF
   #
   # Some options are defined as global options because they are needed on the class level - see
   # HexaPDF::GlobalConfiguration[index.html#GlobalConfiguration]. Other options can be configured
-  # for individual documents as they allow to fine-tune some behavior - see
+  # for individual documents as they allow fine-tuning some behavior - see
   # HexaPDF::DefaultDocumentConfiguration[index.html#DefaultDocumentConfiguration].
   #
-  # A configuration option name is dot-separted to provide a hierarchy of option names. For
+  # A configuration option name is dot-separated to provide a hierarchy of option names. For
   # example, io.chunk_size.
   class Configuration
 
@@ -189,8 +189,8 @@ module HexaPDF
   #    A number specifying the default font size of AcroForm text fields which should be auto-sized.
   #
   # acro_form.fallback_default_appearance::
-  #    A hash containging arguments for
-  #    HexaPDF::Type::AcroForm::VariableTextField#set_defaut_appearance_string which is used as
+  #    A hash containing arguments for
+  #    HexaPDF::Type::AcroForm::VariableTextField#set_default_appearance_string which is used as
   #    fallback for fields without a default appearance.
   #
   #    If this value is set to +nil+, an error is raised in case a variable text field cannot
@@ -319,7 +319,7 @@ module HexaPDF
   #    An array of fallback font names to be used when replacing invalid glyphs.
   #
   #    The values can be anything that can be passed to Document::Fonts#add. Note that the +variant+
-  #    of a font is determined by looking at the font for which a invalid glyph should be replaced.
+  #    of a font is determined by looking at the font for which an invalid glyph should be replaced.
   #
   #    The default value consists of the built-in fonts ZapfDingbats and Symbol.
   #
@@ -368,7 +368,7 @@ module HexaPDF
   #      end
   #
   # font.on_missing_glyph::
-  #    Callback hook when an UTF-8 character cannot be mapped to a glyph of a font.
+  #    Callback hook when a UTF-8 character cannot be mapped to a glyph of a font.
   #
   #    The value needs to be an object that responds to \#call(character, font_wrapper) where
   #    +character+ is the Unicode character for the missing glyph and returns a substitute glyph to
@@ -680,8 +680,8 @@ module HexaPDF
   #
   # filter.predictor.strict::
   #    Specifies whether the predictor algorithm used by LZWDecode and FlateDecode should operate in
-  #    strict mode, i.e. adhering to the PDF specification without correcting for common deficiences
-  #    of PDF writer libraries.
+  #    strict mode, i.e. adhering to the PDF specification without correcting for common
+  #    deficiencies of PDF writer libraries.
   #
   # object.type_map::
   #    A mapping from a PDF name (a Symbol) to PDF object classes which is based on the /Type

@@ -58,7 +58,7 @@ module HexaPDF
     # After that methods corresponding to the operator names are invoked on the processor object (if
     # they exist). Each PDF operator name is mapped to a nicer message name via the
     # OPERATOR_MESSAGE_NAME_MAP constant. For example, the operator 'q' is mapped to
-    # 'save_graphics_state".
+    # 'save_graphics_state'.
     #
     # The task of these methods is to do something useful with the content itself, it doesn't need
     # to concern itself with ensuring the consistency of the processing state. For example, the
@@ -348,8 +348,8 @@ module HexaPDF
       # Sets the resources dictionary used during processing.
       #
       # The first time resources are set, they are also stored as the "original" resources. This is
-      # needed because form XObject don't need to have a resources dictionary and can use the page's
-      # resources dictionary instead.
+      # needed because form XObjects don't need to have a resources dictionary and can use the
+      # page's resources dictionary instead.
       def resources=(res)
         @original_resources = res if @original_resources.nil?
         @resources = res

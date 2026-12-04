@@ -479,7 +479,7 @@ module HexaPDF
         # fields for the calculation) and +calculation_action+ is the PDF calculate action object
         # that should be applied.
         #
-        # Returns the calculated value as string if the calculation was succcessful or +nil+
+        # Returns the calculated value as string if the calculation was successful or +nil+
         # otherwise.
         #
         # A calculation may not be successful if
@@ -556,7 +556,7 @@ module HexaPDF
         # The AFSimple_Calculate function applies one of several predefined functions to the values
         # of the given fields. The values of those fields need to be strings representing numbers.
         #
-        # It has the form <tt>AFSimple_Calculate(function, fields))</tt> where the arguments have
+        # It has the form <tt>AFSimple_Calculate(function, fields)</tt> where the arguments have
         # the following meaning:
         #
         # +function+::
@@ -601,7 +601,7 @@ module HexaPDF
         # to be the JavaScript action string.
         #
         # This notation is more powerful than AFSimple_Calculate as it allows arbitrary expressions
-        # consisting of additions, substractions, multiplications and divisions, possibly grouped
+        # consisting of additions, subtractions, multiplications and divisions, possibly grouped
         # using parentheses, and field names (which stand in for their value) as well as numbers.
         #
         # Note: The implementation has been created by looking at sample documents using SFN. As

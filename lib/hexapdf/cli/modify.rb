@@ -43,7 +43,7 @@ module HexaPDF
     #
     # * Decrypts or encrypts the resulting output PDF file.
     # * Generates or deletes object and cross-reference streams.
-    # * Optimizes the output PDF by merging the revisions of a PDF file and removes unused entries.
+    # * Optimizes the output PDF by merging the revisions of a PDF file and removing unused entries.
     #
     # See: HexaPDF::Task::Optimize
     class Modify < Command

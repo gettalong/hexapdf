@@ -92,7 +92,7 @@ module HexaPDF
         end
 
         # Returns +true+ if the checksum stored in the directory entry of the table matches the
-        # tables data.
+        # table's data.
         def checksum_valid?
           directory_entry.checksum == self.class.calculate_checksum(raw_data)
         end

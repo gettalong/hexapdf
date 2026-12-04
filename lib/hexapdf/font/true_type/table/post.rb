@@ -85,7 +85,7 @@ module HexaPDF
           # Maximum memory usage when a Type1 font is downloaded.
           attr_accessor :max_mem_type1
 
-          # Returns the name for the given glpyh id or ".notdef" if the given glyph id has no name.
+          # Returns the name for the given glyph id or ".notdef" if the given glyph id has no name.
           def [](glyph_id)
             @glyph_names[glyph_id] || '.notdef'
           end
@@ -151,7 +151,7 @@ module HexaPDF
             # :call-seq:
             #   Format1.parse(io, length)    -> glyph_names
             #
-            # Returns the array containing the 258 predefined glpyh names.
+            # Returns the array containing the 258 predefined glyph names.
             def self.parse(_io, _length)
               GLYPH_NAMES
             end

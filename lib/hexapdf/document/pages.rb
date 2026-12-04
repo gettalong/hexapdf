@@ -139,7 +139,7 @@ module HexaPDF
       # Moves the given page or the page at the position specified by the zero-based index to the
       # +to_index+ position.
       #
-      # If the page that should be moved, doesn't exist or is invalid, an error is raised.
+      # If the page that should be moved doesn't exist or is invalid, an error is raised.
       #
       # Negative indices count backwards from the end, i.e. -1 is the last page. When using a
       # negative index, the page will be moved after that element. So using an index of -1 will
@@ -173,7 +173,7 @@ module HexaPDF
       #   pages.each {|page| block }   -> pages
       #   pages.each                   -> Enumerator
       #
-      # Iterates over all pages inorder.
+      # Iterates over all pages in order.
       def each(&block)
         @document.catalog.pages.each_page(&block)
       end
@@ -204,11 +204,11 @@ module HexaPDF
       #   pages.each_labelling_range {|first_index, count, page_label| block }   -> pages
       #   pages.each_labelling_range                                             -> Enumerator
       #
-      # Iterates over all defined labelling ranges inorder, yielding the page index of the first
+      # Iterates over all defined labelling ranges in order, yielding the page index of the first
       # page in the labelling range, the number of pages in the range, and the associated page label
       # object.
       #
-      # The last yielded count might be equal or lower than zero in case the document has fewer
+      # The last yielded count might be equal to or lower than zero in case the document has fewer
       # pages than anticipated by the labelling ranges.
       def each_labelling_range
         return to_enum(__method__) unless block_given?

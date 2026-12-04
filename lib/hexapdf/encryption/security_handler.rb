@@ -103,7 +103,7 @@ module HexaPDF
     # * #encrypt_string
     # * #encrypt_stream
     #
-    # How the decryption/encryption key is actually computed is deferred to a sub class, as per the
+    # How the decryption/encryption key is actually computed is deferred to a subclass, as per the
     # PDF specification.
     #
     # Additionally, the #encryption_key_valid? method can be used to check whether the
@@ -173,7 +173,7 @@ module HexaPDF
       #   SecurityHandler.set_up_encryption(document, handler_name, **options)   -> handler
       #
       # Sets up and returns the security handler with the specified name for the document and
-      # modifies then document's encryption dictionary accordingly.
+      # modifies the document's encryption dictionary accordingly.
       #
       # The +encryption_opts+ can contain any encryption options for the specific security handler
       # and the common encryption options.
@@ -519,7 +519,7 @@ module HexaPDF
         Digest::MD5.digest(key)[0, (n_plus_5 > 16 ? 16 : n_plus_5)]
       end
 
-      # Returns the length of the encryption key in bytes based on the security handlers version.
+      # Returns the length of the encryption key in bytes based on the security handler's version.
       #
       # See: PDF2.0 s7.6.2
       def key_length
@@ -544,7 +544,7 @@ module HexaPDF
       # Finds all strings in the given object and yields them.
       #
       # Note: Decryption happens directly after parsing and loading an object, before it can be
-      # touched by anthing else. Therefore we only have to contend with the basic data structures.
+      # touched by anything else. Therefore we only have to contend with the basic data structures.
       def each_string_in_object(obj, &block) # :yields: str
         case obj
         when Hash

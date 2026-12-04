@@ -47,7 +47,7 @@ module HexaPDF
       # e.g. the glyph name for 'A' and the glyph name for 'small capital A'.
       #
       # Since a reverse mapping is needed for converting UTF-8 strings to glyph names when encoding
-      # text, this (not unique) reverse mapping is also available. However, only the first occurence
+      # text, this (not unique) reverse mapping is also available. However, only the first occurrence
       # of a particular Unicode string is reverse-mapped.
       #
       # See:
@@ -123,10 +123,10 @@ module HexaPDF
         #
         # Regarding the mappings:
         #
-        # * The name-to-unicode mapping maps a name (Symbol) to an UTF-8 string consisting of one or
+        # * The name-to-unicode mapping maps a name (Symbol) to a UTF-8 string consisting of one or
         #   more characters.
         #
-        # * The unicode-to-name mapping is *not* unique! It only uses the first occurence of a
+        # * The unicode-to-name mapping is *not* unique! It only uses the first occurrence of a
         #   Unicode sequence.
         def load_file(file)
           name2uni = {}

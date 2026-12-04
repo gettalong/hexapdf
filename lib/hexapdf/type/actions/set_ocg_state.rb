@@ -57,7 +57,7 @@ module HexaPDF
         # The +type+ argument specifies how the state of the given optional content groups should be
         # changed.
         #
-        # +type+:: The type of sequence to add, either :on/:ON (for turning the OCGs on) , :off/:OFF
+        # +type+:: The type of sequence to add, either :on/:ON (for turning the OCGs on), :off/:OFF
         #          (for turning the OCGs off), or :toggle/:Toggle (for toggling the state of the
         #          OCGs).
         #

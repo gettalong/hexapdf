@@ -118,7 +118,7 @@ module HexaPDF
       #   optional_content.default_configuration(hash)  -> config_dict
       #
       # Returns the default optional content configuration dictionary if no argument is given.
-      # Otherwise sets the the default optional content configuration to the given hash value.
+      # Otherwise sets the default optional content configuration to the given hash value.
       #
       # The default configuration defines the initial state of the optional content groups and how
       # those states may be changed by a PDF processor.

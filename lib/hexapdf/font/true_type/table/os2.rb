@@ -54,7 +54,7 @@ module HexaPDF
           # The version of the table.
           attr_accessor :version
 
-          # AVerage weighted advance width of lower case letters and space.
+          # Average weighted advance width of lower case letters and space.
           attr_accessor :x_avg_char_width
 
           # Visual weight of stroke in glyphs.
@@ -126,10 +126,10 @@ module HexaPDF
           # The typographic ascender. May not be the same as the ascender in the 'hhea' table.
           attr_accessor :typo_ascender
 
-          # The typographic descender. May not be the same as the ascender in the 'hhea' table.
+          # The typographic descender. May not be the same as the descender in the 'hhea' table.
           attr_accessor :typo_descender
 
-          # The typographic line gap. May not be the same as the ascender in the 'hhea' table.
+          # The typographic line gap. May not be the same as the line gap in the 'hhea' table.
           attr_accessor :typo_line_gap
 
           # The ascender metric for Windows.

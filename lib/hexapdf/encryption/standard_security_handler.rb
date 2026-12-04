@@ -107,7 +107,7 @@ module HexaPDF
     # HexaPDF::Document.new needs to contain a :password key with the password.
     #
     # **Note**: While HexaPDF supports reading files encrypted with revision 5, it doesn't support
-    # writing such files. This is no problem in practice since revision 5 was an inofficial Adobe
+    # writing such files. This is no problem in practice since revision 5 was an unofficial Adobe
     # extension to PDF 1.7 and revision 6 specified in PDF 2.0 is practically the same.
     #
     # See: PDF2.0 s7.6.4
@@ -405,7 +405,7 @@ module HexaPDF
       # For revisions <= 4 this is the *only* way for generating the encryption key needed to
       # encrypt or decrypt a file.
       #
-      # For revision 5 and 6 the file encryption key is a string of random bytes that has been
+      # For revisions 5 and 6 the file encryption key is a string of random bytes that has been
       # encrypted with the user password. If the password is the owner password,
       # #compute_owner_encryption_key has to be used instead.
       #
@@ -499,7 +499,8 @@ module HexaPDF
       # based on the user password. For revisions 5 and 6 the /U value is a hash computed from the
       # password with added validation and key salts.
       #
-      # See: PDF2.0 s7.6.4.4.3 (algorithm 4 for R=2), PDF s7.6.4.4.4 (algorithm 5 for R=3 and R=4)
+      # See: PDF2.0 s7.6.4.4.3 (algorithm 4 for R=2),
+      #      PDF2.0 s7.6.4.4.4 (algorithm 5 for R=3 and R=4)
       #      PDF2.0 s7.6.4.4.7 (algorithm 8 (a) for R=6)
       def compute_u_field(password)
         if dict[:R] == 2
@@ -518,7 +519,7 @@ module HexaPDF
         end
       end
 
-      # Computes the encryption dictionary's /UE (user encryption key) value (for revision 5 and 6
+      # Computes the encryption dictionary's /UE (user encryption key) value (for revisions 5 and 6
       # only).
       #
       # Short explanation: Encrypts the file encryption key with a key based on the password and
@@ -606,7 +607,7 @@ module HexaPDF
       end
 
       # Computes a hash that is used extensively for all operations in security handlers of
-      # revision 5 and 6.
+      # revisions 5 and 6.
       #
       # Note: The original input (as defined by the spec) is calculated as
       # "#{password}#{salt}#{user_key}" where +user_key+ has to be empty when doing operations
@@ -633,12 +634,12 @@ module HexaPDF
         k[0, 32]
       end
 
-      # Returns the password modified so that if follows certain rules:
+      # Returns the password modified so that it follows certain rules:
       #
       # * For revisions <= 4, the password is converted into ISO-8859-1 encoding, padded with
       #   PASSWORD_PADDING and truncated to a maximum of 32 bytes.
       #
-      # * For revision 5 and 6 the password is converted into UTF-8 encoding that is normalized
+      # * For revisions 5 and 6 the password is converted into UTF-8 encoding that is normalized
       #   according to the PDF2.0 specification.
       #
       # See: PDF2.0 s7.6.4.3.2 (algorithm 2 step a)),

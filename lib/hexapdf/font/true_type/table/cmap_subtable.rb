@@ -210,7 +210,7 @@ module HexaPDF
                 h = SubHeader.new(*io.read(8).unpack('n2s>n'))
                 # Map the currently stored id_range_offset to the corresponding glyph index by first
                 # changing the offset to begin from the position of the first glyph index and then
-                # halfing the value since each glyph is a UInt16.
+                # halving the value since each glyph is a UInt16.
                 h.first_glyph_index = (h.first_glyph_index - 2 - 8 * (nr_sub_headers - i - 1)) / 2
                 sub_headers << h
               end

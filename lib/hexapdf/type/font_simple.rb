@@ -57,7 +57,7 @@ module HexaPDF
 
       # Returns the font descriptor. May be +nil+ for a standard 14 font.
       #
-      # The font descriptor is required except for the standard 14 fonts in PDF version up to 1.7.
+      # The font descriptor is required except for the standard 14 fonts in PDF versions up to 1.7.
       def font_descriptor
         self[:FontDescriptor]
       end

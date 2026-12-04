@@ -40,7 +40,7 @@ module HexaPDF
   module Type
 
     # Represents the structure tree root dictionary, the root of the structure tree which is the
-    # value of /StructTreeRoot entry in the document catalog.
+    # value of the /StructTreeRoot entry in the document catalog.
     #
     # See: PDF2.0 s14.7.2
     class StructTreeRoot < Dictionary

@@ -110,7 +110,7 @@ module HexaPDF
         # :path_only:: Whether only the path should be drawn.
         #
         # Any arguments not specified are not modified and retain their old value, see the getter
-        # methods for the inital values.
+        # methods for the initial values.
         #
         # Returns self.
         #

@@ -234,7 +234,7 @@ module HexaPDF
     # Yields every object and optionally the revision it is in.
     #
     # If +only_loaded+ is +true+, only the already loaded objects of the PDF document are yielded.
-    # This does only matter when the document instance was created from an existing PDF document.
+    # This only matters when the document instance was created from an existing PDF document.
     #
     # By default, only the current version of each object is returned which implies that each object
     # number is yielded exactly once. If the +only_current+ option is +false+, all stored objects
@@ -272,7 +272,7 @@ module HexaPDF
     # Returns the current revision.
     #
     # *Note*: This method should only be used if one is familiar with the inner workings of HexaPDF
-    # *and the PDF specification.
+    # and the PDF specification.
     def current
       @revisions.last
     end
@@ -280,7 +280,7 @@ module HexaPDF
     # Returns a list of all revisions.
     #
     # *Note*: This method should only be used if one is familiar with the inner workings of HexaPDF
-    # *and the PDF specification.
+    # and the PDF specification.
     def all
       @revisions
     end
@@ -292,7 +292,7 @@ module HexaPDF
     # Iterates over all revisions from oldest to current one.
     #
     # *Note*: This method should only be used if one is familiar with the inner workings of HexaPDF
-    # *and the PDF specification.
+    # and the PDF specification.
     def each(&block)
       return to_enum(__method__) unless block_given?
       @revisions.each(&block)
@@ -302,7 +302,7 @@ module HexaPDF
     # Adds a new empty revision to the document and returns it.
     #
     # *Note*: This method should only be used if one is familiar with the inner workings of HexaPDF
-    # *and the PDF specification.
+    # and the PDF specification.
     def add
       if @revisions.empty?
         trailer = {}

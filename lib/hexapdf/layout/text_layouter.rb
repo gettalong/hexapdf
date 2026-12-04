@@ -152,7 +152,7 @@ module HexaPDF
       # than or equal to -INFINITY, a break is mandatory.
       #
       # If a penalty contains an item and a break occurs at the penalty (taking the width of the
-      # penalty/item into account), then the penality item must be the last item of the line.
+      # penalty/item into account), then the penalty item must be the last item of the line.
       class Penalty
 
         # All numbers greater than this one are deemed infinite.
@@ -173,7 +173,7 @@ module HexaPDF
         # The wrapped item.
         attr_reader :item
 
-        # Creates a new Penalty with the given penality.
+        # Creates a new Penalty with the given penalty.
         def initialize(penalty, width = 0, item: nil)
           @penalty = penalty
           @width = width
@@ -219,17 +219,17 @@ module HexaPDF
       #
       # * Non-breaking spaces are wrapped into Penalty objects that prohibit line breaking.
       #
-      # * Hyphens are attached to the preceeding text fragment (or are a standalone text fragment)
+      # * Hyphens are attached to the preceding text fragment (or are a standalone text fragment)
       #   and followed by a Penalty object to allow a break.
       #
-      # * If a soft-hyphens is encountered, a hyphen wrapped by a Penalty object is inserted to
+      # * If a soft hyphen is encountered, a hyphen wrapped by a Penalty object is inserted to
       #   allow a break.
       #
       # * If a zero-width-space is encountered, a Penalty object is inserted to allow a break.
       module SimpleTextSegmentation
 
         # Breaks are detected at: space, tab, zero-width-space, non-breaking space, hyphen,
-        # soft-hypen and any valid Unicode newline separator
+        # soft hyphen and any valid Unicode newline separator
         BREAK_CHARS = {}
         " \u{A}\u{B}\u{C}\u{D}\u{85}\u{2028}\u{2029}\t\u{200B}\u{00AD}\u{00A0}-".each_char do |c|
           BREAK_CHARS[c] = true
@@ -342,8 +342,8 @@ module HexaPDF
         # * However, if lines should have varying widths (e.g. for flowing text around shapes), the
         #   +width_block+ argument should be an object responding to #call(line_like) where
         #   +line_like+ is a Line-like object responding to #y_min, #y_max and #height holding the
-        #   values for the currently layed out line. The caller is responsible for tracking the
-        #   height of the already layed out lines. This method involves more work and is therefore
+        #   values for the currently laid out line. The caller is responsible for tracking the
+        #   height of the already laid out lines. This method involves more work and is therefore
         #   slower.
         #
         # Regardless of whether varying line widths are used or not, each time a line is finished,
@@ -355,7 +355,7 @@ module HexaPDF
         #
         # In case of varying widths, the +width_block+ may also return +nil+ in which case the
         # algorithm should revert back to a stored item index and then start as if beginning a new
-        # line. Which index to use is told the algorithm through the special return value
+        # line. The algorithm is told which index to use through the special return value
         # +:store_start_of_line+ of the yielded-to block. When this return value is used, the
         # current start of the line index should be stored for later use.
         #
@@ -632,28 +632,28 @@ module HexaPDF
       end
 
       # Encapsulates the result of layouting items using a TextLayouter and provides a method for
-      # drawing the result (i.e. the layed out lines) on a canvas.
+      # drawing the result (i.e. the laid out lines) on a canvas.
       class Result
 
         # The status after layouting the items:
         #
         # +:success+:: There are no remaining items.
         # +:box_too_wide+:: A single text or inline box was too wide to fit alone on a line.
-        # +:height+:: There was not enough height for all items to layout.
+        # +:height+:: There was not enough height for all items to lay out.
         #
         # Even if the result is not +:success+, the layouting may still be successful depending on
         # the usage. For example, if we expect that there may be too many items to fit, +:height+ is
         # still a success.
         attr_reader :status
 
-        # Array of layed out lines.
+        # Array of laid out lines.
         attr_reader :lines
 
-        # The actual height of all layed out lines (this includes a possible offset for the first
+        # The actual height of all laid out lines (this includes a possible offset for the first
         # line).
         attr_reader :height
 
-        # The remaining items that couldn't be layed out.
+        # The remaining items that couldn't be laid out.
         attr_reader :remaining_items
 
         # Creates a new Result structure.
@@ -664,7 +664,7 @@ module HexaPDF
           @remaining_items = remaining_items
         end
 
-        # Draws the layed out lines onto the canvas with the top-left corner being at [x, y].
+        # Draws the laid out lines onto the canvas with the top-left corner being at [x, y].
         def draw(canvas, x, y)
           last_text_fragment = nil
           canvas.save_graphics_state do
@@ -716,8 +716,8 @@ module HexaPDF
       # The +width+ argument can be one of the following:
       #
       # **a number**::
-      #     In this case the layed out lines have this number as maximum width. This is the standard
-      #     case and means that the area in which the text is layed out is a rectangle.
+      #     In this case the laid out lines have this number as maximum width. This is the standard
+      #     case and means that the area in which the text is laid out is a rectangle.
       #
       # **an array with an even number of numbers**::
       #     The array has to be of the form [offset, width, offset, width, ...], so the even indices
@@ -732,7 +732,7 @@ module HexaPDF
       # **an object responding to #call(height, line_height)**::
       #
       #     The provided argument +height+ is the bottom of last line (or 0 in case of the first
-      #     line) and +line_height+ is the height of the line to be layed out. The return value has
+      #     line) and +line_height+ is the height of the line to be laid out. The return value has
       #     to be of one of the forms above (i.e. a single number or an array of numbers) and should
       #     describe the area given these height restrictions.
       #

@@ -52,7 +52,7 @@ module HexaPDF
       #
       # Radio buttons are widgets of a single radio button field. This is also called a radio button
       # group. Of the radio button group only one radio button (= widget of the radio button field)
-      # may be selected at all times. Each widget must have a different value to be distinguishable;
+      # may be selected at any time. Each widget must have a different value to be distinguishable;
       # otherwise the widgets with the same value represent the same thing. Although there is the
       # +no_toggle_to_off+ field flag, no PDF viewer implements that; one needs to use check boxes
       # for this feature.
@@ -60,18 +60,18 @@ module HexaPDF
       # Check boxes can be toggled on and off. One check box field may have multiple widgets. If
       # those widgets have the same value, they will all be toggled on or off simultaneously.
       # Otherwise only one of those widgets will be toggled on while the others are off. In such a
-      # case the check box fields acts like a radio button group, with the additional feature that
+      # case the check box fields act like a radio button group, with the additional feature that
       # no check box may be selected.
       #
       # == Type Specific Field Flags
       #
       # See the class description for Field for the general field flags.
       #
-      # :no_toggle_to_off:: Only used with radio buttons fields. If this flag is set, one button
+      # :no_toggle_to_off:: Only used with radio button fields. If this flag is set, one button
       #                     needs to be selected at all times. Otherwise, clicking on the selected
       #                     button deselects it.
       #
-      #                     Note: This deselectiong is not implemented in *any* tested PDF viewer. A
+      #                     Note: This deselecting is not implemented in *any* tested PDF viewer. A
       #                     work-around is to use multiple check box widgets with different on
       #                     names.
       #
@@ -209,7 +209,7 @@ module HexaPDF
         # Returns the array of Symbol values (minus the /Off value) that can be used for the field
         # value for check boxes or radio buttons.
         #
-        # Note that this will only return useful values if there is at least one correctly set-up
+        # Note that this will only return useful values if there is at least one correctly set up
         # widget.
         def allowed_values
           (each_widget.with_object([]) do |widget, result|
@@ -223,7 +223,7 @@ module HexaPDF
         # If +defaults+ is +true+, then default values will be set on the widget so that it uses a
         # default appearance.
         #
-        # If the widget is created for a radio button field, the +value+ argument needs to set to
+        # If the widget is created for a radio button field, the +value+ argument needs to be set to
         # the value (a Symbol or an object responding to +#to_sym+) this widget represents. It can
         # be used with #field_value= to set this specific widget of the radio button set to on.
         #

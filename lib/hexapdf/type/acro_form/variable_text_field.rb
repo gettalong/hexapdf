@@ -43,7 +43,7 @@ module HexaPDF
   module Type
     module AcroForm
 
-      # An AcroForm variable text field defines how text that it is not known at generation time
+      # An AcroForm variable text field defines how text that is not known at generation time
       # should be rendered. For example, AcroForm text fields (normally) don't have an initial
       # value; the value is entered by the user and needs to be rendered correctly by the PDF
       # reader.
@@ -152,7 +152,7 @@ module HexaPDF
         # font_size, font_color].
         #
         # The default appearance string is taken from the given +widget+ of the field, falls back to
-        # the field itself and then the default appearance string of the form. If it still not
+        # the field itself and then the default appearance string of the form. If it is still not
         # available, a standard default appearance string is set (see
         # #set_default_appearance_string) and used.
         #

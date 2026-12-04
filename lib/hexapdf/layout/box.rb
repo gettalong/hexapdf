@@ -81,7 +81,7 @@ module HexaPDF
     #     status of #fit_result appropriately.
     #
     #     It is called from the #fit method which should not be overridden in most cases. The
-    #     default implementations of both methods provide code common to all use-cases and delegates
+    #     default implementations of both methods provide code common to all use-cases and delegate
     #     the specifics to the subclass-specific #fit_content method.
     #
     # #split_content::
@@ -342,7 +342,7 @@ module HexaPDF
       #
       # If the box uses flow positioning, the width is set to the frame's width and the height to
       # the remaining height in the frame. Otherwise the given available width and height are used
-      # for the width and height if they were initially set to 0. Otherwise the intially specified
+      # for the width and height if they were initially set to 0. Otherwise the initially specified
       # dimensions are used. The method returns early if the thus configured box already doesn't
       # fit. Otherwise, the #fit_content method is called which allows sub-classes to fit their
       # content.
@@ -383,7 +383,7 @@ module HexaPDF
 
       # Tries to split the box into two, the first of which needs to fit into the current region of
       # the frame, and returns the parts as array. The method #fit needs to be called before this
-      # method to correctly set-up the #fit_result.
+      # method to correctly set up the #fit_result.
       #
       # If the first item in the result array is not +nil+, it needs to be this box and it means
       # that even when #fit fails, a part of the box may still fit. Note that #fit should not be

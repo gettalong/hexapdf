@@ -54,7 +54,7 @@ module HexaPDF
         # when no argument is given. Otherwise sets the interior color and returns self.
         #
         # How the interior color is used depends on the concrete annotation type. For line
-        # annotations, for example, it is the color to fill the line endings
+        # annotations, for example, it is the color to fill the line endings.
         #
         # +color+:: The interior color. See
         #           HexaPDF::Content::ColorSpace.device_color_from_specification for information on

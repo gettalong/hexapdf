@@ -55,7 +55,7 @@ module HexaPDF
           # The available cmap subtables.
           attr_accessor :tables
 
-          # Returns the preferred of the available cmap subtables.
+          # Returns the preferred one of the available cmap subtables.
           #
           # A preferred table is always a table mapping Unicode characters.
           def preferred_table

@@ -76,7 +76,7 @@ module HexaPDF
           end
         end
 
-        # Creates a new parse for the given IO stream.
+        # Creates a new parser for the given IO stream.
         def initialize(io)
           @io = io
         end

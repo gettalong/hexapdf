@@ -49,7 +49,7 @@ module HexaPDF
     #
     # It automatically
     #
-    # * prevents the Standard 14 PDF fonts to be used.
+    # * prevents the Standard 14 PDF fonts from being used.
     # * adds an appropriate output intent if none is set.
     # * adds the necessary PDF/A metadata properties.
     #
@@ -57,7 +57,7 @@ module HexaPDF
     # non-conforming PDFs are corrected. See ::call for more information on the available fixes.
     #
     # Note that you should use a PDF/A validation tool like veraPDF (https://verapdf.org/) to ensure
-    # that the resulting files confirm to the PDF/A specification because not all documents can be
+    # that the resulting files conform to the PDF/A specification because not all documents can be
     # fixed at the moment.
     module PDFA
 
@@ -70,7 +70,7 @@ module HexaPDF
       # +fixes+::
       #     Specifies the fixes that should be applied when converting a non-conforming PDF. If a
       #     document is created with HexaPDF but also includes parts of loaded documents, this
-      #     argument hast to be set to +:all+.
+      #     argument has to be set to +:all+.
       #
       #     Can be +:default+ (which is also the default value), +:all+ or an array with one or more
       #     fix names.
@@ -78,7 +78,7 @@ module HexaPDF
       #     +:default+:: Applies all fixes if the document was loaded from a file. Otherwise applies
       #         only those fixes necessary for files created with HexaPDF.
       #
-      #     +:all+: Applies all available fixes.
+      #     +:all+:: Applies all available fixes.
       #
       #     +:glyph_widths+:: Corrects mismatching width information in fonts.
       def self.call(doc, level: '3u', fixes: :default)

@@ -41,8 +41,8 @@ module HexaPDF
 
     # Outputs various bits of information about PDF files:
     #
-    # * The entries in the trailers /Info dictionary
-    # * Encryption information from the trailers /Encrypt dictionary
+    # * The entries in the trailer's /Info dictionary
+    # * Encryption information from the trailer's /Encrypt dictionary
     # * The number of pages
     # * The used PDF version
     #

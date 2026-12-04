@@ -166,7 +166,7 @@ module HexaPDF
             end
           end
 
-          # 4. Handle the correct x-positioning using x_offset. Also addjust the horizontal advance
+          # 4. Handle the correct x-positioning using x_offset. Also adjust the horizontal advance
           # based on the glyph's fixed advance width as well as x_advance and x_offset (via
           # +advance+).
           items << -x_offset * font.scaling_factor unless x_offset == 0

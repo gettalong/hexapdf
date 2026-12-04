@@ -42,8 +42,8 @@ module HexaPDF
 
       # This class describes an elliptical arc in center parameterization that is approximated using
       # Bezier curves. It can be used to draw circles, circular arcs, ellipses and elliptical arcs,
-      # all either in clockwise or counterclockwise direction and optionally inclined in respect to
-      # the x-axis.
+      # all either in clockwise or counterclockwise direction and optionally inclined with respect
+      # to the x-axis.
       #
       # Note that only the path of the arc itself is added to the canvas. So depending on the
       # use-case the path itself still has to be, for example, stroked.
@@ -195,7 +195,7 @@ module HexaPDF
         # * semi-minor axis +b+,
         # * start angle of +start_angle+ degrees,
         # * end angle of +end_angle+ degrees and
-        # * an inclination in respect to the x-axis of +inclination+ degrees,
+        # * an inclination with respect to the x-axis of +inclination+ degrees,
         # * as well as the maximal number of curves +max_curves+ used for approximation.
         #
         # The +clockwise+ argument determines if the arc is drawn in the counterclockwise direction
@@ -204,7 +204,7 @@ module HexaPDF
         # For the meaning of +max_curves+ see the description of #max_curves.
         #
         # Any arguments not specified are not modified and retain their old value, see #initialize
-        # for the inital values.
+        # for the initial values.
         #
         # Returns self.
         #

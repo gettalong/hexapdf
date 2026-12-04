@@ -259,7 +259,7 @@ module HexaPDF
       alias appearance? appearance
 
       # Creates an empty appearance stream (a Form XObject) of the given type (:normal, :rollover,
-      # or :down) and returns it. If an appearance stream already exist, it is overwritten.
+      # or :down) and returns it. If an appearance stream already exists, it is overwritten.
       #
       # If there can be multiple appearance streams for the annotation, use the +state_name+
       # argument to provide the appearance state name.

@@ -46,7 +46,7 @@ module HexaPDF
     #
     # Its items are either glyph objects of the font or numeric values describing kerning
     # information. All returned measurement values are in text space units. If the items or the
-    # style are changed, the #clear_cache has to be called. Otherwise the measurements may not be
+    # style are changed, #clear_cache has to be called. Otherwise the measurements may not be
     # correct!
     #
     # The items of a text fragment may be frozen to indicate that the fragment is potentially used
@@ -211,7 +211,7 @@ module HexaPDF
       # This method is the main styled text drawing facility and therefore some optimizations are
       # done:
       #
-      # * The text is drawn using HexaPDF::Content;:Canvas#show_glyphs_only which means that the
+      # * The text is drawn using HexaPDF::Content::Canvas#show_glyphs_only which means that the
       #   text matrix is *not* updated. Therefore the caller must *not* rely on it!
       #
       # * All text style properties mentioned in the description of #style are set except if

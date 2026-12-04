@@ -262,7 +262,7 @@ module HexaPDF
     # Loads a single revision whose cross-reference section/stream is located at the given
     # position.
     #
-    # Returns an HexaPDF::XRefSection object and the accompanying trailer dictionary.
+    # Returns a HexaPDF::XRefSection object and the accompanying trailer dictionary.
     def load_revision(pos)
       if xref_section?(pos)
         xref_section, trailer = parse_xref_section_and_trailer(pos)
@@ -296,7 +296,7 @@ module HexaPDF
     end
 
     # Parses the cross-reference section at the given position and the following trailer and
-    # returns them as an array consisting of an HexaPDF::XRefSection instance and a hash.
+    # returns them as an array consisting of a HexaPDF::XRefSection instance and a hash.
     #
     # This method can only parse cross-reference sections, not cross-reference streams!
     #

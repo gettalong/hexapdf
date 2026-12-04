@@ -52,8 +52,8 @@ module HexaPDF
       # widget belongs and therefore which appearance should be generated.
       #
       # The visual appearance of a field is constructed using information from the field itself as
-      # well as information from the widget. See the documentation for the individual methods which
-      # information is used in which way.
+      # well as information from the widget. See the documentation for the individual methods for
+      # which information is used in which way.
       #
       # By default, any existing appearances are overwritten and the +:print+ flag is set on the
       # widget so that the field appearance will appear on print-outs.
@@ -104,10 +104,10 @@ module HexaPDF
         #
         # * The widget's rectangle /Rect must be defined. If the height and/or width of the
         #   rectangle are zero, they are based on the configuration option
-        #   +acro_form.default_font_size+ and widget's border width. In such a case the rectangle is
-        #   appropriately updated.
+        #   +acro_form.default_font_size+ and the widget's border width. In such a case the
+        #   rectangle is appropriately updated.
         #
-        # * The line width, style and color of the cirle/rectangle are taken from the widget's
+        # * The line width, style and color of the circle/rectangle are taken from the widget's
         #   border style. See HexaPDF::Type::Annotations::Widget#border_style.
         #
         # * The background color is determined by the widget's background color. See
@@ -171,7 +171,7 @@ module HexaPDF
 
         alias create_radio_button_appearances create_check_box_appearances
 
-        # Creates the appropriate appearances for push button fields
+        # Creates the appropriate appearances for push button fields.
         #
         # The following describes how the appearance is built:
         #
@@ -389,7 +389,7 @@ module HexaPDF
 
         # Draws the marker defined by the marker style inside the widget's rectangle.
         #
-        # This method can only used for check boxes and radio buttons!
+        # This method can only be used for check boxes and radio buttons!
         def draw_marker(canvas, width, height, border_width, marker_style)
           if @field.radio_button? && marker_style.style == :circle
             # Acrobat handles this specially
@@ -476,7 +476,7 @@ module HexaPDF
           line.each {|frag, fx, _| frag.draw(canvas, x + fx, y) }
         end
 
-        # Draws multiple lines  of text inside the widget's rectangle.
+        # Draws multiple lines of text inside the widget's rectangle.
         def draw_multiline_text(canvas, width, height, style, padding)
           items = @document.layout.text_fragments(@field.field_value, style: style)
           layouter = Layout::TextLayouter.new(style)

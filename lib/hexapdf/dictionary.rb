@@ -56,7 +56,7 @@ module HexaPDF
 
     include DictionaryFields
 
-    # Defines an entry for the field +name+ and returns the initalized
+    # Defines an entry for the field +name+ and returns the initialized
     # HexaPDF::DictionaryFields::Field object. A suitable converter module (see
     # HexaPDF::DictionaryFields::Field#converter) is selected based on the type argument.
     #
@@ -217,7 +217,7 @@ module HexaPDF
       self
     end
 
-    # Returns, in order or availability, the value of ::type, the /Type field or the result of
+    # Returns, in order of availability, the value of ::type, the /Type field or the result of
     # Object#type.
     def type
       self.class.type || self[:Type] || super

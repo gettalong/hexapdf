@@ -44,14 +44,14 @@ module HexaPDF
     # Represents a file specification dictionary.
     #
     # File specifications are used to refer to other files or URLs from within a PDF file. Simple
-    # file specifications are just strings. However, the are automatically converted on access to
+    # file specifications are just strings. However, they are automatically converted on access to
     # a full file specification to provide a unified interface.
     #
     # == Working with File Specifications
     #
-    # A file specification may refer to a file or an URL. This can easily be checked with #url?.
-    # Independent of whether the file specification referes to an URL or a file, the #path method
-    # returns the "best" useable path for it.
+    # A file specification may refer to a file or a URL. This can easily be checked with #url?.
+    # Independent of whether the file specification refers to a URL or a file, the #path method
+    # returns the "best" usable path for it.
     #
     # Modifying a file specification should be done via the #path= and #url= methods as they
     # ensure that no obsolescent entries are used and the file specification is consistent.
@@ -95,7 +95,7 @@ module HexaPDF
       define_field :EP,    type: Dictionary, version: '2.0'
       define_field :AF,    type: Symbol, version: '2.0', default: :Unspecified
 
-      # Returns +true+ if this file specification references an URL and not a file.
+      # Returns +true+ if this file specification references a URL and not a file.
       def url?
         self[:FS] == :URL
       end
@@ -103,7 +103,7 @@ module HexaPDF
       # Returns the path for the referenced file or URL. An empty string is returned if no file
       # specification string is set.
       #
-      # If multiple file specification strings are available, the fields are search in the
+      # If multiple file specification strings are available, the fields are searched in the
       # following order and the first one with a value is used: /UF, /F, /Unix, /Mac, /DOS.
       #
       # The encoding of the returned path string is either UTF-8 (for /UF) or BINARY (for /F
@@ -172,7 +172,7 @@ module HexaPDF
       #
       # If there already was a file embedded for this file specification, it is unembedded first.
       #
-      # The embedded file stream automatically uses the FlateEncode filter for compressing the
+      # The embedded file stream automatically uses the FlateDecode filter for compressing the
       # embedded file.
       #
       # Options:
@@ -185,7 +185,7 @@ module HexaPDF
       #
       # register::
       #     Specifies whether the embedded file will be added to the EmbeddedFiles name tree under
-      #     the +name+. If the name is already taken, it's value is overwritten.
+      #     the +name+. If the name is already taken, its value is overwritten.
       #
       # The file has to be available until the PDF document gets written because reading and
       # writing is done lazily.

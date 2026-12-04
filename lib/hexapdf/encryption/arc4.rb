@@ -53,7 +53,7 @@ module HexaPDF
     #
     # process(data)::
     #   Processes the data and returns the encrypted/decrypted data. Since the ARC4 algorithm is
-    #   symmetric in regards to its inner workings, the same method can be used for encryption and
+    #   symmetric with regard to its inner workings, the same method can be used for encryption and
     #   decryption.
     module ARC4
 

@@ -79,7 +79,7 @@ module HexaPDF
 
       private
 
-      # Optimizes the page tree by flattening it and deleting unsed objects.
+      # Optimizes the page tree by flattening it and deleting unused objects.
       def optimize_page_tree(doc)
         page_tree = doc.add({Type: :Pages})
         retained = {page_tree.data => true}

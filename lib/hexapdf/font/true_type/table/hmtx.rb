@@ -54,7 +54,7 @@ module HexaPDF
           # A hash of glyph ID to Metric objects mapping.
           attr_accessor :horizontal_metrics
 
-          # Returns the Metric object for the give glyph ID.
+          # Returns the Metric object for the given glyph ID.
           def [](glyph_id)
             @horizontal_metrics[glyph_id]
           end

@@ -448,7 +448,7 @@ module HexaPDF
       #    Can either be
       #    * :page for getting the canvas for the page itself (only valid for initially empty pages)
       #    * :overlay for getting the canvas for drawing over the page contents
-      #    * :underlay for getting the canvas for drawing unter the page contents
+      #    * :underlay for getting the canvas for drawing under the page contents
       #
       # translate_origin::
       #    Specifies whether the origin should automatically be translated into the lower-left

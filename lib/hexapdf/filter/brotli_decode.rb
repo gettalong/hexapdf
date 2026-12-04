@@ -45,8 +45,8 @@ module HexaPDF
     # Implements the Brotli filter using the brotli library which must be installed manually.
     #
     # The BrotliDecode specification is not yet available as a standard but will be in the near
-    # future. Therefore it is recommended to wait using it for encoding streams until most of the
-    # PDF ecosystem has support for it.
+    # future. Therefore it is recommended to wait before using it for encoding streams until most of
+    # the PDF ecosystem has support for it.
     #
     # See: HexaPDF::Filter
     module BrotliDecode

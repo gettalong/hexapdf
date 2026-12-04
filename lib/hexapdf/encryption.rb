@@ -41,7 +41,7 @@ module HexaPDF
   # A PDF document may be encrypted so that
   #
   # * certain permissions are respected when the document is opened,
-  # * a password must be specified so that a document can be openend, or so that
+  # * a password must be specified so that a document can be opened, or so that
   # * a password must be specified to remove the restrictions and allow full access.
   #
   # This module contains all encryption and security related code to facilitate PDF encryption.
@@ -96,7 +96,7 @@ module HexaPDF
   #
   # RubyAES and RubyARC4::
   #   Pure Ruby implementations of the algorithms which are naturally much slower than the OpenSSL
-  #   based ones. However, these implementation can be used on any Ruby implementation.
+  #   based ones. However, these implementations can be used on any Ruby implementation.
   #
   # The ARC4 algorithm is deprecated with PDF 2.0 and should not be used when creating new
   # documents.

@@ -40,7 +40,7 @@ require 'hexapdf/digital_signature/handler'
 module HexaPDF
   module DigitalSignature
 
-    # The signature handler for PKCS#1 based sub-filters, the only being the adbe.x509.rsa_sha1
+    # The signature handler for PKCS#1 based sub-filters, the only one being the adbe.x509.rsa_sha1
     # sub-filter.
     #
     # Note that PKCS#1 signatures are deprecated with PDF 2.0.

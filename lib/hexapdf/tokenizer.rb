@@ -73,7 +73,7 @@ module HexaPDF
 
     WHITESPACE_OR_DELIMITER_RE = /(?=[#{Regexp.escape(WHITESPACE + DELIMITER)}])/ # :nodoc:
 
-    # The IO object from the tokens are read.
+    # The IO object from which the tokens are read.
     attr_reader :io
 
     # Creates a new tokenizer for the given IO stream.
@@ -89,7 +89,7 @@ module HexaPDF
       self.pos = 0
     end
 
-    # Returns the current position of the tokenizer inside in the IO object.
+    # Returns the current position of the tokenizer inside the IO object.
     #
     # Note that this position might be different from +io.pos+ since the latter could have been
     # changed somewhere else.
@@ -236,7 +236,7 @@ module HexaPDF
     # If a problem is detected, yields to caller where the argument +recoverable+ is truthy if the
     # problem is recoverable.
     #
-    # See: PDF2.0 7.5.4
+    # See: PDF2.0 s7.5.4
     def next_xref_entry #:yield: recoverable
       prepare_string_scanner(20)
       if !@ss.skip(/(\d{10}) (\d{5}) ([nf])(?: \r| \n|\r\n|(\r\r|\r|\n))/) || @ss[4]

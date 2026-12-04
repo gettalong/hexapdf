@@ -49,7 +49,7 @@ module HexaPDF
     #
     # By default, the metadata is written to the information dictionary as well as to the document's
     # metadata stream (see HexaPDF::Type::Metadata) once the document is written. This can be
-    # controlled via the #write_info_dict and #write_metdata_stream methods.
+    # controlled via the #write_info_dict and #write_metadata_stream methods.
     #
     # While HexaPDF is able to write an XMP packet (using a limited form) to the document's metadata
     # stream, it provides no way for reading XMP metadata. If reading functionality or extended
@@ -103,7 +103,7 @@ module HexaPDF
     #     Maps to the XMP unordered array. Values need to be of type Array and items must be
     #     simple values.
     #
-    # LanguageArray
+    # LanguageArray::
     #     Maps to the XMP language alternatives array. Values need to be of type Array and items
     #     must either be strings (they are associated with the set default language) or
     #     LocalizedString instances.
@@ -112,7 +112,7 @@ module HexaPDF
     # See: PDF2.0 s14.3, https://www.adobe.com/products/xmp.html
     class Metadata
 
-      # Represents a localized XMP string, i.e. as string with an attached language.
+      # Represents a localized XMP string, i.e. a string with an attached language.
       class LocalizedString < String
 
         # The language identifier for the string in RFC3066 format.
@@ -175,8 +175,8 @@ module HexaPDF
       # Returns the default language in RFC3066 format used for unlocalized strings if no argument
       # is given. Otherwise sets the default language to the given language.
       #
-      # The initial default lanuage is taken from the document catalog's /Lang entry. If that is not
-      # set, the default language is assumed to be default language ('x-default').
+      # The initial default language is taken from the document catalog's /Lang entry. If that is
+      # not set, the default language is assumed to be default language ('x-default').
       def default_language(value = (no_value_passed = true))
         if no_value_passed
           @default_language
@@ -236,7 +236,7 @@ module HexaPDF
       # Returns the value for the property specified via the namespace prefix +ns_prefix+ and +name+
       # if the +value+ argument is not provided. Otherwise sets the property to +value+.
       #
-      # The value +nil+ is returned if the property ist not set. And by using +nil+ as +value+ the
+      # The value +nil+ is returned if the property is not set. And by using +nil+ as +value+ the
       # property is deleted from the metadata.
       def property(ns, property, value = (no_value_passed = true))
         ns = @metadata[namespace(ns)]
@@ -301,7 +301,7 @@ module HexaPDF
       # Returns the name of the person who created the document (author) if no argument is given.
       # Otherwise sets the author to the given value.
       #
-      # The value +nil+ is returned if the property ist not set. And by using +nil+ as +value+ the
+      # The value +nil+ is returned if the property is not set. And by using +nil+ as +value+ the
       # property is deleted from the metadata.
       #
       # This metadata property is represented by the XMP name dc:creator.
@@ -319,7 +319,7 @@ module HexaPDF
       # If the +value+ is a LocalizedString, the language for the subject is taken from it.
       # Otherwise the language specified via #default_language is used.
       #
-      # The value +nil+ is returned if the property ist not set. And by using +nil+ as +value+ the
+      # The value +nil+ is returned if the property is not set. And by using +nil+ as +value+ the
       # property is deleted from the metadata.
       #
       # This metadata property is represented by the XMP name dc:description.
@@ -334,7 +334,7 @@ module HexaPDF
       # Returns the keywords associated with the document if no argument is given. Otherwise sets
       # keywords to the given value.
       #
-      # The value +nil+ is returned if the property ist not set. And by using +nil+ as +value+ the
+      # The value +nil+ is returned if the property is not set. And by using +nil+ as +value+ the
       # property is deleted from the metadata.
       #
       # This metadata property is represented by the XMP name pdf:Keywords.
@@ -350,7 +350,7 @@ module HexaPDF
       # was converted if no argument is given. Otherwise sets the name of the creator tool to the
       # given value.
       #
-      # The value +nil+ is returned if the property ist not set. And by using +nil+ as +value+ the
+      # The value +nil+ is returned if the property is not set. And by using +nil+ as +value+ the
       # property is deleted from the metadata.
       #
       # This metadata property is represented by the XMP name xmp:CreatorTool.
@@ -365,7 +365,7 @@ module HexaPDF
       # Returns the name of the PDF processor that converted the original document to PDF if no
       # argument is given. Otherwise sets the name of the producer to the given value.
       #
-      # The value +nil+ is returned if the property ist not set. And by using +nil+ as +value+ the
+      # The value +nil+ is returned if the property is not set. And by using +nil+ as +value+ the
       # property is deleted from the metadata.
       #
       # This metadata property is represented by the XMP name pdf:Producer.
@@ -380,7 +380,7 @@ module HexaPDF
       # Returns the date and time (a Time object) the document was created if no argument is given.
       # Otherwise sets the creation date to the given value.
       #
-      # The value +nil+ is returned if the property ist not set. And by using +nil+ as +value+ the
+      # The value +nil+ is returned if the property is not set. And by using +nil+ as +value+ the
       # property is deleted from the metadata.
       #
       # This metadata property is represented by the XMP name xmp:CreateDate.
@@ -395,7 +395,7 @@ module HexaPDF
       # Returns the date and time (a Time object) the document was most recently modified if no
       # argument is given. Otherwise sets the modification date to the given value.
       #
-      # The value +nil+ is returned if the property ist not set. And by using +nil+ as +value+ the
+      # The value +nil+ is returned if the property is not set. And by using +nil+ as +value+ the
       # property is deleted from the metadata.
       #
       # This metadata property is represented by the XMP name xmp:ModifyDate.
@@ -410,7 +410,7 @@ module HexaPDF
       # Returns +true+ if the document has been modified to include trapping information if no
       # argument is given. Otherwise sets the trapped status to the given boolean value.
       #
-      # The value +nil+ is returned if the property ist not set. And by using +nil+ as +value+ the
+      # The value +nil+ is returned if the property is not set. And by using +nil+ as +value+ the
       # property is deleted from the metadata.
       #
       # This metadata property is represented by the XMP name pdf:Trapped.

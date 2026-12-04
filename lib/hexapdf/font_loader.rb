@@ -66,7 +66,7 @@ module HexaPDF
   #
   #       canvas.font('/usr/share/fonts/truetype/hack/Hack-Regular.ttf')
   #
-  # HexaPDF::FontLoader::VariantFromName:
+  # HexaPDF::FontLoader::VariantFromName::
   #     This one doesn't really load a font itself but makes it possible to append the variant name
   #     to the font name. So it resolves e.g. 'Times bold' to the font 'Times' in variant :bold.
   #
@@ -74,7 +74,7 @@ module HexaPDF
   #
   #       canvas.font('Times bold')
   #
-  # HexaPDF::FontLoader::FromConfiguration
+  # HexaPDF::FontLoader::FromConfiguration::
   #     This font loader defers to FromFile when loading the actual fonts. It allows defining font
   #     mappings using the configuration option 'font.map' where a font name is mapped to a hash
   #     that maps variant names to font file names.

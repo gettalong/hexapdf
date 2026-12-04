@@ -41,7 +41,7 @@ module HexaPDF
     module Type1
 
       # Represents the information stored in an AFM font metrics file for a Type1 font that is
-      # needed for working with that font in context of the PDF format.
+      # needed for working with that font in the context of the PDF format.
       class FontMetrics
 
         # PostScript name of the font.
@@ -70,7 +70,7 @@ module HexaPDF
         # H).
         attr_accessor :cap_height
 
-        # The y-value of the top of the lowercase x (or 0 or nil if the font doesnt' contain a
+        # The y-value of the top of the lowercase x (or 0 or nil if the font doesn't contain a
         # lowercase x)
         attr_accessor :x_height
 
@@ -102,11 +102,11 @@ module HexaPDF
         # Mapping of character codes and names to CharacterMetrics objects.
         attr_accessor :character_metrics
 
-        # Nested mapping of kerning pairs, ie. each key is a character name and each value is a
+        # Nested mapping of kerning pairs, i.e. each key is a character name and each value is a
         # mapping from the second character name to the kerning amount.
         attr_accessor :kerning_pairs
 
-        # Nested mapping of ligature pairs, ie. each key is a character name and each value is a
+        # Nested mapping of ligature pairs, i.e. each key is a character name and each value is a
         # mapping from the second character name to the ligature name.
         attr_accessor :ligature_pairs
 

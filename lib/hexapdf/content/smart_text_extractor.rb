@@ -149,7 +149,7 @@ module HexaPDF
       #     don't result in multiple lines.
       #
       #     The factor should not be too large to avoid forcing separate visual lines into one line
-      #     but also not too small to avoid subscript/superscript begin on separate lines. The
+      #     but also not too small to avoid subscript/superscript being on separate lines. The
       #     default seems to work quite well.
       #
       # +paragraph_distance_threshold+::

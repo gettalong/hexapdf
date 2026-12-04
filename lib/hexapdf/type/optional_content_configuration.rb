@@ -52,7 +52,7 @@ module HexaPDF
       #
       # This dictionary is used for the elements in the /AS array of an optional content
       # configuration dictionary. It specifies how a PDF processor should use the usage entries of
-      # OCGs to automatically change their state based on external factors (like magnifacation
+      # OCGs to automatically change their state based on external factors (like magnification
       # factor or language).
       #
       # See: PDF2.0 s8.11.4.4

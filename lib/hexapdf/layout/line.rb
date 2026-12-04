@@ -329,7 +329,7 @@ module HexaPDF
       # 1. Calculate #text_y_min and #text_y_max by using only the items with valign :text.
       #
       # 2. Calculate the temporary #y_min by using either the maximum height of all items with
-      #    valign :text_top subtraced from #text_y_max, or #text_y_min, whichever is smaller.
+      #    valign :text_top subtracted from #text_y_max, or #text_y_min, whichever is smaller.
       #
       #    For the temporary #y_max, use either the maximum height of all items with valign equal to
       #    :text_bottom added to #text_y_min, or the maximum height of all items with valign

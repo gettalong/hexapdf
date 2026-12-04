@@ -45,10 +45,10 @@ module HexaPDF
   #
   # == Usage
   #
-  # First, a new Composer objects needs to be created, either using ::new or the utility method
+  # First, a new Composer object needs to be created, either using ::new or the utility method
   # ::create.
   #
-  # On creation a HexaPDF::Document object is created as well the first page and an accompanying
+  # On creation a HexaPDF::Document object is created as well as the first page and an accompanying
   # HexaPDF::Layout::Frame object. The frame is used by the various methods for general document
   # layout tasks, like positioning of text, images, and so on. By default, it covers the whole page
   # except the margin area. How the frame gets created can be customized by defining a custom page
@@ -211,7 +211,7 @@ module HexaPDF
       @frame.x
     end
 
-    # The y-position inside the current frame.where the next box (provided it fits) will be placed.
+    # The y-position inside the current frame where the next box (provided it fits) will be placed.
     #
     # Example:
     #
@@ -337,7 +337,7 @@ module HexaPDF
     # next best position is used. If the text doesn't fit onto the current page or only partially,
     # one or more new pages are created automatically.
     #
-    # This method is of the two main methods for creating text boxes, the other being
+    # This method is one of the two main methods for creating text boxes, the other being
     # #formatted_text. It uses HexaPDF::Document::Layout#text_box behind the scenes to create the
     # HexaPDF::Layout::TextBox that does the actual work.
     #

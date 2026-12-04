@@ -173,7 +173,7 @@ module HexaPDF
         #   canvas.stroke_color("hp-blue").draw(solid_arc, cx: 50, start_angle: 60).stroke
         attr_reader :start_angle
 
-        # End angle  of the solid arc in degrees, defaults to 0.
+        # End angle of the solid arc in degrees, defaults to 0.
         #
         # Examples:
         #
@@ -184,7 +184,7 @@ module HexaPDF
         #   canvas.stroke_color("hp-blue").draw(solid_arc, cx: 50, end_angle: 120).stroke
         attr_reader :end_angle
 
-        # Inclination in degrees of semi-major axis in respect to x-axis, defaults to 0.
+        # Inclination in degrees of semi-major axis with respect to x-axis, defaults to 0.
         #
         # Examples:
         #
@@ -219,10 +219,10 @@ module HexaPDF
         # * outer semi-minor axis +outer_b+,
         # * start angle of +start_angle+ degrees,
         # * end angle of +end_angle+ degrees and
-        # * an inclination in respect to the x-axis of +inclination+ degrees.
+        # * an inclination with respect to the x-axis of +inclination+ degrees.
         #
         # Any arguments not specified are not modified and retain their old value, see #initialize
-        # for the inital values.
+        # for the initial values.
         #
         # Returns self.
         #

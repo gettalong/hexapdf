@@ -184,7 +184,7 @@ module HexaPDF
         #   accept the used digest algorithm and the already digested data as arguments and return
         #   the signature.
         #
-        # Also dee the class documentation section "Signing Modes" on how #certificate, #key and
+        # Also see the class documentation section "Signing Modes" on how #certificate, #key and
         # #external_signing play together.
         attr_accessor :external_signing
 
@@ -260,8 +260,8 @@ module HexaPDF
 
         # Returns the size of the serialized signature that should be reserved.
         #
-        # If a custom size is set using #signature_size=, it used. Otherwise the size is determined
-        # by using #sign to sign an empty string.
+        # If a custom size is set using #signature_size=, it is used. Otherwise the size is
+        # determined by using #sign to sign an empty string.
         def signature_size
           @signature_size || sign(StringIO.new, [0, 0, 0, 0]).size + 5
         end

@@ -37,7 +37,7 @@
 module HexaPDF
   module Utils
 
-    # There are some structures in a PDF file, for example cross reference tables, that index data
+    # There are some structures in a PDF file, for example cross-reference tables, that index data
     # based on object and generation numbers. However, there is a restriction that in such
     # structures the object numbers must be unique, e.g. there may not be entries for [1, 0] and
     # \[1, 1] at the same time.
@@ -86,7 +86,7 @@ module HexaPDF
       # :call-seq:
       #   objhash.gen_for_oid(oid)    -> Integer or nil
       #
-      # Returns the generation number that is stored along the given object number, or +nil+ if
+      # Returns the generation number that is stored along with the given object number, or +nil+ if
       # the object number is not used.
       def gen_for_oid(oid)
         @oids[oid]

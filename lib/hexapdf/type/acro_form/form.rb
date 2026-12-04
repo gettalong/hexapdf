@@ -61,12 +61,12 @@ module HexaPDF
       # == Visual Appearance
       #
       # The visual appearance of a field is normally provided by the application creating the PDF.
-      # This is done by generating the so called appearances for all widgets of a field. However, it
+      # This is done by generating the so-called appearances for all widgets of a field. However, it
       # is also possible to instruct the PDF reader application to generate the appearances on the
       # fly using the /NeedAppearances key, see #need_appearances!.
       #
-      # HexaPDF uses the configuration option +acro_form.create_appearance_streams+ to determine
-      # whether appearances should automatically be generated.
+      # HexaPDF uses the configuration option +acro_form.create_appearances+ to determine whether
+      # appearances should automatically be generated.
       #
       # See: PDF2.0 s12.7.3, Field, HexaPDF::Type::Annotations::Widget
       class Form < Dictionary
@@ -516,7 +516,7 @@ module HexaPDF
         # field value is not updated.
         #
         # Note that calculations are *not* done automatically when a form field's value changes
-        # since it would lead to possibly many calls to this actions. So first fill in all field
+        # since it would lead to possibly many calls to these actions. So first fill in all field
         # values and then call this method.
         #
         # See: JavaScriptActions

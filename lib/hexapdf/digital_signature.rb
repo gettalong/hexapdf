@@ -37,7 +37,7 @@
 module HexaPDF
 
   # PDF documents can be signed using digital signatures. Such a signature can be used to
-  # authenticate the identity of the signer and the contents of the documents.
+  # authenticate the identity of the signer and the contents of the document.
   #
   # This module contains all code related to digital signatures in PDF:
   #

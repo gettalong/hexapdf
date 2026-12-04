@@ -44,7 +44,7 @@ module HexaPDF
 
     # Represents PDF type XRef, cross-reference streams.
     #
-    # A cross-reference stream is used as a more compact representation for an cross-reference
+    # A cross-reference stream is used as a more compact representation for a cross-reference
     # section and trailer dictionary. The trailer dictionary is incorporated into the stream
     # dictionary and the cross-reference section entries are stored in the stream itself,
     # compressed to save space.

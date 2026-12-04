@@ -51,7 +51,7 @@ module HexaPDF
     # == General Information
     #
     # A canvas object is used for modifying content streams on a level higher than text. It would
-    # be possible to write a content stream by hand since PDF uses a simplified reversed polish
+    # be possible to write a content stream by hand since PDF uses a simplified reverse Polish
     # notation for specifying operators: First come the operands, then comes the operator and no
     # operator returns any result. However, it is easy to make mistakes this way and one has to
     # know all operators and their operands.
@@ -155,7 +155,7 @@ module HexaPDF
     #
     # PDF knows about five different graphics objects: path objects, text objects, external
     # objects, inline image objects and shading objects. If none of the five graphics objects is
-    # current, the content stream is at the so called page description level (in between graphics
+    # current, the content stream is at the so-called page description level (in between graphics
     # objects).
     #
     # Additionally the PDF operators are divided into several groups, like path painting or text
@@ -170,7 +170,7 @@ module HexaPDF
     #
     # === Graphics State
     #
-    # Some operators modify the so called graphics state (see GraphicsState). The graphics state is
+    # Some operators modify the so-called graphics state (see GraphicsState). The graphics state is
     # a collection of settings that is used during processing or creating a content stream. For
     # example, the path painting operators don't have operands to specify the line width or the
     # stroke color but take this information from the graphics state.
@@ -193,7 +193,7 @@ module HexaPDF
     #
     # When a subpath is started, the current graphics object is changed to :path. After all path
     # constructions are finished, a path painting method needs to be invoked to change back to the
-    # page description level. Optionally, the path painting method may be preceeded by a clipping
+    # page description level. Optionally, the path painting method may be preceded by a clipping
     # path method to change the current clipping path (see #clip_path).
     #
     # There are four kinds of path painting methods:
@@ -201,7 +201,7 @@ module HexaPDF
     # * Those that stroke the path,
     # * those that fill the path,
     # * those that stroke and fill the path and
-    # * one to neither stroke or fill the path (used, for example, to just set the clipping path).
+    # * one to neither stroke nor fill the path (used, for example, to just set the clipping path).
     #
     # In addition filling may be done using either the nonzero winding number rule or the even-odd
     # rule.
@@ -220,7 +220,7 @@ module HexaPDF
       # * To store the resources (#resources) that are needed by the canvas (e.g. font references).
       #
       # * To access the HexaPDF::Document object to which this canvas and the context object
-      #   belongs. This is used internally but it is also useful in other situations since some
+      #   belong. This is used internally but it is also useful in other situations since some
       #   parts of HexaPDF only yield a canvas object, and not also the underlying document object.
       attr_reader :context
 
@@ -519,7 +519,7 @@ module HexaPDF
       #   canvas.translate(x, y)               => canvas
       #   canvas.translate(x, y) { block }     => canvas
       #
-      # Translates the coordinate system coordinate system origin to the given +x+ and +y+
+      # Translates the coordinate system origin to the given +x+ and +y+
       # coordinates and returns +self+.
       #
       # If invoked with a block, the translation of the coordinate system is only active during the
@@ -544,7 +544,7 @@ module HexaPDF
       #   canvas.skew(a, b, origin: nil)               => canvas
       #   canvas.skew(a, b, origin: nil) { block }     => canvas
       #
-      # Skews the the x-axis by +a+ degrees and the y-axis by +b+ degress and returns +self+. If the
+      # Skews the x-axis by +a+ degrees and the y-axis by +b+ degrees and returns +self+. If the
       # optional +origin+ is specified, skewing is done from that point.
       #
       # If invoked with a block, the skewing is only active during the block by saving and
@@ -633,7 +633,7 @@ module HexaPDF
       #   canvas.line_cap_style(style)             => canvas
       #   canvas.line_cap_style(style) { block }   => canvas
       #
-      # The line cap style specifies how the ends of stroked, open paths should look like.
+      # The line cap style specifies how the ends of stroked, open paths should look.
       #
       # The +style+ parameter can be one of (also see LineCapStyle):
       #
@@ -690,7 +690,7 @@ module HexaPDF
       # The +style+ parameter can be one of (also see LineJoinStyle):
       #
       # :miter or 0::
-      #     The outer lines of the two segments continue until the meet at an angle.
+      #     The outer lines of the two segments continue until they meet at an angle.
       # :round or 1::
       #     An arc of a circle is drawn around the point where the segments meet.
       # :bevel or 2::
@@ -781,8 +781,8 @@ module HexaPDF
       #   canvas.line_dash_pattern(array, phase = 0)                => canvas
       #   canvas.line_dash_pattern(value, phase = 0) { block }      => canvas
       #
-      # The line dash pattern defines the appearance of a stroked path (line _or_ curve), ie. if
-      # it is solid or if it contains dashes and gaps.
+      # The line dash pattern defines the appearance of a stroked path (line _or_ curve), i.e. if it
+      # is solid or if it contains dashes and gaps.
       #
       # There are multiple ways to set the line dash pattern:
       #
@@ -1091,10 +1091,10 @@ module HexaPDF
       # and +p2+. The start point is always the current point and the end point is specified as the
       # +x+ and +y+ arguments.
       #
-      # Additionally, either the first control point +p1+ or the second control +p2+ or both
-      # control points have to be specified (as arrays containing two numbers). If the first
-      # control point is not specified, the current point is used as first control point. If the
-      # second control point is not specified, the end point is used as the second control point.
+      # Additionally, either the first control point +p1+ or the second control point +p2+ or both
+      # control points have to be specified (as arrays containing two numbers). If the first control
+      # point is not specified, the current point is used as first control point. If the second
+      # control point is not specified, the end point is used as the second control point.
       #
       # Examples:
       #
@@ -1441,7 +1441,7 @@ module HexaPDF
       # cases, like with (x0, y0) == (x1, y1), are handled gracefully.
       #
       # There has to be a current path when this method is invoked, otherwise an error is raised.
-      # For example, the current point could be estabilshed beforehand using #move_to.
+      # For example, the current point could be established beforehand using #move_to.
       #
       # Examples:
       #
@@ -1455,8 +1455,8 @@ module HexaPDF
       #   canvas.stroke
       #
       #   # Special effects when (x0, y0) is not the current point, like when the current
-      #   # point would be equal to the corner point. Rounded rectangle use this method
-      #   # internally, as high-lighted by the blue segment.
+      #   # point would be equal to the corner point. Rounded rectangles use this method
+      #   # internally, as highlighted by the blue segment.
       #   canvas.rectangle(10, 10, 60, 60, radius: 60).stroke
       #   canvas.stroke_color("hp-blue").
       #     move_to(70, 10). # Start point at the end of the lower-left rounded corner
@@ -1492,7 +1492,7 @@ module HexaPDF
       # context object of this canvas. Otherwise you need to provide the +width+ and +height+ for
       # the form.
       #
-      # Once the form has been created, it can be used like an image and drawn mulitple times with
+      # Once the form has been created, it can be used like an image and drawn multiple times with
       # the #xobject method. Note that the created form object is independent of this canvas and its
       # context object. This means it can also be used with other canvases.
       #
@@ -1781,7 +1781,7 @@ module HexaPDF
       #   canvas.line_width = 20
       #   canvas.xobject(form, at: [100, 100])                         # top right
       #
-      # See: PDF2.0 s8.8, s.8.10.1, HexaPDF::Type::Image, HexaPDF::Type::Form, HexaPDF::ImageLoader
+      # See: PDF2.0 s8.8, s8.10.1, HexaPDF::Type::Image, HexaPDF::Type::Form, HexaPDF::ImageLoader
       def xobject(obj, at:, width: nil, height: nil)
         unless obj.kind_of?(HexaPDF::Stream)
           obj = context.document.images.add(obj)
@@ -1958,7 +1958,7 @@ module HexaPDF
       # defaults to 0 if not changed.
       #
       # It is *only* used by HexaPDF when invoking #move_text_cursor with +offset+ set to +nil+.
-      # There are other PDF content stream operators that would be effected but those are not used
+      # There are other PDF content stream operators that would be affected but those are not used
       # by the canvas.
       #
       # Returns the current leading value (see GraphicsState#leading) when no argument is given.
@@ -1983,7 +1983,7 @@ module HexaPDF
       #   # visual example
       #   canvas.font("Helvetica", size: 10)
       #   canvas.leading = 15
-      #   canvas.text("This is an example text.\nwith a second\nand thrid line", at: [10, 150])
+      #   canvas.text("This is an example text.\nwith a second\nand third line", at: [10, 150])
       #
       # See: PDF2.0 s9.3.5, #move_text_cursor
       def leading(amount = nil, &bk)
@@ -2001,11 +2001,11 @@ module HexaPDF
       # The +mode+ parameter can be one of the following (also see TextRenderingMode):
       #
       # :fill or 0::
-      #     The text is filled (default)
+      #     The text is filled (default).
       # :stroke or 1::
       #     The text is stroked.
       # :fill_stroke or 2::
-      #     The test is filled, then stroked.
+      #     The text is filled, then stroked.
       # :invisible or 3::
       #     The text is neither filled nor stroked.
       # :fill_clip or 4::
@@ -2016,7 +2016,6 @@ module HexaPDF
       #     The text is filled, then stroked and added to the clipping path.
       # :clip or 7::
       #     The text is added to the clipping path.
-      # either be a valid integer or one of the symbols +:fill+, +:stroke+,
       #
       # Note that the return value is always a normalized text rendering mode value.
       #
@@ -2104,7 +2103,7 @@ module HexaPDF
       # and a new text object is begun.
       #
       # It is not necessary to invoke this method manually in most cases since it is automatically
-      # called when needed by other methods, i.e. the #text method.
+      # called when needed by other methods, e.g. the #text method.
       #
       # See: PDF2.0 s9.4.1, #end_text, #text
       def begin_text(force_new: false)
@@ -2120,7 +2119,7 @@ module HexaPDF
       # Ends the current text object and returns +self+.
       #
       # It is not necessary to invoke this method manually in most cases since it is automatically
-      # called when needed by other methods, i.e. when creating a new path.
+      # called when needed by other methods, e.g. when creating a new path.
       #
       # See: PDF2.0 s9.4.1, #begin_text
       def end_text
@@ -2249,7 +2248,7 @@ module HexaPDF
       #   canvas.font                              => current_font
       #   canvas.font(name, size: nil, **options)  => canvas
       #
-      # Specifies the font and optional the font size that should be used when showing text.
+      # Specifies the font and optionally the font size that should be used when showing text.
       #
       # A valid font size needs to be provided on the first invocation, otherwise an error is raised
       # (this is due to how setting a font works with PDFs).
@@ -2348,7 +2347,7 @@ module HexaPDF
       #
       # The text string may contain any valid Unicode newline separator and if so, multiple lines
       # are shown, using #leading for offsetting the lines. If no leading has been set, a leading
-      # equal to the font size will be set..
+      # equal to the font size will be set.
       #
       # Note that there are no provisions to make sure that all text is visible! So if the text
       # string is too long, it may be outside the cropped page and be cut off.
@@ -2357,7 +2356,7 @@ module HexaPDF
       #
       #   #>pdf
       #   canvas.font('Times', size: 12)
-      #   # Sets leading=12 because mulitple lines are drawn
+      #   # Sets leading=12 because multiple lines are drawn
       #   canvas.text("This is a \n    multiline text", at: [15, 150])
       #   # Starts right after the last text
       #   canvas.text(". Some more text\nafter the newline.")
@@ -2381,7 +2380,7 @@ module HexaPDF
       #
       # Low-level method for actually showing text on the canvas. Returns +self+.
       #
-      # The argument +glyphs+ needs to be a an array of glyph objects valid for the current font,
+      # The argument +glyphs+ needs to be an array of glyph objects valid for the current font,
       # optionally interspersed with numbers for kerning.
       #
       # Text is always shown at the current position of the text cursor, i.e. the origin of the text
@@ -2573,8 +2572,8 @@ module HexaPDF
       #
       # If the first argument is already an optional content group dictionary, it is used.
       # Otherwise, the first argument needs to be the name of the optional content group. In that
-      # case, the +use_existing_ocg+ specifies whether the first found optional content group with
-      # that name should be used or whether a new OCG should always be created.
+      # case, the +use_existing_ocg+ argument specifies whether the first found optional content
+      # group with that name should be used or whether a new OCG should always be created.
       #
       # If invoked without a block, a corresponding call to #end_optional_content must be done.
       # Otherwise the optional content sequence automatically ends when the block is finished.

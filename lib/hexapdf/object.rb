@@ -85,7 +85,7 @@ module HexaPDF
   # additional functionality.
   #
   # The methods #hash and #eql? are implemented so that objects of this class can be used as hash
-  # keys. Furthermore the implementation is compatible to the one of Reference, i.e. the hash of a
+  # keys. Furthermore the implementation is compatible with the one of Reference, i.e. the hash of a
   # PDF Object is the same as the hash of its corresponding Reference object.
   #
   # == Allowed PDF Object Values
@@ -104,7 +104,7 @@ module HexaPDF
   # * Indirect Object (mapped to this class)
   #
   # So working with PDF objects in HexaPDF is rather straightforward since the common Ruby objects
-  # can be used for most things, i.e. wrapping an plain Ruby object into an object of this class is
+  # can be used for most things, i.e. wrapping a plain Ruby object into an object of this class is
   # not necessary (except if it should become an indirect object).
   #
   # There are also some additional data structures built from these primitive ones. For example,

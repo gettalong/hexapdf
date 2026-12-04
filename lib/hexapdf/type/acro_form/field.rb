@@ -84,15 +84,15 @@ module HexaPDF
       # constant +INHERITABLE_FIELDS+ to all inheritable dictionary fields, including those from the
       # superclass.
       #
-      # Similarily, if additional flags are provided, the constant +FLAGS_BIT_MAPPING+ has to be set
-      # to combination of the superclass value of the constant and the mapping of flag names to bit
-      # indices.
+      # Similarly, if additional flags are provided, the constant +FLAGS_BIT_MAPPING+ has to be set
+      # to a combination of the superclass value of the constant and the mapping of flag names to
+      # bit indices.
       #
       # See: PDF2.0 s12.7.4.1
       class Field < Dictionary
 
         # Provides a #value method for hash that returns self so that a Hash can be used
-        # interchangably with a HexaPDF::Dictionary.
+        # interchangeably with a HexaPDF::Dictionary.
         module HashRefinement
           refine Hash do
             def value
@@ -197,9 +197,9 @@ module HexaPDF
         end
 
         # Returns the concrete field type (:button_field, :text_field, :choice_field or
-        # :signature_field) or +nil+ is no field type is set.
+        # :signature_field) or +nil+ if no field type is set.
         #
-        # In constrast to #field_type this method also considers the field flags and not just the
+        # In contrast to #field_type this method also considers the field flags and not just the
         # field type. This means that subclasses can return a more concrete name for the field type.
         #
         # Also see #field_type
@@ -246,7 +246,7 @@ module HexaPDF
         # Returns +true+ if this is a terminal field.
         def terminal_field?
           kids = self[:Kids]
-          # PDF 2.0 s12.7.4.2 clarifies how to do check for fields since PDF 1.7 isn't clear
+          # PDF 2.0 s12.7.4.2 clarifies how to check for fields since PDF 1.7 isn't clear
           kids.nil? || kids.empty? || kids.none? {|kid| kid.key?(:T) }
         end
 
@@ -269,13 +269,13 @@ module HexaPDF
         #
         # Yields each widget, i.e. visual representation, of this field.
         #
-        # Widgets can be associated to the field in three ways:
+        # Widgets can be associated with the field in three ways:
         #
         # 1. The widget can be embedded in the field itself.
         # 2. One or more widgets are defined as children of this field.
         # 3. Widgets of *another field instance with the same full field name*.
         #
-        # With the default of +direct_only+ being +true+, only the usual cases 1 and 2 are handled/
+        # With the default of +direct_only+ being +true+, only the usual cases 1 and 2 are handled.
         # If case 3 also needs to be handled, set +direct_only+ to +false+ or run the validation on
         # the main AcroForm object (HexaPDF::Document#acro_form) before using this method (this will
         # reduce case 3 to case 2).
@@ -380,8 +380,8 @@ module HexaPDF
         WIDGET_FIELDS = HexaPDF::Type::Annotations::Widget.each_field.map(&:first).uniq - [:Parent]
 
         # Returns a new dictionary object with all the widget annotation data that is stored
-        # directly in the field and adjust the references accordingly. If the field doesn't have any
-        # widget data, +nil+ is returned.
+        # directly in the field and adjusts the references accordingly. If the field doesn't have
+        # any widget data, +nil+ is returned.
         def extract_widget
           return unless embedded_widget?
           data = WIDGET_FIELDS.each_with_object({}) do |key, hash|

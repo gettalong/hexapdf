@@ -43,7 +43,7 @@ module HexaPDF
 
     # Represents a composite PDF font.
     #
-    # Composites fonts wrap a descendant CIDFont and use CIDs to identify glyphs. A CID can be
+    # Composite fonts wrap a descendant CIDFont and use CIDs to identify glyphs. A CID can be
     # encoded in one or more bytes and an associated CMap specifies how this encoding is done.
     # Composite fonts also allow for vertical writing mode and support TrueType as well as OpenType
     # fonts.
@@ -101,7 +101,7 @@ module HexaPDF
         descendant_font.embedded?
       end
 
-      # Returns the embeeded font file object or +nil+ if the font is not embedded.
+      # Returns the embedded font file object or +nil+ if the font is not embedded.
       def font_file
         descendant_font.font_file
       end

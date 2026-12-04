@@ -83,7 +83,7 @@ module HexaPDF
     #
     # * Standard style objects only allow font wrapper objects to be set via the Layout::Style#font
     #   method. This class makes usage easier by allowing strings or an array [name, options_hash]
-    #   to be used, like with e.g Content::Canvas#font. So to use Helvetica as font, one could just
+    #   to be used, like with e.g. Content::Canvas#font. So to use Helvetica as font, one could just
     #   do:
     #
     #     style.font = 'Helvetica'
@@ -112,8 +112,8 @@ module HexaPDF
     class Layout
 
       # This class is used when a box can contain child boxes and the creation of such boxes should
-      # be seemlessly doable when creating the parent node. It is yieled, for example, by Layout#box
-      # to collect the children for the created box.
+      # be seamlessly doable when creating the parent node. It is yielded, for example, by
+      # Layout#box to collect the children for the created box.
       #
       # A box can be added to the list of collected children in the following ways:
       #
@@ -207,7 +207,7 @@ module HexaPDF
       #
       # If the style +name+ does not exist yet and the argument +base+ specifies the name of another
       # style, that style is duplicated and used as basis for the style. This also means that the
-      # referenced +base+ style needs be defined first!
+      # referenced +base+ style needs to be defined first!
       #
       # The special name :base should be used for setting the base style which is used for the
       # +base+ argument when no specific style is specified.
@@ -316,7 +316,7 @@ module HexaPDF
 
       # Creates an inline box for use together with text fragments.
       #
-      # The +valign+ argument ist used to specify the vertical alignment of the box within the text
+      # The +valign+ argument is used to specify the vertical alignment of the box within the text
       # line. See HexaPDF::Layout::Line for details.
       #
       # If a box instance is provided as first argument, it is used. Otherwise the first argument
@@ -396,7 +396,7 @@ module HexaPDF
 
       # Creates a HexaPDF::Layout::TextBox for the given text.
       #
-      # This method is of the two main methods for creating text boxes, the other being
+      # This method is one of the two main methods for creating text boxes, the other being
       # #formatted_text_box.
       #
       # +width+, +height+::
@@ -415,7 +415,7 @@ module HexaPDF
       #
       # +box_style+::
       #     Sometimes it is necessary for the box to have a different style than the text, e.g. when
-      #     using overlays. In such a case use +box_style+ for specifiying the style of the box (a
+      #     using overlays. In such a case use +box_style+ for specifying the style of the box (a
       #     style name set via #style or anything Layout::Style::create accepts).
       #
       #     The +style+ together with the +style_properties+ will be used for the text style.
@@ -756,7 +756,7 @@ module HexaPDF
       #
       # The +style+ argument specifies the style to retrieve. It can either be a registered style
       # name (see #style), a hash with style properties or +nil+. In the latter case the registered
-      # style :base is used
+      # style :base is used.
       #
       # If the +properties+ hash is not empty, the retrieved style is duplicated and the properties
       # hash is applied to it.

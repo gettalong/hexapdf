@@ -60,7 +60,7 @@ module HexaPDF
           # The fixed entry that represents the table directory itself.
           SELF_ENTRY = Entry.new('DUMMY', 0, 0, 12)
 
-          # The type of file housed by the snft wrapper as a binary string. Two possible values are
+          # The type of file housed by the sfnt wrapper as a binary string. Two possible values are
           # 'true' or 0x00010000 for a TrueType font and 'OTTO' for an OpenType font.
           attr_reader :tag
 

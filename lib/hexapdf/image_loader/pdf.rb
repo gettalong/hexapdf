@@ -49,15 +49,15 @@ module HexaPDF
     # See: PDF2.0 s8.10
     module PDF
 
-      # The magic marker that tells us if the file/IO contains an PDF file.
+      # The magic marker that tells us if the file/IO contains a PDF file.
       MAGIC_FILE_MARKER = "%PDF-".b
 
       # :call-seq:
       #   PDF.handles?(filename)     -> true or false
       #   PDF.handles?(io)           -> true or false
       #
-      # Returns +true+ if the given file or IO stream can be handled, ie. if it contains an image
-      # in JPEG format.
+      # Returns +true+ if the given file or IO stream can be handled, i.e. if it contains a PDF
+      # file.
       def self.handles?(file_or_io)
         if file_or_io.kind_of?(String)
           File.read(file_or_io, 5, mode: 'rb') == MAGIC_FILE_MARKER

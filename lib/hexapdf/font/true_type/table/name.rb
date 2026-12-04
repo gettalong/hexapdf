@@ -90,10 +90,10 @@ module HexaPDF
             # The platform identifier code.
             attr_reader :platform_id
 
-            # The platform specific encoding identified.
+            # The platform specific encoding identifier.
             attr_reader :encoding_id
 
-            # The language identified.
+            # The language identifier.
             attr_reader :language_id
 
             # Create a new name record.

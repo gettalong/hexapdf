@@ -108,7 +108,7 @@ module HexaPDF
   # chunks or a whole stream at once, depending on the memory restrictions and to create flexible
   # filter pipelines.
   #
-  # It also allows the easy re-processing of a stream without first decoding and the encoding it.
+  # It also allows the easy re-processing of a stream without first decoding and then encoding it.
   # Such functionality is useful, for example, when a PDF file should be decrypted and streams
   # compressed in one step.
   #

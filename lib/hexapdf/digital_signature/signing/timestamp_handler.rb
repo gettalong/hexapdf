@@ -47,8 +47,8 @@ module HexaPDF
       # document. It is registered under the :timestamp name.
       #
       # The timestamp is provided by a timestamp authority and establishes the document contents at
-      # the time indicated in the timestamp. Timestamping a PDF document is usually done in context
-      # of long term validation but can also be done standalone.
+      # the time indicated in the timestamp. Timestamping a PDF document is usually done in the
+      # context of long term validation but can also be done standalone.
       #
       # == Usage
       #
@@ -87,7 +87,7 @@ module HexaPDF
         # The size of the serialized signature that should be reserved.
         #
         # If this attribute has not been set, an empty string will be signed using #sign to
-        # determine the signature size. Note thtat this will contact the TSA server!
+        # determine the signature size. Note that this will contact the TSA server!
         #
         # The size needs to be at least as big as the final signature, otherwise signing results in
         # an error.

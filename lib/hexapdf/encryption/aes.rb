@@ -77,7 +77,7 @@ module HexaPDF
         # vector.
         #
         # The data is padded using the PKCS#5 padding scheme and the initialization vector is
-        # prepended to the encrypted data,
+        # prepended to the encrypted data.
         #
         # See: PDF2.0 s7.6.3
         def encrypt(key, data)
@@ -171,7 +171,7 @@ module HexaPDF
 
         private
 
-        # Pads the data to a muliple of BLOCK_SIZE using the PKCS#5 padding scheme and returns the
+        # Pads the data to a multiple of BLOCK_SIZE using the PKCS#5 padding scheme and returns the
         # result.
         #
         # See: PDF2.0 s7.6.3

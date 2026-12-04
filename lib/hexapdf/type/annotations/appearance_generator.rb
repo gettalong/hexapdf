@@ -240,7 +240,7 @@ module HexaPDF
           # rectangle is the one with the differences applied to /Rect.
           #
           # If the differences array doesn't exist, we assume that the /Rect is the rectangle we
-          # want to draw, with the line width split on both side (like with Canvas#rectangle). In
+          # want to draw, with the line width split on both sides (like with Canvas#rectangle). In
           # this case we need to update /Rect accordingly so that the line width on the outside is
           # correctly shown.
           line_width_adjustment = border_style.width / 2.0

@@ -61,7 +61,7 @@ module HexaPDF
           # The typographic line gap (as intended by the font designer).
           attr_accessor :line_gap
 
-          # The maxium advance width (computed value).
+          # The maximum advance width (computed value).
           attr_accessor :advance_width_max
 
           # The minimum left side bearing (computed value).
@@ -82,7 +82,8 @@ module HexaPDF
           # See #caret_slope_rise.
           attr_accessor :caret_slope_run
 
-          # The amount by which a slanted highlight on a glyph needs (0 for non-slanted fonts).
+          # The amount by which a slanted highlight on a glyph needs to be shifted (0 for
+          # non-slanted fonts).
           attr_accessor :caret_offset
 
           # The number of horizontal metrics defined in the 'hmtx' table.

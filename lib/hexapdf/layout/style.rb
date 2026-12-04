@@ -178,7 +178,7 @@ module HexaPDF
         #
         # * If a Quad is provided, its values are used.
         #
-        # * If an array is provided, it depends on the number of elemens in it:
+        # * If an array is provided, it depends on the number of elements in it:
         #
         #   * One value: All attributes are set to the same value.
         #   * Two values: Top and bottom are set to the first value, left and right to the second
@@ -259,7 +259,7 @@ module HexaPDF
         #
         # * If a Corners object is provided, its values are used.
         #
-        # * If an array is provided, it depends on the number of elemens in it:
+        # * If an array is provided, it depends on the number of elements in it:
         #
         #   * One value: All corners are set to the same value.
         #   * Two values: Top-left and bottom-right are set to the first value, top-right and
@@ -901,7 +901,7 @@ module HexaPDF
         # The array holding all raw layer definitions.
         attr_reader :layers
 
-        # Creates a new Layers object popuplated with the given +layers+.
+        # Creates a new Layers object populated with the given +layers+.
         def initialize(layers = nil)
           @layers = []
           layers&.each {|name, options| add(name, **(options || {})) }
@@ -921,7 +921,7 @@ module HexaPDF
         #
         # The layer object can either be specified as a block or by reference to a configured layer
         # object in 'style.layers_map'. In this case +name+ is used as the reference and the options
-        # are passed to layer object if it needs initialization.
+        # are passed to the layer object if it needs initialization.
         def add(name = nil, **options, &block)
           if block_given? || name.kind_of?(Proc)
             @layers << (block || name)
@@ -1062,7 +1062,7 @@ module HexaPDF
       # * If +style+ is already a Style object, it is just returned.
       #
       # * If +style+ is a hash, a new Style object with the style properties specified by the hash
-      # * is created.
+      #   is created.
       #
       # * If +style+ is +nil+, a new Style object with only default values is created.
       def self.create(style)
@@ -1167,7 +1167,7 @@ module HexaPDF
       #
       # Specifies whether the bold variant of the font is used.
       #
-      # Note that this property only has affect if #font is not already set to a font wrapper
+      # Note that this property only has an effect if #font is not already set to a font wrapper
       # object and if it is set explicitly (i.e. #font_bold? returns +true+).
       #
       # See #font, #font_italic
@@ -1188,7 +1188,7 @@ module HexaPDF
       #
       # Specifies whether the italic variant of the font is used.
       #
-      # Note that this property only has affect if #font is not already set to a font wrapper
+      # Note that this property only has an effect if #font is not already set to a font wrapper
       # object and if it is set explicitly (i.e. #font_italic? returns +true+).
       #
       # See #font, #font_bold.
@@ -1222,7 +1222,7 @@ module HexaPDF
       # :call-seq:
       #   line_height(size = nil)
       #
-      # The font size used for line height calculations, default is +nil+ meaing it defaults to
+      # The font size used for line height calculations, default is +nil+ meaning it defaults to
       # #font_size.
       #
       # This value should never be smaller than the font size since this would lead to overlapping
@@ -1299,7 +1299,7 @@ module HexaPDF
       # The font features (e.g. kerning, ligatures, ...) that should be applied by the shaping
       # engine, defaults to the empty hash {} (i.e. no font features are applied).
       #
-      # Each feature can either be activated using `true` as value, deactivated using `false` as
+      # Each feature can either be activated using +true+ as value, deactivated using +false+ as
       # value or set to a specific mode using an integer. What is actually supported depends on the
       # used shaping engine.
       #
@@ -1517,7 +1517,7 @@ module HexaPDF
       #   stroke_cap_style(style = nil)
       #
       # The line cap style used for stroking operations (e.g. text outlines), defaults to :butt. The
-      # returned values is always a normalized line cap style value.
+      # returned value is always a normalized line cap style value.
       #
       # See: HexaPDF::Content::Canvas#line_cap_style
       #
@@ -1533,7 +1533,7 @@ module HexaPDF
       #   stroke_join_style(style = nil)
       #
       # The line join style used for stroking operations (e.g. text outlines), defaults to :miter.
-      # The returned values is always a normalized line joine style value.
+      # The returned value is always a normalized line join style value.
       #
       # See: HexaPDF::Content::Canvas#line_join_style
       #
@@ -1584,9 +1584,9 @@ module HexaPDF
       #
       # Possible values:
       #
-      # :left::    Left-align the text, i.e. the right side is rugged.
+      # :left::    Left-align the text, i.e. the right side is ragged.
       # :center::  Center the text horizontally.
-      # :right::   Right-align the text, i.e. the left side is rugged.
+      # :right::   Right-align the text, i.e. the left side is ragged.
       # :justify:: Justify the text, except for those lines that end in a hard line break.
       #
       # Examples:
@@ -2309,7 +2309,7 @@ module HexaPDF
           calculated_text_rise
       end
 
-      # Returns the width of the item scaled appropriately (by taking font size, characters spacing,
+      # Returns the width of the item scaled appropriately (by taking font size, character spacing,
       # word spacing and horizontal scaling into account).
       #
       # The item may be a (singleton) glyph object or an integer/float, i.e. items that can appear

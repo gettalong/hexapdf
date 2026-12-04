@@ -282,7 +282,7 @@ module HexaPDF
       end
 
       # Iterates over all non-push button fields in page order. If a field appears on multiple
-      # pages, it is only yielded on the first page if +with_seen+ is +false.
+      # pages, it is only yielded on the first page if +with_seen+ is +false+.
       def each_field(doc, with_seen: false) # :yields: page, page_index, field
         seen = {}
 

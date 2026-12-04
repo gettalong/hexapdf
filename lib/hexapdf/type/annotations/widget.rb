@@ -129,7 +129,7 @@ module HexaPDF
 
           # The kind of marker that is shown inside the widget.
           #
-          # Radion buttons and check boxes::
+          # Radio buttons and check boxes::
           #     Can either be one of the symbols +:check+, +:circle+, +:cross+, +:diamond+,
           #     +:square+ or +:star+, or a one character string. The latter is interpreted using the
           #     ZapfDingbats font.
@@ -137,7 +137,7 @@ module HexaPDF
           #     If an empty string is set, it is treated as if +nil+ was set, i.e. it shows the
           #     default marker for the field type.
           #
-          # Push buttons:
+          # Push buttons::
           #     The caption string.
           attr_reader :style
 
@@ -186,7 +186,7 @@ module HexaPDF
         #
         # Note: The marker is called "normal caption" in the PDF 2.0 spec and the /CA entry of the
         # associated appearance characteristics dictionary. The marker size and color are set using
-        # the /DA key on the widget (although /DA is not defined for widget, this is how Acrobat
+        # the /DA key on the widget (although /DA is not defined for widgets, this is how Acrobat
         # does it).
         #
         # See: PDF2.0 s12.5.6.19 and s12.7.4.3

@@ -51,7 +51,7 @@ module HexaPDF
     module VariantFromName
 
       # Returns a font wrapper for the given font by splitting the font name into the font name part
-      # and variant selector part. If the the resulting font cannot be resolved, +nil+ is returned.
+      # and variant selector part. If the resulting font cannot be resolved, +nil+ is returned.
       #
       # A font name should have the form 'Fontname selector' where selector can be 'bold', 'italic'
       # or 'bold_italic', for example 'Helvetica bold'.

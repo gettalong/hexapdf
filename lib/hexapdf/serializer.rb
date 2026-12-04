@@ -77,7 +77,7 @@ module HexaPDF
   #   TrueClass                => serialize_trueclass
   #   HexaPDF::Object          => serialize_hexapdf_object
   #
-  # If no serialization method for a specific class is found, the ancestors classes are tried.
+  # If no serialization method for a specific class is found, the ancestor classes are tried.
   #
   # See: PDF2.0 s7.3
   class Serializer
@@ -291,8 +291,8 @@ module HexaPDF
       "(#{obj})"
     end
 
-    # The ISO PDF specification differs in respect to the supported date format. When converting
-    # to a date string, a format suitable for both is output.
+    # The ISO PDF specification differs from Adobe's specification with respect to the supported
+    # date format. When converting to a date string, a format suitable for both is output.
     #
     # See: PDF2.0 s7.9.4, ADB1.7 3.8.3
     def serialize_time(obj)
@@ -318,7 +318,7 @@ module HexaPDF
     private
 
     # Uses #serialize_hexapdf_reference if it is an indirect object, otherwise just serializes
-    # the objects value.
+    # the object's value.
     def serialize_hexapdf_object(obj)
       if obj.indirect? && (obj != @object || @in_object)
         serialize_hexapdf_reference(obj)
@@ -335,7 +335,7 @@ module HexaPDF
       "#{obj.oid} #{obj.gen} R"
     end
 
-    # Serializes the streams dictionary and its stream.
+    # Serializes the stream's dictionary and its stream.
     #
     # See: PDF2.0 s7.3.8
     def serialize_hexapdf_stream(obj)

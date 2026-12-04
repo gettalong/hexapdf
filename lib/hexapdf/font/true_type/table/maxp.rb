@@ -56,7 +56,7 @@ module HexaPDF
           # The maximum number of points in a non-compound glyph.
           attr_accessor :max_points
 
-          # The maximum number of contours in a non-computed glyph.
+          # The maximum number of contours in a non-compound glyph.
           attr_accessor :max_contours
 
           # The maximum number of points in a compound glyph.
@@ -74,7 +74,7 @@ module HexaPDF
           # The maximum number of FDEFs (function definitions).
           attr_accessor :max_function_defs
 
-          # The maximum number of IDEFs (instruction defintions).
+          # The maximum number of IDEFs (instruction definitions).
           attr_accessor :max_instruction_defs
 
           # The maximum number of elements on the stack, i.e. the stack depth.

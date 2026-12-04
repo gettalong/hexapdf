@@ -114,7 +114,7 @@ module HexaPDF
         self
       end
 
-      # Scales this matrix by +sx+ units horizontally and +y+ units vertically and returns it.
+      # Scales this matrix by +sx+ units horizontally and +sy+ units vertically and returns it.
       #
       # This is equal to premultiply(sx, 0, 0, sy, 0, 0).
       def scale(sx, sy)
@@ -127,7 +127,7 @@ module HexaPDF
 
       # Rotates this matrix by an angle of +q+ degrees and returns it.
       #
-      # This equal to premultiply(cos(rad(q)), sin(rad(q)), -sin(rad(q)), cos(rad(q)), x, y).
+      # This is equal to premultiply(cos(rad(q)), sin(rad(q)), -sin(rad(q)), cos(rad(q)), x, y).
       def rotate(q)
         cq = Math.cos(deg_to_rad(q))
         sq = Math.sin(deg_to_rad(q))
@@ -142,7 +142,7 @@ module HexaPDF
         premultiply(1, Math.tan(deg_to_rad(a)), Math.tan(deg_to_rad(b)), 1, 0, 0)
       end
 
-      # Transforms this matrix by premultiplying it with the given one (ie. given*this) and
+      # Transforms this matrix by premultiplying it with the given one (i.e. given*this) and
       # returns it.
       def premultiply(a, b, c, d, e, f)
         a1 = a * @a + b * @c

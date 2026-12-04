@@ -59,7 +59,7 @@ module HexaPDF
     #   doc.task(:import_pages, source: source_doc, pages: [1..-2])
     module ImportPages
 
-      # Performs the necessary steps to import the pages from the +source+ docment into the target
+      # Performs the necessary steps to import the pages from the +source+ document into the target
       # document +doc+. Returns the imported pages.
       #
       # +source+::

@@ -92,7 +92,7 @@ module HexaPDF
         font_file
       end
 
-      # Returns the embeeded font file object or +nil+ if the font is not embedded.
+      # Returns the embedded font file object or +nil+ if the font is not embedded.
       def font_file
         dict = self[:FontDescriptor]
         dict && (dict[:FontFile] || dict[:FontFile2] || dict[:FontFile3])

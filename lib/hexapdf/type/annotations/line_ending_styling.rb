@@ -81,7 +81,7 @@ module HexaPDF
         # Possible line ending styles (the first one is the HexaPDF name, the second the PDF name):
         #
         # :square or :Square::
-        #     A square filled with the annotation's interior colour, if any.
+        #     A square filled with the annotation's interior color, if any.
         #
         #       #>pdf-small-hide
         #       doc.annotations.
@@ -91,7 +91,7 @@ module HexaPDF
         #         regenerate_appearance
         #
         # :circle or :Circle::
-        #     A circle filled with the annotation’s interior colour, if any.
+        #     A circle filled with the annotation's interior color, if any.
         #
         #       #>pdf-small-hide
         #       doc.annotations.
@@ -101,7 +101,7 @@ module HexaPDF
         #         regenerate_appearance
         #
         # :diamond or :Diamond::
-        #     A diamond shape filled with the annotation’s interior colour, if any.
+        #     A diamond shape filled with the annotation's interior color, if any.
         #
         #       #>pdf-small-hide
         #       doc.annotations.
@@ -122,8 +122,8 @@ module HexaPDF
         #
         # :closed_arrow or :ClosedArrow::
         #     Two short lines meeting in an acute angle as in the +:open_arrow+ style and connected
-        #     by a third line to form a triangular closed arrowhead filled with the annotation’s
-        #     interior colour, if any.
+        #     by a third line to form a triangular closed arrowhead filled with the annotation's
+        #     interior color, if any.
         #
         #       #>pdf-small-hide
         #       doc.annotations.

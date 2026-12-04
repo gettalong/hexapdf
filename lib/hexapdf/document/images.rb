@@ -42,9 +42,9 @@ module HexaPDF
     # This class provides methods for managing the images embedded in a PDF file. It is available
     # through the HexaPDF::Document#images method.
     #
-    # Images themselves are represented by the HexaPDF::Type::Image class.Since an image can be used
-    # as a mask for another image, not all image objects found in a PDF are really used as images.
-    # Such cases are all handled by this class automatically.
+    # Images themselves are represented by the HexaPDF::Type::Image class. Since an image can be
+    # used as a mask for another image, not all image objects found in a PDF are really used as
+    # images.  Such cases are all handled by this class automatically.
     class Images
 
       include Enumerable
@@ -86,7 +86,7 @@ module HexaPDF
       # Iterates over all images in the PDF document.
       #
       # Note that only real images are yielded which means, for example, that images used as soft
-      # mask are not.
+      # masks are not.
       def each(&block)
         images = @document.each.select do |obj|
           next unless obj.kind_of?(HexaPDF::Dictionary)

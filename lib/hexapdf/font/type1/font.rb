@@ -122,7 +122,7 @@ module HexaPDF
 
         # Returns a set of features this font supports.
         #
-        # For Type1 fonts, the features that may be available :kern and :liga.
+        # For Type1 fonts, the features that may be available are :kern and :liga.
         def features
           @features ||= Set.new.tap do |set|
             set << :kern unless metrics.kerning_pairs.empty?

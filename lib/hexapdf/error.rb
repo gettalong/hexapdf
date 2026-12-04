@@ -42,12 +42,12 @@ module HexaPDF
   # Raised when the PDF is invalid and can't be read correctly.
   class MalformedPDFError < Error
 
-    # The byte position in the PDF file where the error occured.
+    # The byte position in the PDF file where the error occurred.
     attr_accessor :pos
 
     # Creates a new malformed PDF error object for the given exception message.
     #
-    # The byte position where the error occured can either be given via the +pos+ argument or later
+    # The byte position where the error occurred can either be given via the +pos+ argument or later
     # via the #pos accessor but must be set before the exception message is retrieved.
     def initialize(message, pos: nil)
       super(message)

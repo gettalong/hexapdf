@@ -57,7 +57,7 @@ module HexaPDF
     # column. By default a cell has a solid, black, 1pt border and a padding of 5pt on all sides.
     #
     # It is important to note that the drawing of cell borders (just the drawing, size calculations
-    # are done as usual) are handled differently from standard box borders. While standard box
+    # are done as usual) is handled differently from standard box borders. While standard box
     # borders are drawn inside the box, cell borders are drawn on the bounds of the box. This means
     # that, visually, the borders of adjoining cells overlap, with the borders of cells to the right
     # and bottom being on top.
@@ -139,7 +139,7 @@ module HexaPDF
     #
     # While the width of a cell is determined by the #column_widths array, the height is
     # automatically determined during fitting of the content. However, it is also possible to use a
-    # fixed height (only if the actual content is smaller or equal than it):
+    # fixed height (only if the actual content is smaller than or equal to it):
     #
     #  #>pdf-composer
     #  cells = [[{content: layout.text('A'), min_height: 5}, layout.text('B')],
@@ -204,7 +204,7 @@ module HexaPDF
         # The number of columns this cell spans.
         attr_reader :col_span
 
-        # The boxes to layout inside this cell.
+        # The boxes to lay out inside this cell.
         #
         # This may either be +nil+ (if the cell has no content), a single Box instance or an array
         # of Box instances.
@@ -337,7 +337,7 @@ module HexaPDF
       #
       #   +:row_span+:: An integer specifying the number of rows this cell should span.
       #
-      #   +:col_span+:: An integer specifying the number of columsn this cell should span.
+      #   +:col_span+:: An integer specifying the number of columns this cell should span.
       #
       #   +:min_height+:: A number specifying the minimum height of the table cell.
       #

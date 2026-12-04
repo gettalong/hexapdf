@@ -129,7 +129,7 @@ module HexaPDF
     end
 
     # Defines all available line join styles as constants. Each line join style is an instance of
-    # NamedValue, see ::normalize For use with e.g. Canvas#line_join_style.
+    # NamedValue, see ::normalize. For use with e.g. Canvas#line_join_style.
     #
     # See: PDF2.0 s8.4.3.4
     module LineJoinStyle
@@ -246,7 +246,7 @@ module HexaPDF
       # The dash phase.
       attr_reader :phase
 
-      # Inititalizes the line dash pattern with the given +array+ and +phase+.
+      # Initializes the line dash pattern with the given +array+ and +phase+.
       #
       # The argument +phase+ must be non-negative and the numbers in the +array+ must be
       # non-negative and must not all be zero.
@@ -294,14 +294,14 @@ module HexaPDF
       # Colors should be represented solely with respect to the light source.
       ABSOLUTE_COLORIMETRIC = :AbsoluteColorimetric
 
-      # Colous should be represented with respect to the combination of the light source and the
+      # Colors should be represented with respect to the combination of the light source and the
       # output medium's white point.
       RELATIVE_COLORIMETRIC = :RelativeColorimetric
 
       # Colors should be represented in a manner that preserves or emphasizes saturation.
       SATURATION = :Saturation
 
-      # Colous should be represented in a manner that provides a pleasing perceptual appearance.
+      # Colors should be represented in a manner that provides a pleasing perceptual appearance.
       PERCEPTUAL = :Perceptual
 
     end
@@ -540,7 +540,7 @@ module HexaPDF
 
       # The text knockout, a boolean value.
       #
-      # It specifies whether each glyph should be treated as separate elementary object for the
+      # It specifies whether each glyph should be treated as a separate elementary object for the
       # purpose of color compositing in the transparent imaging model (knockout = +false+) or if
       # all glyphs together are treated as one elementary object (knockout = +true+).
       attr_accessor :text_knockout

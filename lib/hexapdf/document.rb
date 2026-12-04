@@ -74,7 +74,7 @@ end
 # * HexaPDF::Type::AcroForm::Form is the entry point for working with interactive forms.
 # * HexaPDF::Type::Outline has information on working with outlines/bookmarks.
 # * HexaPDF::Encryption provides information on how encryption works.
-# * HexaPDF::DigitalSignature is the entry point for working with digital signaturs.
+# * HexaPDF::DigitalSignature is the entry point for working with digital signatures.
 module HexaPDF
 
   autoload(:Composer, 'hexapdf/composer')
@@ -219,7 +219,7 @@ module HexaPDF
     #   doc.object?(ref)    -> true or false
     #   doc.object?(oid)    -> true or false
     #
-    # Returns +true+ if the the document contains an indirect object for the given exact reference
+    # Returns +true+ if the document contains an indirect object for the given exact reference
     # (see Reference) or for the given object number.
     #
     # Even though this method might return +true+ for some references, #object may return +nil+
@@ -288,7 +288,7 @@ module HexaPDF
     #   doc.dispatch_message(:complete_objects)
     #   doc.validate
     #
-    # This ensures that the source document has all the necessary PDF structures set-up correctly.
+    # This ensures that the source document has all the necessary PDF structures set up correctly.
     #
     # See: Importer
     def import(obj)
@@ -303,7 +303,7 @@ module HexaPDF
     # necessary.
     #
     # The class of the returned object is always a subclass of HexaPDF::Object (or of
-    # HexaPDF::Stream if +stream+ is given). Which subclass is used, depends on the values of the
+    # HexaPDF::Stream if +stream+ is given). Which subclass is used depends on the values of the
     # +type+ and +subtype+ options as well as on the 'object.type_map' and 'object.subtype_map'
     # global configuration options:
     #
@@ -430,7 +430,7 @@ module HexaPDF
     #
     # If +only_current+ is +true+, only the current version of each object is yielded, otherwise all
     # objects from all revisions. *Note* that it is normally not necessary or useful to retrieve all
-    # objects from all revisions and if it is still done that care has to be taken to avoid an
+    # objects from all revisions and if it is still done, care has to be taken to avoid an
     # invalid document state.
     #
     # If +only_loaded+ is +true+, only the already loaded objects are yielded.
@@ -489,7 +489,7 @@ module HexaPDF
       @cache.key?(pdf_data) && @cache[pdf_data].key?(key)
     end
 
-    # Clears all cached data or, if a Object::PDFData object is given, just the cache for this one
+    # Clears all cached data or, if an Object::PDFData object is given, just the cache for this one
     # object.
     #
     # It is *not* recommended to clear the whole cache! Better clear the cache for individual PDF
@@ -724,7 +724,7 @@ module HexaPDF
     #   doc.dispatch_message(:complete_objects)
     #   doc.validate
     #
-    # This ensures that all the necessary PDF structures set-up correctly.
+    # This ensures that all the necessary PDF structures are set up correctly.
     def duplicate
       dest = HexaPDF::Document.new
       dupped_trailer = HexaPDF::Importer.copy(dest, trailer, allow_all: true)

@@ -40,7 +40,7 @@ module HexaPDF
   module Type
     module Actions
 
-      # Represents an URI action dictionary, mostly used for opening Internet pages.
+      # Represents a URI action dictionary, mostly used for opening Internet pages.
       #
       # See: PDF2.0 s12.6.4.8
       class URI < Action

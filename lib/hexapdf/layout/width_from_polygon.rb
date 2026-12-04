@@ -64,7 +64,7 @@ module HexaPDF
       # Calculates the width specification for the area between the horizontal lines at y1 < y2.
       #
       # The following algorithm is used: Given y1 < y2 as the horizontal lines between which text
-      # should be layed out, and a polygon set p that is not self-intersecting but may have
+      # should be laid out, and a polygon set p that is not self-intersecting but may have
       # arbitrarily nested holes:
       #
       # * Get all segments of the polygon set in sequence, removing the horizontal segments in the
@@ -160,7 +160,7 @@ module HexaPDF
             # either polygon completely inside or just the top/bottom part, handle the same
             temp_result[0][2] = :crossed_top
           elsif temp_result[0][2] != :crossed_both && temp_result[-1][2] != :crossed_both
-            # Handle case where first and last segments only crosses one line
+            # Handle case where first and last segments only cross one line
             temp_result[0][0] = temp_result[-1][0] if temp_result[0][0] > temp_result[-1][0]
             temp_result[0][1] = temp_result[-1][1] if temp_result[0][1] < temp_result[-1][1]
             temp_result[0][2] = :crossed_both if temp_result[0][2] != temp_result[-1][2]

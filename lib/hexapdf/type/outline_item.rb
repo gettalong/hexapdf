@@ -171,8 +171,7 @@ module HexaPDF
       #   item.destination(value)      -> destination
       #
       # Returns the item's destination if no argument is given. Otherwise sets the destination to
-      # the given value (see HexaPDF::Document::Destinations#use_or_create for the posssible
-      # values).
+      # the given value (see HexaPDF::Document::Destinations#use_or_create for the possible values).
       #
       # If an action is set, the destination has to be unset; and vice versa. So when setting a
       # destination value, the action is automatically deleted.
@@ -203,7 +202,7 @@ module HexaPDF
         end
       end
 
-      # Returns the outline level this item is one.
+      # Returns the outline level this item is on.
       #
       # The level of the items in the main outline dictionary, the root level, is 1.
       #
@@ -262,7 +261,7 @@ module HexaPDF
       #
       #     Specifies the destination that should be activated when clicking on the outline item.
       #     See HexaPDF::Document::Destinations#use_or_create for details. The argument :action
-      #     takes precedence if it is also specified,
+      #     takes precedence if it is also specified.
       #
       # action::
       #
@@ -292,7 +291,7 @@ module HexaPDF
       # flags::
       #
       #     An array of font variants (possible values are :bold and :italic) to set for the outline
-      #     item text, see #flags for detail. Default is to use no variant.
+      #     item text, see #flags for details. Default is to use no variant.
       #
       # Examples:
       #

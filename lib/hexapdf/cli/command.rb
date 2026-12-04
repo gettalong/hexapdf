@@ -167,8 +167,9 @@ module HexaPDF
         end
       end
 
-      # Checks whether the given output file exists and ask whether to overwrite the output file if
-      # it does. If HexaPDF::CLI#force is set, a possibly existing output file is always overwritten.
+      # Checks whether the given output file exists and asks whether to overwrite the output file if
+      # it does. If HexaPDF::CLI#force is set, a possibly existing output file is always
+      # overwritten.
       def maybe_raise_on_existing_file(filename)
         if !command_parser.force && File.exist?(filename)
           response = read_from_console("Output file '#{filename}' already exists - overwrite? (y/n)")

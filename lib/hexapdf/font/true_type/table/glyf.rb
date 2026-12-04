@@ -94,7 +94,7 @@ module HexaPDF
               parse_compound_glyph if compound?
             end
 
-            # Returns +true+ if this a compound glyph.
+            # Returns +true+ if this is a compound glyph.
             def compound?
               number_of_contours < 0
             end

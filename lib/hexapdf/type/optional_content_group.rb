@@ -168,7 +168,7 @@ module HexaPDF
       define_field :Intent, type: [Symbol, PDFArray], default: :View
       define_field :Usage,  type: :XXOCUsage
 
-      # Returns +true+ since optional content group dictionaries objects must always be indirect.
+      # Returns +true+ since optional content group dictionaries must always be indirect.
       def must_be_indirect?
         true
       end
@@ -270,7 +270,7 @@ module HexaPDF
       #   ocg.language(lang, preferred: false)  -> language_info
       #
       # Returns the language dictionary (see OptionalContentUsage::Language) or +nil+ if no argument
-      # is given. Otherwise sets the langauge using the given values.
+      # is given. Otherwise sets the language using the given values.
       #
       # The language dictionary describes the language of the content controlled by the OCG. The
       # string +lang+ needs to be a language tag as defined in BCP 47 (e.g. 'en' or 'de-AT'). If
@@ -385,7 +385,7 @@ module HexaPDF
       # Returns the page element type if no argument is given. Otherwise sets the page element type
       # using the given value.
       #
-      # When set, the page element declares that the OCG contains a pagination artificat. The symbol
+      # When set, the page element declares that the OCG contains a pagination artifact. The symbol
       # argument +subtype+ can either be :HF (header/footer), :FG (foreground image or graphics),
       # :BG (background image or graphics), or :L (logo).
       def page_element(subtype = nil)

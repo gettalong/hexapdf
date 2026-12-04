@@ -42,7 +42,7 @@ module HexaPDF
     #
     # It can either be used directly or through the HexaPDF::Composer#image method.
     #
-    # How an image is displayed inside an image box, depends on whether the +width+ and/or +height+
+    # How an image is displayed inside an image box depends on whether the +width+ and/or +height+
     # of the box has been set:
     #
     # * If one of them has been set, the other is adjusted to retain the image ratio.

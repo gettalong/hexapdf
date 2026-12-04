@@ -46,7 +46,7 @@ module HexaPDF
     # location and a magnification factor. See Destination for details.
     #
     # Such destinations may be directly specified where needed, e.g. for link annotations, or they
-    # may be named and later referenced through the name. This class allows to create destinations
+    # may be named and later referenced through the name. This class allows creating destinations
     # with or without a name.
     #
     # See: PDF2.0 s12.3.2
@@ -345,7 +345,7 @@ module HexaPDF
       # Creates a new fit page horizontal destination array for the given arguments and returns it
       # or, in case a name is given, the name.
       #
-      # The arguments +page and +top+ are described in detail in the Destination class description.
+      # The arguments +page+ and +top+ are described in detail in the Destination class description.
       #
       # If the argument +name+ is given, the created destination array is added to the destinations
       # name tree under that name for reuse later, overwriting an existing entry if there is one.
@@ -361,7 +361,8 @@ module HexaPDF
       # Creates a new fit page vertical destination array for the given arguments and returns it or,
       # in case a name is given, the name.
       #
-      # The arguments +page and +left+ are described in detail in the Destination class description.
+      # The arguments +page+ and +left+ are described in detail in the Destination class
+      # description.
       #
       # If the argument +name+ is given, the created destination array is added to the destinations
       # name tree under that name for reuse later, overwriting an existing entry if there is one.
@@ -411,7 +412,7 @@ module HexaPDF
       # Creates a new fit bounding box horizontal destination array for the given arguments and
       # returns it or, in case a name is given, the name.
       #
-      # The arguments +page and +top+ are described in detail in the Destination class description.
+      # The arguments +page+ and +top+ are described in detail in the Destination class description.
       #
       # If the argument +name+ is given, the created destination array is added to the destinations
       # name tree under that name for reuse later, overwriting an existing entry if there is one.
@@ -427,7 +428,8 @@ module HexaPDF
       # Creates a new fit bounding box vertical destination array for the given arguments and
       # returns it or, in case a name is given, the name.
       #
-      # The arguments +page and +left+ are described in detail in the Destination class description.
+      # The arguments +page+ and +left+ are described in detail in the Destination class
+      # description.
       #
       # If the argument +name+ is given, the created destination array is added to the destinations
       # name tree under that name for reuse later, overwriting an existing entry if there is one.

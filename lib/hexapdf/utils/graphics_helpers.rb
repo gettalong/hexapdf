@@ -43,15 +43,15 @@ module HexaPDF
       module_function
 
       # Calculates and returns the requested dimensions for the rectangular object with the given
-      # +width+ and +height+ based on the following: options:
+      # +width+ and +height+ based on the following options:
       #
       # +rwidth+::
       #     The requested width. If +rheight+ is not specified, it is chosen so that the aspect
-      #     ratio is maintained. In case of +width+ begin zero, +height+ is used for the height.
+      #     ratio is maintained. In case of +width+ being zero, +height+ is used for the height.
       #
       # +rheight+::
       #     The requested height. If +rwidth+ is not specified, it is chosen so that the aspect
-      #     ratio is maintained. In case of +height+ begin zero, +width+ is used for the width.
+      #     ratio is maintained. In case of +height+ being zero, +width+ is used for the width.
       def calculate_dimensions(width, height, rwidth: nil, rheight: nil)
         if rwidth && rheight
           [rwidth, rheight]

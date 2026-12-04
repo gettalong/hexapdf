@@ -198,7 +198,7 @@ module HexaPDF
       #
       # Raises an error if the image format is not supported.
       #
-      # The output format and extension depends on the image type as returned by the #info method:
+      # The output format and extension depend on the image type as returned by the #info method:
       #
       # :jpeg:: Saved as a JPEG file with the extension '.jpg'
       # :jp2:: Saved as a JPEG2000 file with the extension '.jpx'

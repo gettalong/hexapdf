@@ -41,7 +41,7 @@ module HexaPDF
   # Contains various helper methods for testing HexaPDF
   module TestUtils
 
-    # Can be used to to record operators parsed from content streams.
+    # Can be used to record operators parsed from content streams.
     class OperatorRecorder < HexaPDF::Content::Processor
 
       undef :paint_xobject

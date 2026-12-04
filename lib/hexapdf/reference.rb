@@ -47,7 +47,7 @@ module HexaPDF
   # anymore!
   #
   # The methods #hash and #eql? are implemented so that objects of this class can be used as hash
-  # keys. Furthermore the implementation is compatible to the one of Object, i.e. the hash of a
+  # keys. Furthermore the implementation is compatible with the one of Object, i.e. the hash of a
   # Reference object is the same as the hash of an indirect Object.
   #
   # See: PDF2.0 s7.3.10, Object
@@ -78,7 +78,7 @@ module HexaPDF
 
     # Returns +true+ if the other object references the same PDF object as this reference object.
     #
-    # This is necessary so that Object and Reference objects can be used as interchangable hash
+    # This is necessary so that Object and Reference objects can be used as interchangeable hash
     # keys and can be compared.
     def eql?(other)
       other.respond_to?(:oid) && oid == other.oid && other.respond_to?(:gen) && gen == other.gen

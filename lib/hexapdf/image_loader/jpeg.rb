@@ -48,7 +48,7 @@ module HexaPDF
       MAGIC_FILE_MARKER = "\xFF\xD8\xFF".b
 
       # The various start-of-frame markers that tell us which kind of JPEG it is. The marker
-      # segment itself contains all the needed information needed for creating the PDF image
+      # segment itself contains all the information needed for creating the PDF image
       # object.
       #
       # See: ITU T.81 B1.1.3
@@ -57,7 +57,7 @@ module HexaPDF
       ].freeze
 
       # Adobe uses the marker 0xEE (APPE or APP14) for its purposes. We need to use it for
-      # determinig whether we have a CMYK or YCCK image.
+      # determining whether we have a CMYK or YCCK image.
       APP14_MARKER = 0xEE
 
       # Value of the 12th byte in an APP14 marker specifying that the image uses CMYK color
@@ -74,7 +74,7 @@ module HexaPDF
       #   JPEG.handles?(filename)     -> true or false
       #   JPGE.handles?(io)           -> true or false
       #
-      # Returns +true+ if the given file or IO stream can be handled, ie. if it contains an image
+      # Returns +true+ if the given file or IO stream can be handled, i.e. if it contains an image
       # in JPEG format.
       def self.handles?(file_or_io)
         if file_or_io.kind_of?(String)
@@ -112,7 +112,7 @@ module HexaPDF
             raise HexaPDF::Error, "Invalid bytes found, expected marker code"
           end
 
-          # B1.1.2 - markers may be preceeded by any number of 0xFF fill bytes
+          # B1.1.2 - markers may be preceded by any number of 0xFF fill bytes
           code1 = io.getbyte while code1 == 0xFF
 
           break if code1 == SOS_MARKER || code1 == EOI_MARKER

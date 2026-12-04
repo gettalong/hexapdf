@@ -57,8 +57,8 @@ module HexaPDF
         #
         # :solid::      Solid line.
         # :beveled::    Embossed rectangle seemingly raised above the surface of the page.
-        # :inset::      Engraved rectangle receeding into the page.
-        # :underlined:: Underlined, i.e. only the bottom border is draw.
+        # :inset::      Engraved rectangle receding into the page.
+        # :underlined:: Underlined, i.e. only the bottom border is drawn.
         # Array:        Dash array describing how to dash the line.
         BorderStyle = Struct.new(:width, :color, :style, :horizontal_corner_radius,
                                  :vertical_corner_radius)
@@ -79,12 +79,12 @@ module HexaPDF
         #           the allowed arguments.
         #
         #           If the special value +:transparent+ is used when setting the color, a
-        #           transparent is used. A transparent border will return a +nil+ value when getting
-        #           the border color.
+        #           transparent border is used. A transparent border will return a +nil+ value when
+        #           getting the border color.
         #
         # +width+:: The width of the border. If set to 0, no border is shown.
         #
-        # +style+:: Defines how the border is drawn. can be one of the following:
+        # +style+:: Defines how the border is drawn. Can be one of the following:
         #
         #           +:solid+::      Draws a solid border.
         #           +:beveled+::    Draws a beveled border.

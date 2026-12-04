@@ -451,7 +451,7 @@ module HexaPDF
 
         # A single color in the universal color space.
         #
-        # This doesn't represent a real color but is a place holder for a color in a color space
+        # This doesn't represent a real color but is a placeholder for a color in a color space
         # that isn't implemented yet.
         class Color
 
@@ -460,7 +460,7 @@ module HexaPDF
           # Returns the specific Universal color space used for this color.
           attr_reader :color_space
 
-          # Returns the componets of the universal color, i.e. all arguments provided on
+          # Returns the components of the universal color, i.e. all arguments provided on
           # initialization.
           attr_reader :components
 

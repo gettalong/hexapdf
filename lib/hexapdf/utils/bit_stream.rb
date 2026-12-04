@@ -42,7 +42,7 @@ module HexaPDF
     # Helper class for reading variable length integers from a bit stream.
     #
     # This class allows one to read integers with a variable width from a bit stream using the #read
-    # method. The data from where these bits are read, can be set on intialization and additional
+    # method. The data from where these bits are read can be set on initialization and additional
     # data can later be appended.
     class BitStreamReader
 

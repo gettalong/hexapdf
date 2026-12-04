@@ -44,17 +44,17 @@ module HexaPDF
   module Utils
 
     refine Numeric do
-      # Intrepeting self as millimeters returns the equivalent number of points.
+      # Interpreting self as millimeters returns the equivalent number of points.
       def mm
         self * 72 / 25.4
       end
 
-      # Intrepeting self as centimeters returns the equivalent number of points.
+      # Interpreting self as centimeters returns the equivalent number of points.
       def cm
         self * 72 / 2.54
       end
 
-      # Intrepeting self as inches returns the equivalent number of points.
+      # Interpreting self as inches returns the equivalent number of points.
       def inch
         self * 72
       end
@@ -62,7 +62,8 @@ module HexaPDF
 
     # The precision with which to compare floating point numbers.
     #
-    # This is chosen with respect to precision that is used for serializing floating point numbers.
+    # This is chosen with respect to the precision that is used for serializing floating point
+    # numbers.
     EPSILON = 1e-6
 
     # Best effort of setting Geom2D's precision to the one used by HexaPDF.

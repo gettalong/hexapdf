@@ -52,7 +52,7 @@ module HexaPDF
     #
     # All PNG specification section references are in reference to http://www.w3.org/TR/PNG/.
     #
-    # See: PDF2.0 s7.4.4., s8.9
+    # See: PDF2.0 s7.4.4, s8.9
     class PNG
 
       # The magic marker that tells us if the file/IO contains an image in PNG format.
@@ -90,7 +90,7 @@ module HexaPDF
       #   PNG.handles?(filename)     -> true or false
       #   PNG.handles?(io)           -> true or false
       #
-      # Returns +true+ if the given file or IO stream can be handled, ie. if it contains an image
+      # Returns +true+ if the given file or IO stream can be handled, i.e. if it contains an image
       # in PNG format.
       def self.handles?(file_or_io)
         if file_or_io.kind_of?(String)

@@ -214,7 +214,7 @@ module HexaPDF
     # every already loaded object.
     #
     # Objects that are loadable via an associated cross-reference section but are currently not
-    # loaded, are loaded automatically if +only_loaded+ is +false+.
+    # loaded are loaded automatically if +only_loaded+ is +false+.
     def each(only_loaded: false)
       return to_enum(__method__, only_loaded: only_loaded) unless block_given?
 
@@ -237,7 +237,7 @@ module HexaPDF
     #   revision.each_modified_object(delete: false, all: all)                  -> Enumerator
     #
     # Calls the given block once for each object that has been modified since it was loaded. Added
-    # or eleted object and cross-reference streams as well as signature dictionaries are ignored.
+    # or deleted object and cross-reference streams as well as signature dictionaries are ignored.
     #
     # +delete+:: If the +delete+ argument is set to +true+, each modified object is deleted from the
     #            active objects.

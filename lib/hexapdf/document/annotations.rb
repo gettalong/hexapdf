@@ -68,7 +68,7 @@ module HexaPDF
       # Creates a new annotation object with the given +type+ and +page+ by calling the respective
       # +create_type+ method.
       #
-      # The +options+ are passed on the specific annotation creation method.
+      # The +options+ are passed on to the specific annotation creation method.
       def create(type, page, *args, **options)
         method_name = "create_#{type}"
         unless respond_to?(method_name)

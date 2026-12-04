@@ -51,7 +51,7 @@ module HexaPDF
     #
     # By default the child boxes are laid out from top to bottom. By appropriately setting the style
     # properties 'mask_mode', 'align' and 'valign', it is possible to lay out the children bottom to
-    # top, left to right, or right to left (also see #direction for an other way to do this):
+    # top, left to right, or right to left (also see #direction for another way to do this):
     #
     # * The standard top-to-bottom layout:
     #
