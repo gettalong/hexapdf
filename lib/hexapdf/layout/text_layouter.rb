@@ -361,12 +361,7 @@ module HexaPDF
         #
         # After the algorithm is finished, it returns the unused items.
         def self.call(items, width_block, frame = nil, &block)
-          obj = new(items, width_block, frame)
-          if width_block.arity == 1
-            obj.variable_width_wrapping(&block)
-          else
-            obj.fixed_width_wrapping(&block)
-          end
+          new(items, width_block, frame).wrap(&block)
         end
 
         private_class_method :new
@@ -383,6 +378,7 @@ module HexaPDF
           @beginning_of_line_index = 0
           @last_breakpoint_index = 0
           @last_breakpoint_line_items_index = 0
+          @stored_index = 0
           @break_prohibited_state = false
           @fill_horizontal = false
 
@@ -390,102 +386,53 @@ module HexaPDF
           @line = DummyLine.new(0, 0)
 
           @available_width = @width_block.call(@line)
+          @variable_width = (width_block.arity == 1)
         end
 
-        # Peforms line wrapping with a fixed width per line, with line height playing no role.
-        def fixed_width_wrapping
+        # Performs line wrapping with fixed or variable width per line.
+        def wrap
           index = 0
 
           while (item = @items[index])
             case item.type
             when :box
-              unless add_box_item(item.item)
-                if @break_prohibited_state
-                  index = reset_line_to_last_breakpoint_state
-                  item = @items[index]
-                end
-                break unless yield(create_line, item)
-                reset_after_line_break(index)
-                redo
-              end
-            when :glue
-              unless add_glue_item(item.item, index)
-                break unless yield(create_line, item)
-                reset_after_line_break(index + 1)
-              end
-            when :penalty
-              if item.penalty <= -Penalty::INFINITY
-                add_box_item(item.item) if item.width > 0
-                break unless yield(create_unjustified_line, item)
-                reset_after_line_break(index + 1)
-              elsif item.penalty >= Penalty::INFINITY
-                @break_prohibited_state = true
-                add_box_item(item.item) if item.width > 0
-              elsif item.width > 0
-                if item_fits_on_line?(item)
-                  next_index = index + 1
-                  next_item = @items[next_index]
-                  next_item = @items[next_index += 1] while next_item&.type == :penalty
-                  if next_item && !item_fits_on_line?(next_item)
-                    @line_items.concat(@glue_items).push(item.item)
-                    @width += item.width
+              if @variable_width
+                y_min, y_max, new_height = @height_calc.simulate_height(item.item)
+                if new_height > @line.height
+                  @line.update(y_min, y_max)
+                  @available_width = @width_block.call(@line)
+                  if !@available_width || !fits_on_line?(@width)
+                    index = (@available_width ? @beginning_of_line_index : @stored_index)
+                    item = @items[index]
+                    reset_after_line_break(index)
+                    redo
                   end
-                  update_last_breakpoint(index)
-                else
-                  @break_prohibited_state = true
-                end
-              else
-                update_last_breakpoint(index)
-              end
-            end
-
-            index += 1
-          end
-
-          line = create_unjustified_line
-          last_line_used = (item.nil? && !line.items.empty? ? yield(line, nil) : true)
-          item.nil? && last_line_used ? [] : @items[@beginning_of_line_index..-1]
-        end
-
-        # Performs the line wrapping with variable widths.
-        def variable_width_wrapping
-          index = @stored_index = 0
-
-          while (item = @items[index])
-            case item.type
-            when :box
-              y_min, y_max, new_height = @height_calc.simulate_height(item.item)
-              if new_height > @line.height
-                @line.update(y_min, y_max)
-                @available_width = @width_block.call(@line)
-                if !@available_width || !fits_on_line?(@width)
-                  index = (@available_width ? @beginning_of_line_index : @stored_index)
-                  item = @items[index]
-                  reset_after_line_break_variable_width(index)
-                  redo
                 end
               end
+
               if add_box_item(item.item)
-                @height_calc << item.item
+                @height_calc << item.item if @variable_width
               else
                 if @break_prohibited_state
                   index = reset_line_to_last_breakpoint_state
                   item = @items[index]
                 end
                 break unless (action = yield(create_line, item))
-                reset_after_line_break_variable_width(index, true, action)
+                reset_after_line_break(index, action)
                 redo
               end
+
             when :glue
               unless add_glue_item(item.item, index)
                 break unless (action = yield(create_line, item))
-                reset_after_line_break_variable_width(index + 1, true, action)
+                reset_after_line_break(index + 1, action)
               end
+
             when :penalty
               if item.penalty <= -Penalty::INFINITY
                 add_box_item(item.item) if item.width > 0
                 break unless (action = yield(create_unjustified_line, item))
-                reset_after_line_break_variable_width(index + 1, true, action)
+                reset_after_line_break(index + 1, action)
               elsif item.penalty >= Penalty::INFINITY
                 @break_prohibited_state = true
                 add_box_item(item.item) if item.width > 0
@@ -495,15 +442,19 @@ module HexaPDF
                   next_item = @items[next_index]
                   next_item = @items[next_index += 1] while next_item&.type == :penalty
                   if next_item
-                    y_min, y_max, = @height_calc.simulate_height(next_item.item)
-                    available_width = @width_block.call(DummyLine.new(y_min, y_max))
-                    if !available_width
-                      @line.update(y_min, y_max)
-                      index = @stored_index
-                      item = @items[index]
-                      reset_after_line_break_variable_width(index)
-                      redo
-                    elsif !fits_on_line?(@width + next_item.width, available_width)
+                    available_width = @available_width
+                    if @variable_width
+                      y_min, y_max, = @height_calc.simulate_height(next_item.item)
+                      available_width = @width_block.call(DummyLine.new(y_min, y_max))
+                      unless available_width
+                        @line.update(y_min, y_max)
+                        index = @stored_index
+                        item = @items[index]
+                        reset_after_line_break(index)
+                        redo
+                      end
+                    end
+                    if !item_fits_on_line?(next_item, available_width)
                       @line_items.concat(@glue_items).push(item.item)
                       @width += item.width
                       # No need to clean up, since in the next iteration a line break occurs
@@ -569,9 +520,9 @@ module HexaPDF
           @last_breakpoint_index
         end
 
-        # Returns +true+ if the item fits on the line.
-        def item_fits_on_line?(item)
-          fits_on_line?(@width + item.width)
+        # Returns +true+ if the item fits on the line with the given +available_width+.
+        def item_fits_on_line?(item, available_width = @available_width)
+          fits_on_line?(@width + item.width, available_width)
         end
 
         # Returns +true+ if the given +width+ fits into the +available_width+ while tolerating
@@ -602,9 +553,18 @@ module HexaPDF
         end
 
         # Resets the line state variables to their initial values. The +index+ specifies the items
-        # index of the first item on the new line. The +line_height+ specifies the line height to
-        # use for getting the available width.
-        def reset_after_line_break(index)
+        # index of the first item on the new line.
+        #
+        # In case of variable width wrapping, the +action+ argument is used. If it is
+        # +:store_start_of_line+, the stored item index is reset to the index of the first item of
+        # the line.
+        def reset_after_line_break(index, action = nil)
+          if @variable_width
+            @stored_index = @beginning_of_line_index if action == :store_start_of_line
+            @line.update(0, 0) if action
+            @height_calc.reset
+          end
+
           @beginning_of_line_index = index
           @line_items.clear
           @width = 0
@@ -614,19 +574,6 @@ module HexaPDF
           @break_prohibited_state = false
           @fill_horizontal = false
           @available_width = @width_block.call(@line)
-        end
-
-        # Specialized reset method for variable width wrapping.
-        #
-        # * The arguments +index+ and +line_height+ are also passed to #reset_after_line_break.
-        #
-        # * If the +action+ argument is +:store_start_of_line+, the stored item index is reset to
-        #   the index of the first item of the line.
-        def reset_after_line_break_variable_width(index, reset_line = false, action = :none)
-          @stored_index = @beginning_of_line_index if action == :store_start_of_line
-          @line.update(0, 0) if reset_line
-          @height_calc.reset
-          reset_after_line_break(index)
         end
 
       end
