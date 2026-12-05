@@ -17,6 +17,8 @@
 * [HexaPDF::Layout::Box#effective_position] and
   [HexaPDF::Layout::Box#effective_mask_mode] for the position and mask mode
   that are actually used
+* [HexaPDF::FiberDoubleForIO] to avoid creating real `Fiber` instances when not
+  necessary
 
 ### Changed
 

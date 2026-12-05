@@ -98,6 +98,48 @@ module HexaPDF
 
   end
 
+  # Implements part of the Fiber interface so that it can be used instead of a Fiber by HexaPDF
+  # when the source is an IO object.
+  class FiberDoubleForIO
+
+    # The length of the data that will be returned. If the return value is negative, the length is
+    # *not* known.
+    attr_reader :length
+
+    # Creates a new FiberDoubleForIO instance for reading at most +length+ bytes (or all bytes if
+    # +length+ is negative) in +chunk_size+ chunks starting from position +pos+ of the given IO
+    # object.
+    def initialize(io, pos, length, chunk_size)
+      @io = io
+      @pos = pos
+      @length = length
+      @remaining = (length < 0 ? 2**61 : length)
+      @chunk_size = (length >= 0 && chunk_size > length ? length : chunk_size)
+      @alive = true
+    end
+
+    # Returns +true+ if there may be more data.
+    def alive?
+      @alive
+    end
+
+    # Returns the next chunk of data or +nil+ if there is no more data.
+    def resume
+      if @remaining > 0 && (@io.pos = @pos) && (data = @io.read(@chunk_size))
+        @pos = @io.pos
+        @remaining -= data.size
+        @chunk_size = @remaining if @chunk_size > @remaining
+        return data
+      end
+      @alive = false
+      if @remaining > 0 && @length >= 0
+        raise FilterError, "Couldn't read all requested bytes before encountering EOF"
+      end
+      nil
+    end
+
+  end
+
   # == Overview
   #
   # A stream filter is used to compress a stream or to encode it in an ASCII compatible way; or
@@ -155,8 +197,8 @@ module HexaPDF
       FiberDoubleForString.new(str.dup)
     end
 
-    # Returns a Fiber that can be used as a source for decoders/encoders and that reads chunks of
-    # data from an IO object.
+    # Returns a FiberDoubleForIO that can be used as a source for decoders/encoders and that reads
+    # chunks of data from an IO object.
     #
     # Each time a chunk is read, the position pointer of the IO is adjusted. This should be taken
     # into account when working with the IO object.
@@ -174,23 +216,9 @@ module HexaPDF
     #               of less than or equal to 0 means using the biggest chunk size available (can
     #               change between versions!). Default: 0.
     def self.source_from_io(io, pos: 0, length: -1, chunk_size: 0)
-      orig_length = length
       chunk_size = 2**20 if chunk_size <= 0
-      chunk_size = length if length >= 0 && chunk_size > length
-      length = 2**61 if length < 0
       pos = 0 if pos < 0
-
-      FiberWithLength.new(orig_length) do
-        while length > 0 && (io.pos = pos) && (data = io.read(chunk_size))
-          pos = io.pos
-          length -= data.size
-          chunk_size = length if chunk_size > length
-          Fiber.yield(data)
-        end
-        if length > 0 && orig_length >= 0
-          raise FilterError, "Couldn't read all requested bytes before encountering EOF"
-        end
-      end
+      FiberDoubleForIO.new(io, pos, length, chunk_size)
     end
 
     # Returns a Fiber that can be used as a source for decoders/encoders and that reads chunks
