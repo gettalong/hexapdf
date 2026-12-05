@@ -54,7 +54,7 @@ module HexaPDF
       # Creates a new object hash.
       def initialize
         @table = {}
-        @oids = {}
+        @gens = {}
         @max_oid = 0
       end
 
@@ -67,7 +67,11 @@ module HexaPDF
       # different), this entry will be removed.
       def []=(oid, gen, data)
         @table[oid] = data
-        @oids[oid] = gen
+        if gen != 0
+          @gens[oid] = gen
+        elsif !@gens.empty?
+          @gens.delete(oid)
+        end
         @max_oid = oid if oid > @max_oid
       end
 
@@ -89,7 +93,7 @@ module HexaPDF
       # Returns the generation number that is stored along with the given object number, or +nil+ if
       # the object number is not used.
       def gen_for_oid(oid)
-        @oids[oid]
+        @table.key?(oid) ? @gens.fetch(oid, 0) : nil
       end
 
       # :call-seq:
@@ -99,13 +103,13 @@ module HexaPDF
       # Returns +true+ if there is an entry for the given object number, or for the given object
       # and generation numbers.
       def entry?(oid, gen = nil)
-        (gen ? gen_for_oid(oid) == gen : @oids.key?(oid))
+        (gen ? gen_for_oid(oid) == gen : @table.key?(oid))
       end
 
       # Deletes the entry for the given object number.
       def delete(oid)
         @table.delete(oid)
-        @oids.delete(oid)
+        @gens.delete(oid)
         @max_oid = oids.max || 0 if oid == @max_oid
       end
 
@@ -117,13 +121,13 @@ module HexaPDF
       # generation number and the associated data as arguments.
       def each
         return to_enum(__method__) unless block_given?
-        @oids.keys.each {|oid| yield(oid, @oids[oid], @table[oid]) if @table.key?(oid) }
+        @table.keys.each {|oid| yield(oid, @gens.fetch(oid, 0), @table[oid]) if @table.key?(oid) }
         self
       end
 
       # Returns all used object numbers as an array.
       def oids
-        @oids.keys
+        @table.keys
       end
 
     end
