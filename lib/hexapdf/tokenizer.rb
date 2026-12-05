@@ -388,6 +388,11 @@ module HexaPDF
     #
     # See: PDF2.0 s7.3.5
     def parse_name
+      if (str = @ss.scan(/[a-zA-Z0-9_+.-]+/)) && (byte = @ss.peek_byte) && WHITESPACE_OR_DELIMITER_LUT[byte]
+        return str.to_sym
+      end
+      @ss.unscan if str
+
       str = scan_until(WHITESPACE_OR_DELIMITER_RE) || @ss.scan(/.*/)
       str.gsub!(/#[A-Fa-f0-9]{2}/) {|m| m[1, 2].hex.chr } if str.include?('#')
       if str.force_encoding(Encoding::UTF_8).valid_encoding?
