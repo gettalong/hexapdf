@@ -59,7 +59,7 @@ module HexaPDF
       def initialize(doc, object = nil) #:nodoc:
         @doc = doc
         @object = object
-        @seen = {}
+        @seen = {}.compare_by_identity
         @result = nil
         execute
       end
@@ -89,16 +89,16 @@ module HexaPDF
       end
 
       def dereference(object) #:nodoc:
-        return object if object.nil? || @seen.key?(object.data)
-        @seen[object.data] = true
-        recurse(object.value)
+        return object if object.nil? || @seen.key?(data = object.data)
+        @seen[data] = true
+        recurse(data.value)
         object
       end
 
       def recurse(val) #:nodoc:
         case val
         when Hash
-          val.each {|k, v| val[k] = recurse(v) }
+          val.each {|k, v| v.kind_of?(HexaPDF::Reference) ? val[k] = recurse(v) : recurse(v) }
         when Array
           val.map! {|v| recurse(v) }
         when HexaPDF::Reference
