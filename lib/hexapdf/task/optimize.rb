@@ -218,9 +218,10 @@ module HexaPDF
       # to their default value.
       def self.delete_fields_with_defaults(obj)
         return unless obj.kind_of?(HexaPDF::Dictionary) && !obj.null?
-        obj.each do |name, value|
-          if name != :Type && (field = obj.class.field(name)) && !field.required? &&
-              field.default? && value == field.default
+        klass = obj.class
+        obj.value.each_key do |name|
+          if name != :Type && (field = klass.field(name)) && !field.required? &&
+              field.default? && obj[name] == field.default
             obj.delete(name)
           end
         end
