@@ -198,39 +198,39 @@ module HexaPDF
       @data.oid = oid if oid
       @data.gen = gen if gen
       @data.stream = stream if stream
-      self.document = document
-      self.must_be_indirect = false
+      @document = document
+      @must_be_indirect = false
       after_data_change
     end
 
     # Returns the object number of the PDF object.
     def oid
-      data.oid
+      @data.oid
     end
 
     # Sets the object number of the PDF object.
     def oid=(oid)
-      data.oid = oid
+      @data.oid = oid
     end
 
     # Returns the generation number of the PDF object.
     def gen
-      data.gen
+      @data.gen
     end
 
     # Sets the generation number of the PDF object.
     def gen=(gen)
-      data.gen = gen
+      @data.gen = gen
     end
 
     # Returns the object value.
     def value
-      data.value
+      @data.value
     end
 
     # Sets the object value. Unlike in #initialize the value is used as is!
     def value=(val)
-      data.value = val
+      @data.value = val
       after_data_change
     end
 
@@ -249,7 +249,7 @@ module HexaPDF
     # Returns +true+ if the object is an indirect object (i.e. has an object number unequal to
     # zero).
     def indirect?
-      oid != 0
+      @data.oid != 0
     end
 
     # Returns +true+ if the object must be an indirect object once it is written.
@@ -274,7 +274,7 @@ module HexaPDF
 
     # Returns +true+ if the object represents the PDF null object.
     def null?
-      value.nil?
+      @data.value.nil?
     end
 
     # :call-seq:
@@ -355,7 +355,7 @@ module HexaPDF
     # are ordered first by object number and then by generation number.
     def <=>(other)
       return nil unless other.respond_to?(:oid) && other.respond_to?(:gen)
-      (oid == other.oid ? gen <=> other.gen : oid <=> other.oid)
+      (@data.oid == other.oid ? @data.gen <=> other.gen : @data.oid <=> other.oid)
     end
 
     # Returns +true+ in the following cases:
@@ -365,8 +365,8 @@ module HexaPDF
     # * This object is not indirect and the other object is not an Object and equal to the value of
     #   this object.
     def ==(other)
-      (other.kind_of?(Object) && data == other.data) || (other.kind_of?(Reference) && other == self) ||
-        (!indirect? && !other.kind_of?(Object) && other == data.value)
+      (other.kind_of?(Object) && @data == other.data) || (other.kind_of?(Reference) && other == self) ||
+        (@data.oid == 0 && !other.kind_of?(Object) && other == @data.value)
     end
 
     # Returns +true+ if the other object references the same PDF object as this object.

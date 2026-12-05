@@ -195,13 +195,13 @@ module HexaPDF
 
     # Returns +true+ if the given key is present in the dictionary and not +nil+.
     def key?(key)
-      !value[key].nil?
+      !@data.value[key].nil?
     end
 
     # Deletes the name-value pair from the dictionary and returns the value. If such a pair does
     # not exist, +nil+ is returned.
     def delete(name)
-      value.delete(name) { nil }
+      @data.value.delete(name) { nil }
     end
 
     # :call-seq:
@@ -213,7 +213,7 @@ module HexaPDF
     # Note that the yielded value is already preprocessed like in #[].
     def each
       return to_enum(__method__) unless block_given?
-      value.each_key {|name| yield(name, self[name]) }
+      @data.value.each_key {|name| yield(name, self[name]) }
       self
     end
 
@@ -225,12 +225,12 @@ module HexaPDF
 
     # Returns +true+ if the dictionary contains no entries.
     def empty?
-      value.empty?
+      @data.value.empty?
     end
 
     # Returns a hash containing the preprocessed values (like in #[]).
     def to_hash
-      value.each_with_object({}) {|(k, _), h| h[k] = self[k] }
+      @data.value.each_with_object({}) {|(k, _), h| h[k] = self[k] }
     end
 
     private
