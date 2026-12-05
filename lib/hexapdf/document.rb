@@ -341,14 +341,14 @@ module HexaPDF
     # :stream:: (String or StreamData) The stream object which should be set on the wrapped
     #           object.
     def wrap(obj, type: nil, subtype: nil, oid: nil, gen: nil, stream: nil)
-      data = if obj.kind_of?(HexaPDF::Object)
-               obj.data
-             else
-               HexaPDF::PDFData.new(obj)
-             end
-      data.oid = oid if oid
-      data.gen = gen if gen
-      data.stream = stream if stream
+      if obj.kind_of?(HexaPDF::Object)
+        data = obj.data
+        data.oid = oid if oid
+        data.gen = gen if gen
+        data.stream = stream if stream
+      else
+        data = HexaPDF::PDFData.new(obj, oid, gen, stream)
+      end
 
       if type.kind_of?(Class)
         klass = type
