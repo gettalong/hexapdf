@@ -175,6 +175,8 @@ module HexaPDF
 
       # Converts the data into a useful object if possible. Otherwise returns +nil+.
       def convert(data, document)
+        return if @converters.empty?
+        return @converters[0].convert(data, type, document) if @converters.size == 1
         @converters.each do |converter|
           result = converter.convert(data, type, document)
           return result unless result.nil?
