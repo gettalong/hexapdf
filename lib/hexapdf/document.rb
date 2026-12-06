@@ -358,7 +358,7 @@ module HexaPDF
         if type
           klass = GlobalConfiguration.constantize('object.type_map', type) { nil }
           if (type == :ObjStm || type == :XRef) &&
-              klass.each_field.any? {|name, field| field.required? && !data.value.key?(name) }
+              klass.required_fields.any? {|name, _field| !data.value.key?(name) }
             data.value.delete(:Type)
             klass = nil
           end
@@ -371,8 +371,8 @@ module HexaPDF
       if subtype
         sub_klass = GlobalConfiguration.constantize('object.subtype_map', type, subtype) { klass }
         if type ||
-            sub_klass&.each_field&.none? do |name, field|
-              field.required? && !data.value.key?(name) && name != :Type
+            sub_klass&.required_fields&.none? do |name, _field|
+              !data.value.key?(name) && name != :Type
             end
           klass = sub_klass
         end

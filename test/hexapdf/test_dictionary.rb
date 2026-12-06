@@ -68,6 +68,30 @@ describe HexaPDF::Dictionary do
       assert_equal([:Boolean, :Array, :TestClass, :Inherited], @inherited_class.each_field.map {|k, _| k })
     end
 
+    it "provides the field information of the class and its ancestor classes" do
+      @inherited_class = Class.new(@test_class)
+      assert_equal([:Array], @inherited_class.required_fields.map(&:first))
+      assert_equal([:Array], @inherited_class.required_fields_with_defaults.map(&:first))
+
+      @inherited_class.define_field(:Later, type: Integer, required: true, default: 5)
+      assert(@inherited_class.field(:Later))
+      assert_equal([:Array, :Later], @inherited_class.required_fields.map(&:first))
+      assert_equal([:Array, :Later],
+                   @inherited_class.required_fields_with_defaults.map(&:first))
+
+      refute(@test_class.field(:Later))
+      assert_equal([:Array], @test_class.required_fields.map(&:first))
+    end
+
+    it "uses the field definition of the most specific class" do
+      @inherited_class = Class.new(@test_class)
+      @inherited_class.define_field(:Array, type: Array)
+      assert_equal(1, @inherited_class.each_field.count {|name, _| name == :Array })
+      assert_same(@inherited_class.field(:Array), @inherited_class.each_field.to_a.assoc(:Array)[1])
+      refute(@inherited_class.field(:Array).required?)
+      refute(@inherited_class.required_fields.assoc(:Array))
+    end
+
     it "allows field access without subclassing" do
       refute(HexaPDF::Dictionary.field(:Test))
       assert_equal([], HexaPDF::Dictionary.each_field.to_a)

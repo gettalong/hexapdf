@@ -32,6 +32,9 @@
   frozen
 * **Breaking change**: [HexaPDF::Content::Canvas#operators] is now an accessor
   and references `DEFAULT_OPERATORS` directly without copying
+* **Breaking change**: Refactoring of field handling in [HexaPDF::Dictionary]
+  which removes `HexaPDF::Object.field` and changes the signature of
+  [HexaPDF::Dictionary#each_field]
 
 ### Fixed
 

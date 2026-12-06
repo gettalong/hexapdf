@@ -99,29 +99,66 @@ module HexaPDF
     # version:: Specifies the minimum version of the PDF specification needed for this value.
     def self.define_field(name, type:, required: false, default: nil, indirect: nil,
                           allowed_values: nil, version: '1.0')
-      @fields ||= {}
-      @fields[name] = Field.new(type, required: required, default: default, indirect: indirect,
-                                allowed_values: allowed_values, version: version)
+      field = Field.new(type, required: required, default: default, indirect: indirect,
+                        allowed_values: allowed_values, version: version)
+      if @all_fields.key?(name)
+        @required_fields.reject! {|n, _| n == name }
+        @required_fields_with_defaults.reject! {|n, _| n == name }
+      end
+      @all_fields[name] = field
+      if field.required?
+        @required_fields << [name, field]
+        @required_fields_with_defaults << [name, field] if field.default?
+      end
     end
 
-    # Returns the field entry for the given field name.
-    #
-    # The ancestor classes are also searched for such a field entry if none is found for the
-    # current class.
-    def self.field(name)
-      @fields&.[](name) || superclass.field(name)
+    class << self
+
+      # A hash mapping all field names of this class and its ancestor classes to their field
+      # objects.
+      attr_reader :all_fields # :nodoc:
+
+      # An array with all [name, field] pairs for which the field is required.
+      attr_reader :required_fields # :nodoc:
+
+      # An array with all [name, field] pairs for which the field is required and has a default
+      # value.
+      attr_reader :required_fields_with_defaults # :nodoc:
+
     end
+
+    # Returns the field entry for the given field name which can be a field of this class or one of
+    # its ancestors.
+    def self.field(name)
+      @all_fields[name]
+    end
+
+    # Initializes the field information of a new subclass with the one of this class.
+    #
+    # Since a class is defined only once, all fields of this class are already defined.
+    def self.inherited(subclass) # :nodoc:
+      super
+      subclass.send(:initialize_field_information, @all_fields.dup,
+                    @required_fields.dup, @required_fields_with_defaults.dup)
+    end
+
+    # Initializes the field information for this subclass with the provided data structures.
+    def self.initialize_field_information(all_fields, required_fields, required_fields_with_defaults)
+      @all_fields = all_fields
+      @required_fields = required_fields
+      @required_fields_with_defaults = required_fields_with_defaults
+    end
+    private_class_method :initialize_field_information
+
+    initialize_field_information({}, [], [])
 
     # :call-seq:
-    #   class.each_field {|name, data| block }   -> class
-    #   class.each_field                         -> Enumerator
+    #   class.each_field {|name, data| block }
     #
     # Calls the block once for each field defined either in this class or in one of the ancestor
     # classes.
     def self.each_field(&block) # :yields: name, data
-      return to_enum(__method__) unless block_given?
-      superclass.each_field(&block) if self != Dictionary && superclass != Dictionary
-      @fields.each(&block) if defined?(@fields)
+      all_fields.each(&block)
     end
 
     # Defines the static PDF type of the class in cases where this is possible, i.e. when the class
@@ -249,20 +286,19 @@ module HexaPDF
     # Sets all required fields that have no current value but a default value to their respective
     # default value.
     def set_required_fields_with_defaults
-      return if (type = value[:Type]) && self.class.type != type
-      self.class.each_field do |name, field|
-        if !key?(name) && field.required? && field.default?
-          value[name] = field.default
-        end
+      return if (fields = self.class.required_fields_with_defaults).empty?
+      hash = @data.value
+      return if (type = hash[:Type]) && self.class.type != type
+      fields.each do |name, field|
+        hash[name] = field.default if hash[name].nil?
       end
     end
 
     # Iterates over all currently set entries and all fields that are required.
     def each_set_key_or_required_field #:yields: name, field
-      value.keys.each {|name| yield(name, self.class.field(name)) }
-      self.class.each_field do |name, field|
-        yield(name, field) if field.required? && !value.key?(name)
-      end
+      klass = self.class
+      value.keys.each {|name| yield(name, klass.field(name)) }
+      klass.required_fields.each {|name, field| yield(name, field) unless value.key?(name) }
     end
 
     # Performs validation tasks based on the currently set keys and defined fields.

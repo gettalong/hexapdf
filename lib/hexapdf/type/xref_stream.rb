@@ -92,9 +92,10 @@ module HexaPDF
       # See: Type::Trailer
       def trailer
         trailer = {Type: :XRef}
-        Trailer.each_field.with_object(trailer) do |(name, _data), hash|
-          hash[name] = value[name] if key?(name)
+        Trailer.each_field do |name, _data|
+          trailer[name] = value[name] if key?(name)
         end
+        trailer
       end
 
       # Makes this cross-reference stream represent the data in the given HexaPDF::XRefSection and
