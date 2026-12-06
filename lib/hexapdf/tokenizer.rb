@@ -164,24 +164,16 @@ module HexaPDF
       end
     end
 
-    # Returns the next token but does not advance the scan pointer.
-    def peek_token
-      pos = self.pos
-      tok = next_token
-      self.pos = pos
-      tok
-    end
-
     # Returns the PDF object at the current position. This is different from #next_token because
     # references, arrays and dictionaries consist of multiple tokens.
+    #
+    # If #next_token has already been consumed, provide its result via the +token+ argument.
     #
     # If the +allow_end_array_token+ argument is +true+, the ']' token is permitted to facilitate
     # the use of this method during array parsing.
     #
     # See: PDF2.0 s7.3
-    def next_object(allow_end_array_token: false, allow_keyword: false)
-      token = next_token
-
+    def next_object(token: next_token, allow_end_array_token: false, allow_keyword: false)
       if token.kind_of?(Token)
         # The structural tokens are singletons, so identity comparisons are sufficient
         if token.equal?(TOKEN_DICT_START)

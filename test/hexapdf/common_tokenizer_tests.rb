@@ -187,9 +187,6 @@ module CommonTokenizerTests
     @tokenizer.next_byte
     assert_equal(7, @tokenizer.pos)
 
-    @tokenizer.peek_token
-    assert_equal(7, @tokenizer.pos)
-
     @tokenizer.next_token
     assert_equal(8, @tokenizer.pos)
 
@@ -207,14 +204,6 @@ module CommonTokenizerTests
     create_tokenizer('hallo')
     assert_equal('h'.ord, @tokenizer.next_byte)
     assert_equal('a'.ord, @tokenizer.next_byte)
-  end
-
-  it "returns the next token but doesn't advance the position on peek_token" do
-    create_tokenizer("hallo du")
-    2.times do
-      assert_equal('hallo', @tokenizer.peek_token)
-      assert_equal(0, @tokenizer.pos)
-    end
   end
 
   it "next_xref_entry: works on correct entries" do

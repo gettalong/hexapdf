@@ -154,12 +154,12 @@ module HexaPDF
         raise_malformed("No valid object found", pos: offset)
       end
 
-      if (tok = @tokenizer.peek_token) && tok.kind_of?(Tokenizer::Token) && tok == 'endobj'
+      if (tok = @tokenizer.next_token) && tok.kind_of?(Tokenizer::Token) && tok == 'endobj'
         maybe_raise("No indirect object value between 'obj' and 'endobj'", pos: @tokenizer.pos)
         object = nil
       else
         begin
-          object = @tokenizer.next_object
+          object = @tokenizer.next_object(token: tok)
         rescue MalformedPDFError
           if tok.kind_of?(Tokenizer::Token) && tok =~ /\A\d+endobj\z/
             # Handle often found invalid indirect object with missing whitespace after number
@@ -291,7 +291,7 @@ module HexaPDF
     # position.
     def xref_section?(offset)
       @tokenizer.pos = offset + @header_offset
-      token = @tokenizer.peek_token
+      token = @tokenizer.next_token
       token.kind_of?(Tokenizer::Token) && token == 'xref'
     end
 

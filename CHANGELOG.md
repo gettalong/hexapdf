@@ -35,6 +35,7 @@
 * **Breaking change**: Refactoring of field handling in [HexaPDF::Dictionary]
   which removes `HexaPDF::Object.field` and changes the signature of
   [HexaPDF::Dictionary#each_field]
+* **Breaking change**: Removed `HexaPDF::Tokenizer#peek_token`
 
 ### Fixed
 
