@@ -197,12 +197,12 @@ module HexaPDF
     # certain cases because it potentially modifies the underlying hash!
     def [](name)
       field = self.class.field(name)
-      data = if key?(name)
-               value[name]
-             elsif field&.default?
-               value[name] = field.default
-             end
-      value[name] = data = document.deref(data) if data.kind_of?(HexaPDF::Reference)
+      hash = @data.value
+      if (data = hash[name]).nil?
+        data = hash[name] = field.default if field&.default?
+      elsif data.kind_of?(HexaPDF::Reference)
+        hash[name] = data = document.deref(data)
+      end
       if data.instance_of?(HexaPDF::Object) || (data.kind_of?(HexaPDF::Object) && data.value.nil?)
         data = data.value
       end

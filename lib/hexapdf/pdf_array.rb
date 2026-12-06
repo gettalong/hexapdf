@@ -202,7 +202,16 @@ module HexaPDF
     # Note that the yielded value is already preprocessed like in #[].
     def each
       return to_enum(__method__) unless block_given?
-      value.each_index {|index| yield(self[index]) }
+      index = 0
+      val = @data.value
+      while index < val.length
+        entry = val[index]
+        if entry.kind_of?(HexaPDF::Object) || entry.kind_of?(HexaPDF::Reference)
+          entry = process_entry(entry, index)
+        end
+        yield(entry)
+        index += 1
+      end
       self
     end
 
