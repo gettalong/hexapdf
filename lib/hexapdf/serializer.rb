@@ -39,7 +39,6 @@ require 'hexapdf/object'
 require 'hexapdf/stream'
 require 'hexapdf/tokenizer'
 require 'hexapdf/filter'
-require 'hexapdf/utils/lru_cache'
 
 module HexaPDF
 
@@ -91,34 +90,34 @@ module HexaPDF
     # Creates a new Serializer object.
     def initialize
       @dispatcher = {
-        Hash => 'serialize_hash',
-        Array => 'serialize_array',
-        Symbol => 'serialize_symbol',
-        String => 'serialize_string',
-        Integer => 'serialize_integer',
-        Float => 'serialize_float',
-        Time => 'serialize_time',
-        TrueClass => 'serialize_trueclass',
-        FalseClass => 'serialize_falseclass',
-        NilClass => 'serialize_nilclass',
-        HexaPDF::Reference => 'serialize_hexapdf_reference',
-        HexaPDF::Object => 'serialize_hexapdf_object',
-        HexaPDF::Stream => 'serialize_hexapdf_stream',
-        HexaPDF::Dictionary => 'serialize_hexapdf_object',
-        HexaPDF::PDFArray => 'serialize_hexapdf_object',
-        HexaPDF::Rectangle => 'serialize_hexapdf_object',
+        Hash => :serialize_hash,
+        Array => :serialize_array,
+        Symbol => :serialize_symbol,
+        String => :serialize_string,
+        Integer => :serialize_integer,
+        Float => :serialize_float,
+        Time => :serialize_time,
+        TrueClass => :serialize_trueclass,
+        FalseClass => :serialize_falseclass,
+        NilClass => :serialize_nilclass,
+        HexaPDF::Reference => :serialize_hexapdf_reference,
+        HexaPDF::Object => :serialize_hexapdf_object,
+        HexaPDF::Stream => :serialize_hexapdf_stream,
+        HexaPDF::Dictionary => :serialize_hexapdf_object,
+        HexaPDF::PDFArray => :serialize_hexapdf_object,
+        HexaPDF::Rectangle => :serialize_hexapdf_object,
       }
       @dispatcher.default_proc = lambda do |h, klass|
         h[klass] = if klass <= HexaPDF::Stream
-                     "serialize_hexapdf_stream"
+                     :serialize_hexapdf_stream
                    elsif klass <= HexaPDF::Object
-                     "serialize_hexapdf_object"
+                     :serialize_hexapdf_object
                    else
                      method = nil
                      klass.ancestors.each do |ancestor_klass|
                        name = ancestor_klass.name.to_s.downcase
                        name.gsub!(/::/, '_')
-                       method = "serialize_#{name}"
+                       method = :"serialize_#{name}"
                        break if respond_to?(method, true)
                      end
                      method
@@ -221,17 +220,18 @@ module HexaPDF
       a.each {|c| NAME_SUBSTS[c.chr] = "##{c.to_s(16).rjust(2, '0')}" }
     end
     NAME_REGEXP = /[^!-~&&[^##{Regexp.escape(Tokenizer::DELIMITER)}#{Regexp.escape(Tokenizer::WHITESPACE)}]]/ # :nodoc:
-    NAME_CACHE = Utils::LRUCache.new(1000) # :nodoc:
+    NAME_CACHE = {} # :nodoc:
 
     # Serializes a Symbol object (i.e. a PDF name object).
     #
     # See: PDF2.0 s7.3.5
     def serialize_symbol(obj)
-      NAME_CACHE[obj] ||=
+      NAME_CACHE[obj] ||
         begin
+          NAME_CACHE.clear if NAME_CACHE.size >= 1000
           str = obj.to_s.dup.force_encoding(Encoding::BINARY)
           str.gsub!(NAME_REGEXP, NAME_SUBSTS)
-          str.empty? ? "/ " : "/#{str}"
+          NAME_CACHE[obj] = (str.empty? ? "/ " : "/#{str}").freeze
         end
     end
 
@@ -260,7 +260,7 @@ module HexaPDF
     def serialize_hash(obj)
       str = +"<<"
       obj.each do |k, v|
-        next if v.nil? || (v.respond_to?(:null?) && v.null?)
+        next if v.nil? || (v.kind_of?(HexaPDF::Object) && v.null?)
         str << serialize_symbol(k)
         tmp = __serialize(v)
         str << " " unless BYTE_IS_DELIMITER[tmp.getbyte(0)] ||
