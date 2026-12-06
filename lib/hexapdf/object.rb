@@ -45,24 +45,13 @@ module HexaPDF
   class PDFData
 
     #:nodoc:
-    attr_reader :oid, :gen
+    attr_accessor :oid, :gen, :stream, :value
 
-    #:nodoc:
-    attr_accessor :stream, :value
-
-    def initialize(value, oid = nil, gen = nil, stream = nil) #:nodoc:
-      self.value = value
-      self.oid = oid
-      self.gen = gen
-      self.stream = stream
-    end
-
-    def oid=(oid) #:nodoc:
-      @oid = Integer(oid || 0)
-    end
-
-    def gen=(gen) #:nodoc
-      @gen = Integer(gen || 0)
+    def initialize(value, oid = 0, gen = 0, stream = nil) #:nodoc:
+      @value = value
+      @oid = oid
+      @gen = gen
+      @stream = stream
     end
 
   end

@@ -347,7 +347,7 @@ module HexaPDF
         data.gen = gen if gen
         data.stream = stream if stream
       else
-        data = HexaPDF::PDFData.new(obj, oid, gen, stream)
+        data = HexaPDF::PDFData.new(obj, oid || 0, gen || 0, stream)
       end
 
       if type.kind_of?(Class)
