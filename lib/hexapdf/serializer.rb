@@ -371,9 +371,12 @@ module HexaPDF
         str = serialize_hash(obj.value)
         @in_object = false
 
-        str << "stream\n"
-        str << data
-        str << "\nendstream"
+        if @io
+          @io << str << "stream\n" << data << "\nendstream"
+          nil
+        else
+          str << "stream\n" << data << "\nendstream"
+        end
       end
     end
 

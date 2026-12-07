@@ -157,11 +157,18 @@ describe HexaPDF::Serializer do
                         @stream)
     end
 
-    it "serializes stream more efficiently when an IO is provided" do
+    it "serializes streams more efficiently when an IO is provided" do
       @stream.stream = HexaPDF::StreamData.new(proc { "some" }, length: 6)
       io = StringIO.new(''.b)
       @serializer.serialize_to_io(@stream, io)
       assert_equal("<</Key(value)/Length 6>>stream\nsome\nendstream", io.string)
+    end
+
+    it "serializes streams with unknown length more efficiently when an IO is provided" do
+      @stream.stream = HexaPDF::StreamData.new(proc { "somedata" })
+      io = StringIO.new(''.b)
+      @serializer.serialize_to_io(@stream, io)
+      assert_equal("<</Key(value)/Length 8>>stream\nsomedata\nendstream", io.string)
     end
 
     it "doesn't reset the internal recursion flag if the stream is serialized as part of another object" do
