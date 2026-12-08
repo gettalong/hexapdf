@@ -367,17 +367,10 @@ module HexaPDF
 
       # Replaces the contents of the page with the given string.
       #
-      # This is done by deleting all but the first content stream and reusing this content stream;
-      # or by creating a new one if no content stream exists.
+      # Note: This is done by creating a single new content stream. Existing content stream are not
+      # touched as they might be re-used elsewhere.
       def contents=(data)
-        first, *rest = self[:Contents]
-        rest.each {|stream| document.delete(stream) }
-        if first
-          self[:Contents] = first
-          document.deref(first).stream = data
-        else
-          self[:Contents] = document.add({Filter: :FlateDecode}, stream: data)
-        end
+        self[:Contents] = document.add({Filter: :FlateDecode}, stream: data)
       end
 
       # Returns the, possibly inherited, resource dictionary which is automatically created if it

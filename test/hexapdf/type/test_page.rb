@@ -367,26 +367,21 @@ describe HexaPDF::Type::Page do
   end
 
   describe "contents=" do
-    it "creates a content stream if none already exist" do
+    it "creates a new content stream" do
       page = @doc.pages.add
       page.contents = 'test'
       assert_equal('test', page[:Contents].stream)
+      assert_equal(:FlateDecode, page[:Contents][:Filter])
     end
 
-    it "reuses an existing content stream" do
+    it "leaves existing content streams untouched" do
       page = @doc.pages.add
-      page[:Contents] = content = @doc.wrap({}, stream: 'q 10 w Q')
+      content = @doc.add({}, stream: '10 w')
+      page[:Contents] = [content]
       page.contents = 'test'
-      assert_equal(content, page[:Contents])
-      assert_equal('test', content.stream)
-    end
-
-    it "reuses the first content stream and deletes the rest if more than one exist" do
-      page = @doc.pages.add
-      page[:Contents] = [content = @doc.add({}, stream: 'q 10 w Q'), @doc.add({}, stream: 'q Q')]
-      page.contents = 'test'
-      assert_equal(content, page[:Contents])
-      assert_equal('test', content.stream)
+      assert_equal('test', page[:Contents].stream)
+      assert_equal('10 w', content.stream)
+      assert_kind_of(HexaPDF::Stream, @doc.object(content.oid))
     end
   end
 

@@ -53,6 +53,9 @@
   when the box overflows
 * [HexaPDF::Layout::TextLayouter::SimpleTextSegmentation] to remove an added
   kerning value after a zero-width space which might happen with text shaping
+* [HexaPDF::Type::Page#contents=] to always create a new content stream instead
+  of overwriting or deleting existing content streams that may be shared with
+  other pages
 
 
 ## 1.11.2 - 2026-10-20

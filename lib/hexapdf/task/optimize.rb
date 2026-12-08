@@ -75,6 +75,9 @@ module HexaPDF
       #   *very* long time because each content stream has to be unfiltered, parsed, serialized
       #   and then filtered again.
       #
+      #   It is recommended to also set the +compact+ argument because otherwise the old content
+      #   streams won't be deleted from the document.
+      #
       # prune_page_resources::
       #   Removes all unused XObjects from the resources dictionaries of all pages. It is
       #   recommended to also set the +compact+ argument because otherwise the unused XObjects won't
@@ -241,7 +244,6 @@ module HexaPDF
           end
           HexaPDF::Content::Parser.parse(page.contents, processor)
           page.contents = processor.result
-          page[:Contents].set_filter(:FlateDecode)
           xobjects = page.resources[:XObject]
           processor.used_references.each {|ref| used_refs[xobjects[ref]] = true } if xobjects
         end
