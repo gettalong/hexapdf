@@ -181,10 +181,12 @@ module HexaPDF
 
         doc.pages.each_with_index do |page, pindex|
           images = []
+          seen_forms = {}
           process_xobject_entry = lambda do |_name, xobject|
             if xobject[:Subtype] == :Image && !xobject[:ImageMask]
               images << xobject
-            elsif xobject[:Subtype] == :Form
+            elsif xobject[:Subtype] == :Form && !seen_forms.key?(xobject.data)
+              seen_forms[xobject.data] = true
               xobject.resources[:XObject]&.each(&process_xobject_entry)
             end
           end

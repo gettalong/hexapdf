@@ -58,6 +58,7 @@
   other pages
 * [HexaPDF::Type::CIDFont#widths] to work in case of nested indirect arrays
 * [HexaPDF::Content::Processor] to handle recursive Form XObject structures
+* CLI command `hexapdf images` to handle recursive Form XObject structures
 
 
 ## 1.11.2 - 2026-10-20
