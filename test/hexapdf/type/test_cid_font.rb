@@ -13,7 +13,7 @@ describe HexaPDF::Type::CIDFont do
 
   describe "width" do
     before do
-      @font[:W] = [1, [1], 2, [2, 3, 4], 5, 6, 10, 20, [20, 21], 30, 32, 40]
+      @font[:W] = [1, [1], 2, @doc.add([2, 3, 4]), 5, 6, 10, 20, [20, 21], 30, 32, 40]
     end
 
     it "returns the glyph width for a CID defined via the /W array" do

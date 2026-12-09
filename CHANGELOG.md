@@ -56,6 +56,7 @@
 * [HexaPDF::Type::Page#contents=] to always create a new content stream instead
   of overwriting or deleting existing content streams that may be shared with
   other pages
+* [HexaPDF::Type::CIDFont#widths] to work in case of nested indirect arrays
 
 
 ## 1.11.2 - 2026-10-20

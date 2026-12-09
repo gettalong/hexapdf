@@ -120,7 +120,7 @@ module HexaPDF
           while index < array.size
             entry = array[index]
             value = array[index + 1]
-            if value.kind_of?(Array)
+            if value.kind_of?(Array) || value.kind_of?(PDFArray)
               value.each_with_index {|width, i| result[entry + i] = width }
               index += 2
             else
