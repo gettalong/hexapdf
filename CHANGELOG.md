@@ -36,6 +36,8 @@
   which removes `HexaPDF::Object.field` and changes the signature of
   [HexaPDF::Dictionary#each_field]
 * **Breaking change**: Removed `HexaPDF::Tokenizer#peek_token`
+* [HexaPDF::Filter::BrotliDecode] to support large window decoding and streaming
+  encoding/decoding
 
 ### Fixed
 

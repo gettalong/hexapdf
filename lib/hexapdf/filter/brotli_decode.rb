@@ -52,13 +52,22 @@ module HexaPDF
     module BrotliDecode
 
       # See HexaPDF::Filter
-      #
-      # Note that the brotli gem currently doesn't support a streaming decoder. This means that the
-      # whole source must be read and decoded at once.
       def self.decoder(source, options = nil)
         fib = Fiber.new do
-          data = Filter.string_from_source(source)
-          data.empty? ? data : Brotli.inflate(data)
+          decompressor = Brotli::Decompressor.new(large_window: true)
+          input_empty = true
+
+          while source.alive? && (data = source.resume)
+            next if data.empty?
+            input_empty = false
+            Fiber.yield(decompressor.process(data))
+          end
+
+          unless input_empty || decompressor.finished?
+            raise FilterError, "Unexpected end while decoding Brotli encoded stream"
+          end
+
+          nil
         end
 
         if options && options[:Predictor]
@@ -69,16 +78,19 @@ module HexaPDF
       end
 
       # See HexaPDF::Filter
-      #
-      # As with ::decoder a usable streaming encoder is not available.
       def self.encoder(source, options = nil)
         if options && options[:Predictor]
           source = Predictor.encoder(source, options)
         end
 
         Fiber.new do
-          Brotli.deflate(Filter.string_from_source(source),
-                         quality: HexaPDF::GlobalConfiguration['filter.brotli.compression'])
+          compressor = Brotli::Compressor.new(
+            quality: HexaPDF::GlobalConfiguration['filter.brotli.compression']
+          )
+          while source.alive? && (data = source.resume)
+            Fiber.yield(compressor.process(data))
+          end
+          compressor.finish
         end
       end
 

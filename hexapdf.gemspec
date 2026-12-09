@@ -42,7 +42,7 @@ Gem::Specification.new do |s|
   s.add_dependency('strscan', '>= 3.1.2')
   s.add_dependency('stringio', '>= 3.0.8')
   s.add_development_dependency('harfbuzz-ruby', '~> 1.1')
-  s.add_development_dependency('brotli', '~> 0.7')
+  s.add_development_dependency('brotli', '~> 0.9', '>= 0.9.3')
   s.add_development_dependency('kramdown', '~> 2.3')
   s.add_development_dependency('minitest', '~> 6.0')
   s.add_development_dependency('minitest-mock', '~> 5.27')

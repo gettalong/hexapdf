@@ -24,6 +24,12 @@ describe HexaPDF::Filter::BrotliDecode do
     it "applies the Predictor after decoding" do
       assert_equal(@decoded, collector(@obj.decoder(feeder(@encoded_predictor), @predictor_opts)))
     end
+
+    it "raises an error if the input doesn't contain data to finish the stream" do
+      assert_raises(HexaPDF::FilterError) do
+        collector(@obj.decoder(feeder(@encoded[0..-2])))
+      end
+    end
   end
 
   describe "encoder" do
