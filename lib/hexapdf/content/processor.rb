@@ -342,6 +342,7 @@ module HexaPDF
         @graphics_state = GraphicsState.new
         @graphics_object = :none
         @original_resources = nil
+        @seen_xobjects = {}.compare_by_identity
         self.resources = resources
       end
 
@@ -385,16 +386,19 @@ module HexaPDF
       # XObject.
       def paint_xobject(name)
         xobject = resources.xobject(name)
-        return unless xobject[:Subtype] == :Form
+        return unless xobject[:Subtype] == :Form && !@seen_xobjects.key?(xobject.data)
 
         res = resources
         graphics_state.save
+        @seen_xobjects[xobject.data] = true
 
         graphics_state.ctm.premultiply(*xobject[:Matrix]) if xobject.key?(:Matrix)
         xobject.process_contents(self, original_resources: @original_resources)
 
         graphics_state.restore
         self.resources = res
+      ensure
+        @seen_xobjects.delete(xobject.data)
       end
 
       # Decodes the given text object and returns it as UTF-8 string.

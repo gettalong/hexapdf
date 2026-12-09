@@ -105,7 +105,7 @@ describe HexaPDF::Content::Processor do
   end
 
   describe "paint_xobject" do
-    it "processes the contents of a Form xobject" do
+    it "processes the contents of a Form XObject" do
       test_case = self
       invoked = false
 
@@ -116,6 +116,7 @@ describe HexaPDF::Content::Processor do
       @processor.resources = resources = Object.new
       @processor.resources.define_singleton_method(:xobject) do |_name|
         obj = {Matrix: [2, 0, 0, 2, 10, 10], Subtype: :Form}
+        obj.define_singleton_method(:data) { @data ||= {} }
         obj.define_singleton_method(:process_contents) do |processor, original_resources:|
           test_case.assert_same(resources, original_resources)
           processor.process(:w, [10])
@@ -127,6 +128,20 @@ describe HexaPDF::Content::Processor do
       assert(invoked)
       assert_equal([1, 0, 0, 1, 0, 0], @processor.graphics_state.ctm.to_a)
       assert_same(resources, @processor.resources)
+    end
+
+    it "handles recursive Form XObjects by not rendering them again" do
+      count = 0
+      obj = {Subtype: :Form, BBox: [0, 0, 10, 10]}
+      obj.define_singleton_method(:data) { @data ||= {} }
+      obj.define_singleton_method(:process_contents) do |processor, original_resources:|
+        count += 1
+        processor.process(:Do, [:name])
+      end
+      @processor.resources = Object.new
+      @processor.resources.define_singleton_method(:xobject) {|_name| obj }
+      @processor.process(:Do, [:name])
+      assert_equal(1, count)
     end
   end
 
