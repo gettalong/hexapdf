@@ -40,7 +40,7 @@ The list of the benchmarked libraries:
 
 : Homepage: <https://www.reportlab.com/opensource/>\\
   Language: Python\\
-  Version: 4.2.2 + accel extension
+  Version: 4.4.10 + accel extension
 
   ReportLab has a module that implements some features in C to speed up the execution. This module
   is used in the benchmark.
@@ -49,7 +49,7 @@ The list of the benchmarked libraries:
 
 : Homepage: <https://pyfpdf.github.io/fpdf2/>\\
   Language: Python\\
-  Version: 2.7.9
+  Version: 2.8.4
 
 **jPDFWriter**
 
@@ -67,13 +67,13 @@ The list of the benchmarked libraries:
 
 : Homepage: <https://tcpdf.org/>\\
   Language: PHP\\
-  Version: 6.7.5
+  Version: 6.11.2
 
 **PDF::API2**
 
 : Homepage: <http://search.cpan.org/perldoc/PDF::API2>\\
   Language: Perl\\
-  Version: 2.047
+  Version: 2.048
 
 **PDFKit**
 

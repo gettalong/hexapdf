@@ -81,7 +81,7 @@ The list of the benchmarked applications:
 **combine_pdf**
 
 : Homepage: <https://github.com/boazsegev/combine_pdf>\\
-  Version: 1.0.29\\
+  Version: 1.0.31\\
   Abilities: ?
 
   CombinePDF is a tool for merging PDF files, written in Ruby.
@@ -104,7 +104,7 @@ The list of the benchmarked applications:
 **qpdf**
 
 : Homepage: <http://qpdf.sourceforge.net/>\\
-  Version: 10.4.0\\
+  Version: 12.3.2\\
   Abilities: C, CS
 
   QPDF is a command line application for transforming PDF files written in C++.
@@ -114,7 +114,7 @@ The list of the benchmarked applications:
 
 **cpdf**
 : Homepage: <http://www.coherentpdf.com/>\\
-  Version: 2.8\\
+  Version: 2.8.1\\
   Abilities: CS, CSP
 
   This is a commercial application but can be used for evaluation purposes. There is no way to
