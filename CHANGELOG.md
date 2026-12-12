@@ -1,3 +1,10 @@
+## Unreleased
+
+### Fixed
+
+* Parsing of invalid files with object streams referenced as compressed objects
+
+
 ## 1.12.0 - 2026-12-10
 
 ### Added

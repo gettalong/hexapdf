@@ -249,6 +249,10 @@ module HexaPDF
     # Loads the compressed object identified by the cross-reference entry.
     def load_compressed_object(xref_entry)
       unless @object_stream_data.key?(xref_entry.objstm)
+        rev = @document.revisions.reverse_each.find {|rev| rev.xref(xref_entry.objstm) }
+        if rev&.xref(xref_entry.objstm)&.compressed?
+          raise_malformed("Object stream cannot be stored in an object stream")
+        end
         obj = @document.object(xref_entry.objstm)
         unless obj.respond_to?(:parse_stream)
           raise_malformed("Object with oid=#{xref_entry.objstm} is not an object stream")

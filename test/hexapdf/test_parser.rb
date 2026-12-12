@@ -300,6 +300,21 @@ describe HexaPDF::Parser do
       @entry = HexaPDF::XRefSection.in_use_entry(2, 0, 29)
     end
 
+    def compressed_object_stream_pdf
+      <<~PDF.b
+      %PDF1.5
+      1 0 obj
+      <</Type /XRef /Size 3 /W [1 2 2] /Root 2 0 R /Length 15>>
+      stream
+      \x00\x00\x00\xFF\xFF\x01\x00\x08\x00\x00\x02\x00\x02\x00\x00
+      endstream
+      endobj
+      startxref
+      8
+      %%EOF
+      PDF
+    end
+
     it "can load an indirect object" do
       obj = @parser.load_object(@entry)
       assert_kind_of(HexaPDF::Object, obj)
@@ -328,6 +343,12 @@ describe HexaPDF::Parser do
       assert_equal([1, 2], obj.value)
     end
 
+    it "handles an invalid xref entry for a compressed object stream" do
+      doc = HexaPDF::Document.new(io: StringIO.new(compressed_object_stream_pdf))
+      doc.catalog # trigger the reconstruction
+      assert(doc.revisions.parser.reconstructed?)
+    end
+
     it "handles an invalid indirect object offset of 0" do
       obj = @parser.load_object(HexaPDF::XRefSection.in_use_entry(2, 0, 0))
       assert(obj.null?)
@@ -350,6 +371,14 @@ describe HexaPDF::Parser do
     describe "with strict parsing" do
       before do
         @document.config['parser.on_correctable_error'] = proc { true }
+      end
+
+      it "fails for an invalid xref entry for a compressed object stream" do
+        doc = HexaPDF::Document.new(io: StringIO.new(compressed_object_stream_pdf),
+                                    config: {'parser.try_xref_reconstruction' => false})
+        assert_raises(HexaPDF::MalformedPDFError) do
+          doc.catalog
+        end
       end
 
       it "raises an error if an indirect object has an offset of 0" do
