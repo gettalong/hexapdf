@@ -1,5 +1,9 @@
 ## Unreleased
 
+### Added
+
+* Support for PDF/A-4 to [HexaPDF::Task::PDFA]
+
 ### Changed
 
 * [HexaPDF::Document::Metadata] to take the PDF version into account when

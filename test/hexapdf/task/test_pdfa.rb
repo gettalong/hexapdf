@@ -13,7 +13,7 @@ describe HexaPDF::Task::PDFA do
     assert_raises(ArgumentError) { @doc.task(:pdfa, level: '1a') }
     assert_raises(ArgumentError) { @doc.task(:pdfa, level: '2a') }
     assert_raises(ArgumentError) { @doc.task(:pdfa, level: '3a') }
-    assert_raises(ArgumentError) { @doc.task(:pdfa, level: '4e') }
+    assert_raises(ArgumentError) { @doc.task(:pdfa, level: '4a') }
     assert_raises(ArgumentError) { @doc.task(:pdfa, level: 'something') }
   end
 
@@ -29,6 +29,22 @@ describe HexaPDF::Task::PDFA do
     assert_equal('3', @doc.metadata.property('pdfaid', 'part'))
     assert_equal('B', @doc.metadata.property('pdfaid', 'conformance'))
     assert_match(/<pdfaid:part>3<\/pdfaid:part>/, io.string)
+  end
+
+  it "supports PDF/A-4" do
+    @doc.trailer.info[:Title] = 'Title'
+    @doc.task(:pdfa, level: '4')
+    @doc.write(StringIO.new)
+    assert_equal('2.0', @doc.version)
+    assert_equal('4', @doc.metadata.property('pdfaid', 'part'))
+    assert_equal(2020, @doc.metadata.property('pdfaid', 'rev'))
+    assert_nil(@doc.metadata.property('pdfaid', 'conformance'))
+    refute(@doc.trailer.key?(:Info))
+
+    doc = HexaPDF::Document.new
+    doc.task(:pdfa, level: '4f')
+    doc.write(StringIO.new)
+    assert_equal('F', doc.metadata.property('pdfaid', 'conformance'))
   end
 
   it "adds an RGB output intent before the document is written" do

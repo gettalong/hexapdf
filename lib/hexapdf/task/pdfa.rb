@@ -52,6 +52,7 @@ module HexaPDF
     # * prevents the Standard 14 PDF fonts from being used.
     # * adds an appropriate output intent if none is set.
     # * adds the necessary PDF/A metadata properties.
+    # * prevents the document information dictionary from being written for PDF/A-4.
     #
     # Additionally, it applies fixes to the document so that the structures and content of
     # non-conforming PDFs are corrected. See ::call for more information on the available fixes.
@@ -65,7 +66,8 @@ module HexaPDF
       #
       # +level+::
       #     Specifies the PDF/A conformance level that should be used. Can be one of the following
-      #     strings: 2b, 2u, 3b, 3u.
+      #     strings: 2b, 2u, 3b, 3u, 4, 4e, 4f. Using PDF/A-4 means that the document is written as a
+      #     PDF 2.0 document.
       #
       # +fixes+::
       #     Specifies the fixes that should be applied when converting a non-conforming PDF. If a
@@ -82,16 +84,20 @@ module HexaPDF
       #
       #     +:glyph_widths+:: Corrects mismatching width information in fonts.
       def self.call(doc, level: '3u', fixes: :default)
-        unless level.match?(/\A[23][bu]\z/)
+        unless level.match?(/\A([23][bu]|4[ef]?)\z/)
           raise ArgumentError, "The given PDF/A conformance level '#{level}' is not supported"
         end
         doc.config['font_loader'].delete('HexaPDF::FontLoader::Standard14')
+        doc.version = '2.0' if level.start_with?('4')
         doc.register_listener(:complete_objects) do
           part, conformance = level.chars
           doc.metadata.write_metadata_stream(true)
           doc.metadata.property('pdfaid', 'part', part)
-          doc.metadata.property('pdfaid', 'conformance', conformance.upcase)
+          doc.metadata.property('pdfaid', 'rev', 2020) if part == '4'
+          doc.metadata.property('pdfaid', 'conformance', conformance.upcase) if conformance
+          doc.metadata.write_info_dict(false) if part == '4'
           add_srgb_icc_output_intent(doc) unless doc.catalog.key?(:OutputIntents)
+          doc.trailer.delete(:Info) if part == '4'
 
           fixes = if fixes == :all || (fixes == :default && doc.revisions.parser)
                     ALL_FIXES

@@ -157,6 +157,7 @@ module HexaPDF
         }.freeze,
         "http://www.aiim.org/pdfa/ns/id/" => {
           'part' => 'Integer',
+          'rev' => 'Integer',
           'conformance' => 'String',
         }.freeze,
       }.freeze
