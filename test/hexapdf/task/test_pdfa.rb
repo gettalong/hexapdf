@@ -128,4 +128,32 @@ describe HexaPDF::Task::PDFA do
       assert_equal(10 * font[:head].units_per_em / 1000, font[:hmtx][1].advance_width)
     end
   end
+
+  describe "fix_annotations" do
+    it "adjusts the flags of annotations" do
+      page = @doc.pages.add
+      page[:Annots] = [{Type: :Annot, Subtype: :Line, Rect: [0, 0, 1, 1], L: [0, 0, 10, 10]},
+                       {Type: :Annot, Subtype: :Text, Rect: [1, 2, 1, 2], F: 0},
+                       {Type: :Annot, Subtype: :Link, Rect: [0, 0, 1, 1]},
+                       {Type: :Annot, Subtype: :Popup, Rect: [0, 0, 1, 1]},
+                       {Type: :Annot, Subtype: :Sound, Rect: [0, 0, 1, 1]},
+                       {Type: :Annot, Subtype: :Screen, Rect: [0, 0, 1, 1]},
+                       {Type: :Annot, Subtype: :Movie, Rect: [0, 0, 1, 1]},]
+      @doc.task(:pdfa)
+      @doc.write(StringIO.new)
+      assert_equal(4, page[:Annots].size)
+      page.each_annotation do |annot|
+        next unless annot.key?(:F)
+        assert(annot.flagged?(:print))
+        refute(annot.flagged?(:hidden))
+        refute(annot.flagged?(:invisible))
+        refute(annot.flagged?(:toggle_no_view))
+        refute(annot.flagged?(:no_view))
+        if annot[:Subtype] == :Text
+          assert(annot.flagged?(:no_zoom))
+          assert(annot.flagged?(:no_rotate))
+        end
+      end
+    end
+  end
 end

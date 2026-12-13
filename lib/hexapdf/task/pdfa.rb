@@ -52,6 +52,7 @@ module HexaPDF
     # * prevents the Standard 14 PDF fonts from being used.
     # * adds an appropriate output intent if none is set.
     # * adds the necessary PDF/A metadata properties.
+    # * sets the print flag of annotations without flags.
     # * prevents the document information dictionary from being written for PDF/A-4.
     #
     # Additionally, it applies fixes to the document so that the structures and content of
@@ -82,7 +83,10 @@ module HexaPDF
       #
       #     +:all+:: Applies all available fixes.
       #
-      #     +:glyph_widths+:: Corrects mismatching width information in fonts.
+      #     +:fix_glyph_widths+:: Corrects mismatching width information in fonts.
+      #
+      #     +:fix_annotations+:: Corrects annotation flags, ensures appearance streams exist and
+      #         removes unsupported annotations.
       def self.call(doc, level: '3u', fixes: :default)
         unless level.match?(/\A([23][bu]|4[ef]?)\z/)
           raise ArgumentError, "The given PDF/A conformance level '#{level}' is not supported"
@@ -120,7 +124,7 @@ module HexaPDF
         ]
       end
 
-      ALL_FIXES = [:fix_glyph_widths] # :nodoc:
+      ALL_FIXES = [:fix_glyph_widths, :fix_annotations] # :nodoc:
 
       FIXES_FOR_LOADED_DOCUMENTS = [:fix_glyph_widths] # :nodoc:
 
@@ -194,6 +198,36 @@ module HexaPDF
         end
       end
       private_class_method :cid_to_gid_mapping
+
+      # Applies most of the necessary fixes to annotations as described in section 6.3.
+      def self.fix_annotations(doc)
+        doc.pages.each do |page|
+          page.each_annotation do |annot|
+            subtype = annot[:Subtype]
+            next if subtype == :Popup
+
+            if subtype == :Sound || subtype == :Screen || subtype == :Movie
+              page[:Annots].delete(annot)
+              doc.delete(annot)
+              next
+            end
+
+            annot.flag(:print)
+            annot.unflag(:hidden, :invisible, :toggle_no_view, :no_view)
+
+            if subtype == :Text
+              annot.flag(:no_zoom, :no_rotate)
+            end
+
+            rect = annot[:Rect]
+            unless subtype == :Link || subtype == :Projection || annot.appearance? ||
+                   (rect.width == 0 && rect.height == 0)
+              annot.regenerate_appearance
+            end
+          end
+        end
+      end
+      private_class_method :fix_annotations
 
     end
 
