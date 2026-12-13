@@ -55,7 +55,7 @@ module HexaPDF
       define_field :RoleMap,               type: Dictionary
       define_field :ClassMap,              type: Dictionary
       define_field :Namespaces,            type: PDFArray, version: '2.0'
-      define_field :PronounciationLexicon, type: PDFArray, version: '2.0'
+      define_field :PronunciationLexicon,  type: PDFArray, version: '2.0'
       define_field :AF,                    type: PDFArray, version: '2.0'
 
     end

@@ -10,6 +10,10 @@
   writing the information dictionary and metadata stream
 * [HexaPDF::Task::PDFA] to update annotations to conform to the specification
 
+### Fixed
+
+* Misspelt field name /PronunciationLexicon of [HexaPDF::Type::StructTreeRoot]
+
 
 ## 1.12.1 - 2026-12-12
 
