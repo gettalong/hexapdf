@@ -154,7 +154,8 @@ module HexaPDF
       define_field :ID,                   type: PDFByteString, version: '1.3'
       define_field :PZ,                   type: Numeric, version: '1.3'
       define_field :SeparationInfo,       type: Dictionary, version: '1.3'
-      define_field :Tabs,                 type: Symbol, version: '1.5'
+      define_field :Tabs,                 type: Symbol, version: '1.5',
+        allowed_values: [:R, :C, :S, :A, :W]
       define_field :TemplateInstantiated, type: Symbol, version: '1.5'
       define_field :PresSteps,            type: Dictionary, version: '1.5'
       define_field :UserUnit,             type: Numeric, version: '1.6'

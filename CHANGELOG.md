@@ -14,6 +14,7 @@
 
 * Misspelt field name /PronunciationLexicon of [HexaPDF::Type::StructTreeRoot]
 * Type of field /Pg of [HexaPDF::Type::StructElem]
+* Field definition /Tabs of [HexaPDF::Type::Page] to include the allowed values
 
 
 ## 1.12.1 - 2026-12-12
