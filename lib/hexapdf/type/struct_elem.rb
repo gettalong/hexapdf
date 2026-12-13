@@ -51,7 +51,7 @@ module HexaPDF
       define_field :P,                type: Dictionary, required: true, indirect: true
       define_field :ID,               type: PDFByteString
       define_field :Ref,              type: PDFArray, version: '2.0'
-      define_field :Pg,               type: Dictionary, indirect: true
+      define_field :Pg,               type: :Page, indirect: true
       define_field :K,                type: [Dictionary, PDFArray, Integer]
       define_field :A,                type: [Stream, Dictionary, PDFArray]
       define_field :C,                type: [Symbol, PDFArray]

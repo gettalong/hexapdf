@@ -13,6 +13,7 @@
 ### Fixed
 
 * Misspelt field name /PronunciationLexicon of [HexaPDF::Type::StructTreeRoot]
+* Type of field /Pg of [HexaPDF::Type::StructElem]
 
 
 ## 1.12.1 - 2026-12-12
