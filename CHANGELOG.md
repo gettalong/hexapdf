@@ -8,6 +8,7 @@
 
 * [HexaPDF::Document::Metadata] to take the PDF version into account when
   writing the information dictionary and metadata stream
+* [HexaPDF::Document::Metadata] to predefine the 'pdfuaid' namespace for PDF/UA
 * [HexaPDF::Task::PDFA] to update annotations to conform to the specification
 
 ### Fixed

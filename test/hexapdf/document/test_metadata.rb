@@ -229,6 +229,8 @@ describe HexaPDF::Document::Metadata do
       @metadata.property('dc', 'other', 'https://test.org/example')
       @metadata.property('pdfaid', 'part', 3)
       @metadata.property('pdfaid', 'conformance', 'b')
+      @metadata.property('pdfuaid', 'part', 2)
+      @metadata.property('pdfuaid', 'rev', 2024)
       @doc.write(StringIO.new, update_fields: false)
       metadata = <<~XMP
         <?xpacket begin="﻿" id=""?>
@@ -261,6 +263,10 @@ describe HexaPDF::Document::Metadata do
         <rdf:Description rdf:about="" xmlns:pdfaid="http://www.aiim.org/pdfa/ns/id/">
         <pdfaid:part>3</pdfaid:part>
         <pdfaid:conformance>b</pdfaid:conformance>
+        </rdf:Description>
+        <rdf:Description rdf:about="" xmlns:pdfuaid="http://www.aiim.org/pdfua/ns/id/">
+        <pdfuaid:part>2</pdfuaid:part>
+        <pdfuaid:rev>2024</pdfuaid:rev>
         </rdf:Description>
         </rdf:RDF>
         </x:xmpmeta>

@@ -135,6 +135,7 @@ module HexaPDF
         "dc" => "http://purl.org/dc/elements/1.1/",
         "x" => "adobe:ns:meta/",
         "pdfaid" => "http://www.aiim.org/pdfa/ns/id/",
+        "pdfuaid" => "http://www.aiim.org/pdfua/ns/id/",
       }.freeze
 
       # Contains a mapping of predefined XMP properties to their types, i.e. from namespace to
@@ -159,6 +160,10 @@ module HexaPDF
           'part' => 'Integer',
           'rev' => 'Integer',
           'conformance' => 'String',
+        }.freeze,
+        "http://www.aiim.org/pdfua/ns/id/" => {
+          'part' => 'Integer',
+          'rev' => 'Integer',
         }.freeze,
       }.freeze
 
