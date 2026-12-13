@@ -766,8 +766,9 @@ module HexaPDF
     #   Validates the document and raises an error if an uncorrectable problem is found.
     #
     # update_fields::
-    #   Updates the /ID field in the trailer dictionary as well as the /ModDate field in the
-    #   trailer's /Info dictionary so that it is clear that the document has been updated.
+    #   Updates the /ID field in the trailer dictionary as well as the modification date in the
+    #   trailer's /Info dictionary and/or the metadata stream so that it is clear that the document
+    #   has been updated.
     #
     # optimize::
     #   Optimize the file size by using object and cross-reference streams. This will raise the PDF
@@ -786,14 +787,13 @@ module HexaPDF
     #   beforehand or if you know exactly what you do and what not compacting implies.
     def write(file_or_io, incremental: false, validate: true, update_fields: true, optimize: false,
               compact: true)
+      unless @metadata
+        metadata.write_metadata_stream(false)
+      end
+
       if update_fields
         trailer.update_id
-        if @metadata
-          metadata.modification_date(Time.now)
-        else
-          trailer.delete(:Info) unless trailer.info.kind_of?(HexaPDF::Dictionary)
-          trailer.info[:ModDate] = Time.now
-        end
+        metadata.modification_date(Time.now)
       end
 
       dispatch_message(:complete_objects)

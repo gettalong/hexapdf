@@ -1,3 +1,11 @@
+## Unreleased
+
+### Changed
+
+* [HexaPDF::Document::Metadata] to take the PDF version into account when
+  writing the information dictionary and metadata stream
+
+
 ## 1.12.1 - 2026-12-12
 
 ### Fixed

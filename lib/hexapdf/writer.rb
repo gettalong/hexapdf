@@ -79,7 +79,6 @@ module HexaPDF
       write_file_header
 
       pos = xref_section = nil
-      @document.trailer.info[:Producer] = "HexaPDF version #{HexaPDF::VERSION}"
       @document.revisions.each do |rev|
         pos, xref_section = write_revision(rev, pos)
       end
@@ -109,7 +108,6 @@ module HexaPDF
       @use_xref_streams = @document.revisions.any? {|rev| rev.trailer[:Type] == :XRef }
 
       revision = Revision.new(@document.revisions.current.trailer)
-      @document.trailer.info[:Producer] = "HexaPDF version #{HexaPDF::VERSION}"
       if parser.file_header_version < @document.version
         @document.catalog[:Version] = @document.version.to_sym
       end

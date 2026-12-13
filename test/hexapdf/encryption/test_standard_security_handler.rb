@@ -108,7 +108,11 @@ describe HexaPDF::Encryption::StandardSecurityHandler do
         sio = StringIO.new
         doc.write(sio)
         doc = HexaPDF::Document.new(io: sio)
-        assert_kind_of(Time, doc.trailer.info[:ModDate], "alg: #{algorithm} #{key_length} bits")
+        if algorithm == :aes && key_length == 256
+          assert_match(/HexaPDF/, doc.catalog[:Metadata].stream)
+        else
+          assert_kind_of(Time, doc.trailer.info[:ModDate], "alg: #{algorithm} #{key_length} bits")
+        end
       rescue HexaPDF::Error => e
         flunk("Error using variation: #{algorithm} #{key_length} bits\n" << e.message)
       end

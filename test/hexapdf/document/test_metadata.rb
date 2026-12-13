@@ -269,12 +269,29 @@ describe HexaPDF::Document::Metadata do
       assert_equal(metadata, @doc.catalog[:Metadata].stream.sub(/(?<=id=")\w+/, ''))
     end
 
-    it "respects the write settings for info dictionary and metadata stream" do
-      @metadata.write_info_dict(false)
-      @metadata.write_metadata_stream(false)
-      @doc.write(StringIO.new)
-      assert_nil(@doc.trailer.info[:Author])
-      refute(@doc.catalog.key?(:Metadata))
+    describe "pdf version dependence" do
+      [['1.7', [[false, true], [true, false], [false, true], [true, true]]],
+       ['2.0', [[false, true], [false, true], [false, true], [false, true]]]].each do |version, results|
+        [[false, false], [true, false],
+         [false, true], [true, true]].each_with_index do |(write_info, write_metadata), index|
+          it "writes correctly for PDF #{version}, info dict=#{write_info}, metadata=#{write_metadata}" do
+            @doc.version = version
+            @metadata.write_info_dict(write_info)
+            @metadata.write_metadata_stream(write_metadata)
+            @doc.write(StringIO.new)
+            if results[index][0]
+              assert(@doc.trailer.info[:Author])
+            else
+              assert_nil(@doc.trailer.info[:Author])
+            end
+            if results[index][1]
+              assert(@doc.catalog.key?(:Metadata))
+            else
+              refute(@doc.catalog.key?(:Metadata))
+            end
+          end
+        end
+      end
     end
   end
 end

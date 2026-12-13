@@ -47,9 +47,13 @@ module HexaPDF
     # from the document's information dictionary (see HexaPDF::Type::Info) and made available
     # through the various methods.
     #
-    # By default, the metadata is written to the information dictionary as well as to the document's
-    # metadata stream (see HexaPDF::Type::Metadata) once the document is written. This can be
-    # controlled via the #write_info_dict and #write_metadata_stream methods.
+    # By default, for PDFs with a version up to 1.7 the metadata is written to the information
+    # dictionary as well as to the document's metadata stream (see HexaPDF::Type::Metadata). This
+    # can be controlled via the #write_info_dict and #write_metadata_stream methods.
+    #
+    # As the information dictionary is deprecated with PDF 2.0 and some standards like PDF/A-4
+    # actually forbid using it, documents with a PDF version starting from 2.0 will always get a
+    # metadata stream and never an information dictionary.
     #
     # While HexaPDF is able to write an XMP packet (using a limited form) to the document's metadata
     # stream, it provides no way for reading XMP metadata. If reading functionality or extended
@@ -59,12 +63,15 @@ module HexaPDF
     #
     # == Caveats
     #
-    # * Disabling writing to the information dictionary will only prevent parts from being written.
-    #   The #producer is always written to the information dictionary as per the AGPL license terms.
-    #   The #modification_date may be written depending on the arguments to HexaPDF::Document#write.
-    #
     # * If writing the metadata stream is enabled, any existing metadata stream is completely
     #   overwritten. This means the metadata stream is *not* updated with the changed information.
+    #
+    # * If neither information dictionary writing nor metadata stream writing is enabled, a metadata
+    #   stream is written nonetheless to ensure that the #producer is written as per the AGPL
+    #   license terms.
+    #
+    #   The #modification_date may be also be written depending on the arguments to
+    #   HexaPDF::Document#write.
     #
     #
     # == Adding custom metadata properties
@@ -164,7 +171,7 @@ module HexaPDF
         @custom_metadata = []
         write_info_dict(true)
         write_metadata_stream(true)
-        @document.register_listener(:complete_objects, &method(:write_metadata))
+        @document.register_listener(:before_write, &method(:write_metadata))
         parse_metadata
       end
 
@@ -423,6 +430,8 @@ module HexaPDF
       # Parses the metadata from the information dictionary into the internal data structure.
       def parse_metadata
         info_dict = @document.trailer.info
+        return if !info_dict.kind_of?(Dictionary) || info_dict.empty?
+
         ns_dc = namespace('dc')
         ns_xmp = namespace('xmp')
         ns_pdf = namespace('pdf')
@@ -451,7 +460,7 @@ module HexaPDF
 
         producer("HexaPDF version #{HexaPDF::VERSION}")
 
-        if write_info_dict?
+        if write_info_dict? && @document.version < '2.0'
           info_dict = @document.trailer.info
           info_dict[:Title] = Array(@metadata[ns_dc]['title']).first
           if @metadata[ns_dc].key?('creator')
@@ -468,7 +477,7 @@ module HexaPDF
           end
         end
 
-        if write_metadata_stream?
+        if !write_info_dict? || write_metadata_stream? || @document.version >= '2.0'
           descriptions = @metadata.map do |namespace, values|
             next if values.empty?
             xmp_description(@namespaces.key(namespace), values)

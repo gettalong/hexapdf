@@ -54,7 +54,7 @@ describe HexaPDF::Writer do
 
     xref_stream = case HexaPDF::VERSION.length
                   when 5 then "x\xDAcbdlg``b`\xB0\x04\x93\x93\x19\x18\x00\f\x1E\x01\\"
-                  when 6 then "x\xDAcbd\xEC```b`\xB0\x04\x93\x93\x18\x18\x00\f*\x01\\"
+                  when 6 then "x\xDAcbd\ff``b`\xC8\x03\x93\xA7\x19\x18\x00\v\x97\x01\x95"
                   else flunk
                   end
     @compressed_input_io = StringIO.new(<<~EOF.force_encoding(Encoding::BINARY))
@@ -76,13 +76,13 @@ describe HexaPDF::Writer do
       startxref
       141
       %%EOF
-      6 0 obj
-      <</Producer(HexaPDF version #{HexaPDF::VERSION})>>
-      endobj
       2 0 obj
       <</Length 10>>stream
       Some data!
       endstream
+      endobj
+      6 0 obj
+      <</Producer(HexaPDF version #{HexaPDF::VERSION})>>
       endobj
       4 0 obj
       <</Size 7/Root<</Type/Catalog>>/Info 6 0 R/Prev 141/Type/XRef/W[1 2 2]/Index[2 1 4 1 6 1]/Filter/FlateDecode/DecodeParms<</Columns 5/Predictor 12>>/Length 22>>stream
@@ -97,7 +97,6 @@ describe HexaPDF::Writer do
 
   def assert_document_conversion(input_io)
     document = HexaPDF::Document.new(io: input_io)
-    document.trailer.info[:Producer] = "unknown"
     output_io = StringIO.new(''.b)
     start_xref_offset, xref_section = HexaPDF::Writer.write(document, output_io)
     assert_kind_of(HexaPDF::XRefSection, xref_section)
@@ -178,7 +177,7 @@ describe HexaPDF::Writer do
     document = HexaPDF::Document.new
     document.add({}, type: HexaPDF::Type::ObjectStream)
     HexaPDF::Writer.new(document, StringIO.new).write
-    assert_equal(:XRef, document.object(4).type)
+    assert_equal(:XRef, document.object(3).type)
   end
 
   it "creates an xref stream if a previous revision had one" do
