@@ -23,10 +23,12 @@ describe HexaPDF::Task::PDFA do
   end
 
   it "adds the necessary XMP metadata entries before the document is written" do
+    io = StringIO.new
     @doc.task(:pdfa, level: '3b')
-    @doc.write(StringIO.new)
+    @doc.write(io)
     assert_equal('3', @doc.metadata.property('pdfaid', 'part'))
     assert_equal('B', @doc.metadata.property('pdfaid', 'conformance'))
+    assert_match(/<pdfaid:part>3<\/pdfaid:part>/, io.string)
   end
 
   it "adds an RGB output intent before the document is written" do

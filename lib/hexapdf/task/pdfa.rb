@@ -88,6 +88,7 @@ module HexaPDF
         doc.config['font_loader'].delete('HexaPDF::FontLoader::Standard14')
         doc.register_listener(:complete_objects) do
           part, conformance = level.chars
+          doc.metadata.write_metadata_stream(true)
           doc.metadata.property('pdfaid', 'part', part)
           doc.metadata.property('pdfaid', 'conformance', conformance.upcase)
           add_srgb_icc_output_intent(doc) unless doc.catalog.key?(:OutputIntents)
