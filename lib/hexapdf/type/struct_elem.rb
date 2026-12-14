@@ -41,7 +41,21 @@ module HexaPDF
 
     # Represents a structure element.
     #
-    # See: PDF2.0 s14.7.2
+    # Structure elements are the nodes of the structure tree (see StructTreeRoot). Each structure
+    # element has a structure type and may contain other structure elements as well as the following
+    # content items as children:
+    #
+    # * Integers are marked-content identifier (MCID) representing marked-content sequences on the
+    #   page specified by the /Pg entry.
+    #
+    # * Marked-content reference dictionaries (see MarkedContentReference).
+    #
+    # * Object reference dictionaries (see ObjectReference) for whole PDF objects like annotations.
+    #
+    # Note: When creating tagged PDFs, the methods of StructTreeRoot should be used for adding
+    # marked content and object references since they also take care of maintaining the parent tree.
+    #
+    # See: PDF2.0 s14.7.2, StructTreeRoot
     class StructElem < Dictionary
 
       define_type :StructElem
@@ -65,6 +79,109 @@ module HexaPDF
       define_field :NS,               type: Dictionary, version: '2.0'
       define_field :PhoneticAlphabet, type: Symbol, version: '2.0', default: :ipa
       define_field :Phoneme,          type: String, version: '2.0'
+
+      # Returns +true+ since structure elements must always be indirect.
+      def must_be_indirect?
+        true
+      end
+
+      # Returns the structure type.
+      def structure_type
+        self[:S]
+      end
+
+      # Returns the parent of the structure element, either a StructElem or the StructTreeRoot
+      # object (or +nil+ if not yet set).
+      def parent
+        parent = self[:P]
+        if parent.kind_of?(StructElem) || parent.kind_of?(StructTreeRoot) || parent.nil?
+          return parent
+        end
+        document.wrap(parent, type: parent[:Type] == :StructTreeRoot ? :StructTreeRoot : :StructElem)
+      end
+
+      # :call-seq:
+      #   struct_elem.each_child {|child| block }    -> struct_elem
+      #   struct_elem.each_child                     -> Enumerator
+      #
+      # Iterates over all children of the structure element.
+      def each_child(&block) # :yield: child
+        return to_enum(__method__) unless block_given?
+        kids = self[:K]
+        if kids.kind_of?(PDFArray)
+          kids.each {|kid| yield(wrap_kid(kid)) }
+        elsif kids
+          yield(wrap_kid(kids))
+        end
+        self
+      end
+
+      # Creates a new structure element with the given structure +type+ and additional +fields+,
+      # appends it to the children of this structure element and returns it.
+      def add_structure_element(type, **fields)
+        add_kid(document.add({Type: :StructElem, S: type, P: self, **fields}))
+      end
+
+      # Adds the marked-content sequence identitifed by +mcid+ in the content stream of the given
+      # +context+ object (a Page or a Form XObject) to the children of the structure element and
+      # returns +self+.
+      #
+      # If the +context+ is a page and /Pg is not yet set, +context+ is assigned to it. If +context+
+      # and the value of /Pg reference the same page, the +mcid+ itself is added. Otherwise a
+      # marked-content reference dictionary is added.
+      #
+      # If the +context+ is a Form XObject, the optional +page+ argument should be set to the page
+      # on which it is drawn.
+      #
+      # Note that this method does *not* update the parent tree.
+      def add_marked_content(mcid, context, page: nil)
+        if context.type == :Page
+          self[:Pg] ||= context
+          add_kid(self[:Pg] == context ? mcid : {Type: :MCR, Pg: context, MCID: mcid})
+        else
+          mcr = {Type: :MCR, Stm: context, MCID: mcid}
+          mcr[:Pg] = page if page && page != self[:Pg]
+          add_kid(mcr)
+        end
+        self
+      end
+
+      # Adds an object reference to +obj+ (e.g. an annotation), optionally drawn on +page+, to the
+      # children of the structure element and returns +self+.
+      #
+      # Note that this method does *not* update the parent tree.
+      def add_object_reference(obj, page: nil)
+        mcr = {Type: :OBJR, Obj: obj}
+        mcr[:Pg] = page if page && page != self[:Pg]
+        add_kid(mcr)
+        self
+      end
+
+      private
+
+      # Adds the given +kid+ as a child of this structure element and returns it.
+      def add_kid(kid)
+        kids = self[:K]
+        if kids.nil?
+          self[:K] = kid
+        elsif kids.kind_of?(PDFArray)
+          kids << kid
+        else
+          self[:K] = [kids, kid]
+        end
+        kid
+      end
+
+      # Returns the wrapped representation of the given child.
+      def wrap_kid(kid)
+        case kid
+        when Integer, StructElem, MarkedContentReference, ObjectReference
+          kid
+        else
+          type = kid[:Type]
+          document.wrap(kid, type: (type == :MCR || type == :OBJR ? type : :StructElem))
+        end
+      end
 
     end
 

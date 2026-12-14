@@ -3,6 +3,7 @@
 ### Added
 
 * Support for PDF/A-4 to [HexaPDF::Task::PDFA]
+* Convenience methods to [HexaPDF::Type::StructElem]
 
 ### Changed
 
