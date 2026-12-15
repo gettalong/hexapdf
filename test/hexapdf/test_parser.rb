@@ -216,6 +216,19 @@ describe HexaPDF::Parser do
       assert_match(/stream.*followed by.*endstream/i, exp.message)
     end
 
+    it "doesn't scan again for a missing 'endstream' keyword after a failed scan" do
+      create_parser("1 0 obj\n<< >>\nstream\nendobj\n2 0 obj\n<< >>\nstream\nendobj\n")
+      scans = 0
+      @parser.instance_variable_get(:@tokenizer).define_singleton_method(:scan_until) do |re|
+        scans += 1 if re.source.include?('endstream')
+        super(re)
+      end
+      assert_raises(HexaPDF::MalformedPDFError) { @parser.parse_indirect_object(28) }
+      assert_raises(HexaPDF::MalformedPDFError) { @parser.parse_indirect_object(0) }
+      assert_raises(HexaPDF::MalformedPDFError) { @parser.parse_indirect_object(28) }
+      assert_equal(2, scans)
+    end
+
     describe "with strict parsing" do
       before do
         @document.config['parser.on_correctable_error'] = proc { true }

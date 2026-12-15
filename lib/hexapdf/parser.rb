@@ -62,6 +62,7 @@ module HexaPDF
       @object_stream_data = {}
       @reconstructed_revision = nil
       @in_reconstruct_revision = false
+      @no_endstream_pos = Float::INFINITY
       retrieve_pdf_header_offset_and_version
     end
 
@@ -208,10 +209,11 @@ module HexaPDF
         unless tok.kind_of?(Tokenizer::Token) && tok == 'endstream'
           maybe_raise("Invalid stream length, keyword endstream not found", pos: @tokenizer.pos)
           @tokenizer.pos = pos
-          if @tokenizer.scan_until(/(?=\n?endstream)/)
+          if pos < @no_endstream_pos && @tokenizer.scan_until(/(?=\n?endstream)/)
             length = @tokenizer.pos - pos
             tok = @tokenizer.next_token
           else
+            @no_endstream_pos = pos if pos < @no_endstream_pos
             raise_malformed("Stream content must be followed by keyword endstream",
                             pos: @tokenizer.pos)
           end

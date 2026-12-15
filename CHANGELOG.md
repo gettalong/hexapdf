@@ -17,6 +17,8 @@
 * Misspelt field name /PronunciationLexicon of [HexaPDF::Type::StructTreeRoot]
 * Type of field /Pg of [HexaPDF::Type::StructElem]
 * Field definition /Tabs of [HexaPDF::Type::Page] to include the allowed values
+* Parsing of invalid files with many streams without /Length and 'endstream'
+  keyword
 
 
 ## 1.12.1 - 2026-12-12
